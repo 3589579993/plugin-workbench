@@ -3,7 +3,7 @@
   "name": "应用门户",
   "icon": "➕",
   "description": "澳科大学生示例 + 自定义学校/企业入口：填名称和网址即可新建页面",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "permissions": ["exec"],
   "ui": { "entry": "ui/index.html" },
   "actions": [

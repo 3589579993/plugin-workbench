@@ -151,40 +151,94 @@ function allWorkspaces() {
   return out;
 }
 
-/** 把随项目提供的工作区安装到用户目录一次，之后由用户管理这些副本。 */
+/** 按点分数字比较版本号；返回 >0 表示 a 比 b 新。 */
+function compareVersion(a, b) {
+  const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+/** 复制到 staging 后整体替换目标目录，避免复制一半留下损坏副本。 */
+function replacePackage(source, target, name, id) {
+  const staging = fs.mkdtempSync(path.join(path.dirname(target), '.workspace-'));
+  try {
+    const copy = path.join(staging, name);
+    fs.cpSync(source, copy, { recursive: true });
+    if (path.basename(target) !== name) {
+      const file = path.join(copy, 'manifest.json');
+      const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+      if (!manifest.id) {
+        manifest.id = id;
+        fs.writeFileSync(file, JSON.stringify(manifest, null, 2), 'utf8');
+      }
+    }
+    fs.rmSync(target, { recursive: true, force: true });
+    fs.renameSync(copy, target);
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+/** 把随项目提供的工作区安装到用户目录；内置版本升级时同步已安装副本。 */
 function initializeWorkspaces() {
   const root = MANAGED_DIR();
   const marker = path.join(app.getPath('userData'), 'workspaces-initialized');
-  if (fs.existsSync(marker)) return;
-
+  const seededFile = path.join(app.getPath('userData'), 'workspaces-seeded.json');
   fs.mkdirSync(root, { recursive: true });
-  const installedIds = new Set(allWorkspaces().map(w => w.id));
-  for (const { id, dir: source } of scanDir(STARTER_PACKAGES_DIR)) {
-    if (installedIds.has(id)) continue;
+
+  const starters = scanDir(STARTER_PACKAGES_DIR);
+  let seeded;
+  try {
+    seeded = new Set(JSON.parse(fs.readFileSync(seededFile, 'utf8')));
+  } catch {
+    // 老版本没有这份记录：已经初始化过就把当前内置项视为已处理，
+    // 避免把用户主动卸载过的工作区重新装回来。
+    seeded = new Set(fs.existsSync(marker) ? starters.map(s => s.id) : []);
+  }
+
+  const installedById = new Map(allWorkspaces().map(w => [w.id, w]));
+  for (const starter of starters) {
+    const id = starter.id;
+    const source = starter.dir;
+
+    const current = installedById.get(id);
+    if (current) {
+      seeded.add(id);
+      // 只有内置版本号更高时才覆盖，平时对副本的改动不会被反复重置。
+      if (compareVersion(starter.version, current.version) > 0 && fs.existsSync(current.dir)) {
+        try {
+          replacePackage(source, current.dir, path.basename(current.dir), id);
+        } catch (e) {
+          console.warn('[工作区内置更新失败]', id, e.message);
+        }
+      }
+      continue;
+    }
+    if (seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
+
     const name = path.basename(source);
     let target = path.join(root, name);
     for (let suffix = 2; fs.existsSync(target); suffix++) {
       target = path.join(root, name + '-' + suffix);
     }
-
-    // 复制完整后再移入扫描目录，程序中断时可以在下次启动重试。
-    const staging = fs.mkdtempSync(path.join(path.dirname(root), '.workspace-'));
     try {
-      const copy = path.join(staging, name);
-      fs.cpSync(source, copy, { recursive: true });
-      if (path.basename(target) !== name) {
-        const file = path.join(copy, 'manifest.json');
-        const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-        if (!manifest.id) {
-          manifest.id = id;
-          fs.writeFileSync(file, JSON.stringify(manifest, null, 2), 'utf8');
-        }
-      }
-      fs.renameSync(copy, target);
-      installedIds.add(id);
-    } finally {
-      fs.rmSync(staging, { recursive: true, force: true });
+      replacePackage(source, target, name, id);
+      installedById.set(id, { id: id, dir: target });
+      seeded.add(id);
+    } catch (e) {
+      console.warn('[工作区安装失败]', id, e.message);
     }
+  }
+  try {
+    fs.writeFileSync(seededFile, JSON.stringify([...seeded], null, 2), 'utf8');
+  } catch (e) {
+    console.warn('保存工作区安装记录失败', e.message);
   }
   fs.writeFileSync(marker, '');
 }
