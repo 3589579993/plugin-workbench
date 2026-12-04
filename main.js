@@ -309,7 +309,7 @@ function stopRun(runId) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1240, height: 800, minWidth: 900, minHeight: 600,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F9F8F6',
     frame: false,             // 无边框：标题栏与窗口按钮由界面自绘（像 VS Code）
     title: '可插件化工作台',
     webPreferences: {
