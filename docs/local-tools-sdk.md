@@ -41,4 +41,4 @@ Windows 和 Linux 查询适配器另有模拟输出测试，覆盖 Windows 单�
 5. 启动专用测试服务，按端口和 PID 查询，先取消结束确认，确认服务仍在，再确认结束，检查端口释放。不要选择日常工作进程。
 6. 查询工作台自身 PID，验证结束操作被拒绝。输入无效端口、PID，验证重试和取消。
 
-本次 macOS 自动验证通过。Windows/Linux 完整实机操作、Windows taskkill 进程树回收，以及 Windows/Linux 编辑器和终端启动仍需相应环境验收。macOS VS Code 启动已实测，Terminal 启动可能需要系统授予自动化权限。旧 `test/run-all.js` 在本机有 5 个套件失败，原始 main 同样失败，包含 Windows 专用用例，与本次 SDK 补齐无关。
+本次 macOS 自动验证通过。Windows/Linux 完整实机操作、Windows taskkill 进程树回收，以及 Windows/Linux 编辑器和终端启动仍需相应环境验收。macOS VS Code 和 Terminal 已通过系统 open 命令实测启动。旧 `test/run-all.js` 在本机有 5 个套件失败，原始 main 同样失败，包含 Windows 专用用例，与本次 SDK 补齐无关。
