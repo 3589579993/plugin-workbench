@@ -13,6 +13,8 @@
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux",
     "test:electron:moments": "electron test/electron-moments.js",
+    "test:local-tools": "node --test test/local-tools.test.js",
+    "test:electron:local-tools": "electron test/electron-local-tools.js",
     "test:moments": "node --test test/moments-agent.test.js"
   },
   "devDependencies": {
