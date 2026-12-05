@@ -1,0 +1,130 @@
+{
+  "id": "dev-panel",
+  "name": "开发者面板",
+  "icon": "🧑‍💻",
+  "description": "记住当前项目，把 git status / pull / commit / push、npm install / test / dev、打开编辑器和终端变成按钮",
+  "version": "0.2.1",
+  "permissions": [
+    "exec"
+  ],
+  "actions": [
+    {
+      "id": "pick-project",
+      "title": "选择项目文件夹",
+      "icon": "📁",
+      "script": "scripts/actions.js",
+      "args": [
+        "pick-project"
+      ]
+    },
+    {
+      "id": "overview",
+      "title": "项目概况",
+      "icon": "ℹ️",
+      "script": "scripts/actions.js",
+      "args": [
+        "overview"
+      ]
+    },
+    {
+      "id": "git-status",
+      "title": "Git 状态",
+      "icon": "📊",
+      "script": "scripts/actions.js",
+      "args": [
+        "git-status"
+      ]
+    },
+    {
+      "id": "git-pull",
+      "title": "拉取最新",
+      "icon": "⬇️",
+      "script": "scripts/actions.js",
+      "args": [
+        "git-pull"
+      ]
+    },
+    {
+      "id": "git-log",
+      "title": "最近提交",
+      "icon": "🕘",
+      "script": "scripts/actions.js",
+      "args": [
+        "git-log"
+      ]
+    },
+    {
+      "id": "git-commit",
+      "title": "提交所有改动",
+      "icon": "✅",
+      "script": "scripts/actions.js",
+      "args": [
+        "git-commit"
+      ]
+    },
+    {
+      "id": "git-push",
+      "title": "推送",
+      "icon": "⬆️",
+      "script": "scripts/actions.js",
+      "args": [
+        "git-push"
+      ]
+    },
+    {
+      "id": "install-deps",
+      "title": "安装依赖",
+      "icon": "📦",
+      "script": "scripts/actions.js",
+      "args": [
+        "install-deps"
+      ]
+    },
+    {
+      "id": "run-tests",
+      "title": "运行测试",
+      "icon": "🧪",
+      "script": "scripts/actions.js",
+      "args": [
+        "run-tests"
+      ]
+    },
+    {
+      "id": "dev-server",
+      "title": "启动开发服务器",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/actions.js",
+      "args": [
+        "dev-server"
+      ]
+    },
+    {
+      "id": "open-vscode",
+      "title": "用 VS Code 打开",
+      "icon": "🧑‍💻",
+      "script": "scripts/actions.js",
+      "args": [
+        "open-vscode"
+      ]
+    },
+    {
+      "id": "open-explorer",
+      "title": "在文件管理器打开",
+      "icon": "📂",
+      "script": "scripts/actions.js",
+      "args": [
+        "open-explorer"
+      ]
+    },
+    {
+      "id": "open-terminal",
+      "title": "在终端打开",
+      "icon": "⌨️",
+      "script": "scripts/actions.js",
+      "args": [
+        "open-terminal"
+      ]
+    }
+  ]
+}

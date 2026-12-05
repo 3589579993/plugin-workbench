@@ -1,0 +1,66 @@
+{
+  "id": "port-process",
+  "name": "端口进程管家",
+  "icon": "🔌",
+  "description": "查端口被谁占用、一键释放端口、找出关不掉的 node/python 进程、查看本机局域网 IP",
+  "version": "0.2.1",
+  "permissions": [
+    "exec"
+  ],
+  "actions": [
+    {
+      "id": "common-ports",
+      "title": "常用开发端口",
+      "icon": "🔌",
+      "script": "scripts/actions.js",
+      "args": [
+        "common-ports"
+      ]
+    },
+    {
+      "id": "query-port",
+      "title": "查某个端口",
+      "icon": "🔍",
+      "script": "scripts/actions.js",
+      "args": [
+        "query-port"
+      ]
+    },
+    {
+      "id": "kill-by-port",
+      "title": "按端口结束进程",
+      "icon": "⛔",
+      "script": "scripts/actions.js",
+      "args": [
+        "kill-by-port"
+      ]
+    },
+    {
+      "id": "dev-processes",
+      "title": "开发相关进程",
+      "icon": "📋",
+      "script": "scripts/actions.js",
+      "args": [
+        "dev-processes"
+      ]
+    },
+    {
+      "id": "kill-by-pid",
+      "title": "按 PID 结束进程",
+      "icon": "🗡",
+      "script": "scripts/actions.js",
+      "args": [
+        "kill-by-pid"
+      ]
+    },
+    {
+      "id": "local-ip",
+      "title": "本机 IP 地址",
+      "icon": "🌐",
+      "script": "scripts/actions.js",
+      "args": [
+        "local-ip"
+      ]
+    }
+  ]
+}

@@ -10,6 +10,13 @@
 
 详细使用方法见 [朋友圈助手 README](plugins/moments-agent/README.md)。运行 `npm run test:moments` 可以验证插件逻辑，运行 `npm run test:electron:moments` 可以验证 Electron 界面和离线流程。
 
+## 本地工具插件
+
+仓库 `plugins/` 目录另收录两个本地工具插件，安装步骤、依赖和宿主 SDK 兼容性见各自说明。
+
+- [开发者面板](plugins/dev-panel/README.md) — 选择项目、Git 操作、运行项目脚本和打开开发工具。
+- [端口进程管家](plugins/port-process/README.md) — 查询端口及开发进程、确认后结束进程、查看本机 IP。
+
 ## 团队成员
 
 | 姓名 | 角色 | 主要职责 |
