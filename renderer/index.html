@@ -155,7 +155,17 @@
 
   /* ── 左侧：工作区列表（宿主专有） ── */
   .sidebar{width:var(--sidebar-w,232px);flex:none;background:var(--surface-muted);border-right:1px solid var(--line);
-    padding:18px 13px 14px;display:flex;flex-direction:column;gap:5px;overflow:hidden;transition:background-color .2s}
+    padding:18px 13px 14px;display:flex;flex-direction:column;gap:5px;overflow:hidden;
+    transition:background-color .2s,box-shadow .18s,border-color .18s}
+  .sidebar.drop-ready{box-shadow:inset 0 0 0 2px var(--primary-line);background:var(--soft)}
+  .sidebar.drop-over{box-shadow:inset 0 0 0 2px var(--primary-solid);background:var(--workspace-active)}
+  .side-drop-hint{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:8px 10px;border-radius:10px;border:1.5px dashed var(--primary-line);
+    background:var(--panel);color:var(--muted);font-size:11.5px;font-weight:500;
+    text-align:center;line-height:1.35;pointer-events:none;transition:.15s}
+  .sidebar.drop-over .side-drop-hint{border-color:var(--primary-solid);background:var(--primary-solid);
+    color:var(--on-primary)}
+  :root[data-nav="horizontal"] .side-drop-hint{padding:5px 12px;border-radius:999px;white-space:nowrap}
   #wsList{flex:1;min-height:0;overflow:auto;padding-right:2px;display:flex;
     flex-direction:column;gap:5px}
   .side-title{font-size:10px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;
@@ -337,6 +347,167 @@
     border-radius:8px;transition:.12s;line-height:1}
   .wc:hover{background:var(--soft);color:var(--text)}
   .wc.close:hover{background:var(--err-solid);color:#fff}
+
+  /* ═══════════════════════════════════════════════════════════════
+     插件商店（严格沿用暖白简约 / 深色模式语义变量与卡片层级）
+     ═══════════════════════════════════════════════════════════════ */
+  .store-top-btn{display:inline-flex;align-items:center;gap:6px}
+  .store-top-btn svg{width:14px;height:14px;display:block;flex:none}
+  .store-top-btn .store-count{font-family:var(--mono);font-size:10px;padding:1px 6px;
+    border-radius:999px;background:var(--soft);color:var(--muted);line-height:1.5}
+  .store-top-btn.primary .store-count{background:rgba(255,255,255,.18);color:var(--on-primary)}
+  :root[data-theme="dark"] .store-top-btn.primary .store-count{background:rgba(24,24,27,.16)}
+
+  .store-side-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;
+    margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    color:var(--text);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;
+    transition:.15s;box-shadow:var(--shadow);flex:none}
+  .store-side-btn:hover{border-color:var(--dim);background:var(--panel)}
+  .store-side-btn.active{background:var(--primary-solid);border-color:var(--primary-solid);
+    color:var(--on-primary)}
+  .store-side-btn svg{width:15px;height:15px;flex:none}
+  .store-side-btn .sb-label{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .store-side-btn .sb-badge{font-family:var(--mono);font-size:10px;padding:1px 7px;
+    border-radius:999px;background:var(--soft);color:var(--muted)}
+  .store-side-btn.active .sb-badge{background:rgba(255,255,255,.18);color:var(--on-primary)}
+  :root[data-theme="dark"] .store-side-btn.active .sb-badge{background:rgba(24,24,27,.16)}
+
+  :root[data-nav="horizontal"] .store-side-btn{width:auto;margin:0;padding:7px 12px;
+    border-radius:999px;gap:6px}
+  :root[data-nav="horizontal"] .store-side-btn .sb-badge{display:none}
+
+  .panel-body.store-mode{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .main.store-active .console{flex-basis:var(--console-h,152px)}
+  .store-host{display:flex;flex-direction:column;height:100%;min-height:0}
+
+  .store-toolbar{flex:none;display:flex;flex-direction:column;gap:8px;padding:11px 18px 10px;
+    border-bottom:1px solid var(--line);background:var(--canvas)}
+  .store-search-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .store-search-box{flex:1 1 240px;min-width:180px;position:relative;display:flex;align-items:center}
+  .store-search-box svg{position:absolute;left:12px;width:14px;height:14px;color:var(--dim);pointer-events:none}
+  .store-search-input{width:100%;height:32px;padding:0 68px 0 33px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12.5px;
+    font-family:inherit;outline:none;transition:.15s;box-shadow:var(--shadow)}
+  .store-search-input::placeholder{color:var(--dim)}
+  .store-search-input:focus{border-color:var(--dim)}
+  .store-search-clear{position:absolute;right:6px;height:21px;padding:0 8px;border:0;
+    border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;cursor:pointer;
+    font-family:inherit;transition:.12s}
+  .store-search-clear:hover{color:var(--text);background:var(--workspace-active)}
+  .store-select{height:32px;padding:0 28px 0 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2371717A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+    -webkit-appearance:none;appearance:none;color:var(--text);font-size:12px;font-family:inherit;
+    cursor:pointer;outline:none;box-shadow:var(--shadow)}
+  .store-select:hover,.store-select:focus{border-color:var(--dim)}
+
+  .store-cats{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .store-cat{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 9.5px;
+    border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-size:11.5px;font-family:inherit;cursor:pointer;transition:.14s}
+  .store-cat:hover{border-color:var(--dim);color:var(--text)}
+  .store-cat.active{background:var(--primary-solid);border-color:var(--primary-solid);
+    color:var(--on-primary);font-weight:500}
+  .store-cat .c-num{font-family:var(--mono);font-size:10px;opacity:.75}
+
+  .store-subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .store-toggles{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .store-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11.5px;
+    font-family:inherit;cursor:pointer;transition:.14s}
+  .store-chip:hover{border-color:var(--dim);color:var(--text);background:var(--panel)}
+  .store-chip.on{border-color:var(--primary-line);background:var(--soft);color:var(--text);font-weight:500}
+  .store-summary{font-size:11.5px;color:var(--dim);font-family:var(--mono);white-space:nowrap}
+
+  .store-scroll{flex:1;min-height:0;overflow:auto;padding:14px 18px 20px}
+  .store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px;
+    align-content:start}
+
+  .store-card{display:flex;flex-direction:column;gap:8px;background:var(--panel);
+    border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;
+    transition:border-color .16s,box-shadow .16s,transform .16s,opacity .16s;box-shadow:var(--shadow)}
+  .store-card:hover{border-color:var(--dim);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+  .store-card.draggable{cursor:grab}
+  .store-card.draggable:active{cursor:grabbing}
+  .store-card.dragging{opacity:.48;transform:scale(.98);border-style:dashed;border-color:var(--primary-solid)}
+  .store-card.installed{border-color:var(--ok-line)}
+  .store-drag-grip{font-size:11px;color:var(--dim);letter-spacing:-1px;user-select:none;opacity:.6;
+    transition:opacity .15s;margin-right:3px}
+  .store-card.draggable:hover .store-drag-grip{opacity:1;color:var(--muted)}
+  .store-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .store-eyebrow{font-size:9.5px;font-weight:600;letter-spacing:.1em;color:var(--dim);
+    text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .store-badges-top{display:flex;align-items:center;gap:5px;flex:none}
+  .store-star{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;
+    background:var(--soft);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+  .store-star.official{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+  .store-inst-pill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:999px;
+    background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok);white-space:nowrap}
+
+  .store-card-head{display:flex;align-items:center;gap:10px;min-width:0}
+  .store-ic{width:34px;height:34px;border-radius:9px;background:var(--soft);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:17px;flex:none}
+  .store-title-wrap{min-width:0;flex:1}
+  .store-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .store-name:hover{text-decoration:underline;text-underline-offset:3px}
+  .store-repo{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .store-repo a{color:inherit;text-decoration:none}
+  .store-repo a:hover{color:var(--text);text-decoration:underline}
+
+  .store-desc{font-size:12px;color:var(--muted);line-height:1.52;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    min-height:36px}
+
+  .store-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .store-tag{font-size:10px;padding:1.5px 7px;border-radius:6px;background:var(--surface-muted);
+    border:1px solid var(--line);color:var(--muted);max-width:100%;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .store-tag.accent{background:var(--soft);color:var(--text)}
+  .store-tag.warn{border-color:var(--err-line);color:var(--err);background:var(--err-bg)}
+
+  .store-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:9px;margin-top:auto;border-top:1px solid var(--line)}
+  .store-foot-l,.store-foot-r{display:flex;align-items:center;gap:6px}
+  .store-card-foot .btn.small{padding:4px 11px;font-size:11.5px}
+  .store-card-foot .btn:disabled{opacity:.55;cursor:default}
+
+  /* ── 插件详情弹窗 ── */
+  .store-modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(15,15,17,.45);
+    backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
+  .store-modal{width:100%;max-width:640px;max-height:84vh;display:flex;flex-direction:column;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow-lg);overflow:hidden}
+  .store-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    padding:18px 20px;border-bottom:1px solid var(--line);background:var(--canvas)}
+  .store-modal-title{display:flex;align-items:center;gap:12px;min-width:0}
+  .store-modal-title .store-ic{width:44px;height:44px;font-size:22px}
+  .store-modal-title h2{font-size:17px;font-weight:600;color:var(--text);line-height:1.3}
+  .store-modal-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;
+    font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .store-modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);cursor:pointer;font-size:13px;flex:none}
+  .store-modal-close:hover{background:var(--soft);color:var(--text)}
+
+  .store-modal-body{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  .store-meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .store-meta-cell{padding:10px 12px;border-radius:10px;background:var(--surface-muted);
+    border:1px solid var(--line)}
+  .store-meta-cell.full{grid-column:1 / -1}
+  .store-meta-cell .k{font-size:10px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;
+    margin-bottom:3px;font-weight:600}
+  .store-meta-cell .v{font-size:12.5px;color:var(--text);line-height:1.45}
+  .store-section h3{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;
+    margin-bottom:6px;font-weight:600}
+  .store-section p{font-size:13px;color:var(--text);line-height:1.7}
+  .store-actions-preview{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .store-act-pill{font-size:11.5px;padding:4px 10px;border-radius:999px;background:var(--soft);
+    border:1px solid var(--line);color:var(--text)}
+
+  .store-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 20px;border-top:1px solid var(--line);background:var(--canvas);flex-wrap:wrap}
+  .store-modal-foot-r{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -350,6 +521,15 @@
     </div>
     <div class="topbar-actions">
       <span class="badge-real">真实执行模式：会在本机运行命令</span>
+      <button class="btn store-top-btn" id="btnStore" title="打开插件商店：搜索并一键安装精选 GitHub 高星项目与官方插件">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
+          <path d="M2.2 5.5h11.6v1.4a1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0z"/>
+          <path d="M3.5 8.8v4.7h9V8.8"/>
+        </svg>
+        <span>插件商店</span>
+        <span class="store-count" id="storeTopCount">—</span>
+      </button>
       <button class="btn" id="btnNavMode" title="切换插件导航：左侧竖排 / 顶部横排">
         <span class="nav-ico" aria-hidden="true">
           <svg class="ico-v" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M5.5 2.5v11"/></svg>
@@ -357,7 +537,7 @@
         </span>
         <span id="navModeLabel">竖排</span>
       </button>
-      <button class="btn" id="btnRefresh" title="重新扫描工作区文件夹（复制进新工作区后点它）">⟳ 刷新</button>
+      <button class="btn" id="btnRefresh" title="重新加载工作台界面、插件商店目录与工作区文件夹">⟳ 刷新</button>
       <div class="winctl">
         <button class="wc" id="wcMin" title="最小化">─</button>
         <button class="wc" id="wcMax" title="最大化">□</button>
@@ -367,8 +547,18 @@
   </header>
 
   <div class="body">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <button class="store-side-btn" id="btnStoreSide" type="button" title="浏览并安装精选 GitHub 高星插件与官方本地包">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
+          <path d="M2.2 5.5h11.6v1.4a1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0z"/>
+          <path d="M3.5 8.8v4.7h9V8.8"/>
+        </svg>
+        <span class="sb-label">插件商店</span>
+        <span class="sb-badge" id="storeSideCount">—</span>
+      </button>
       <div class="side-title">工作区</div>
+      <div class="side-drop-hint hidden" id="sideDropHint">拖放到此处安装到工作区</div>
       <ul id="wsList" style="list-style:none"></ul>
       <div class="side-foot">
         <div class="side-head">工作区文件夹</div>
@@ -418,6 +608,49 @@
           <div class="plugin-host hidden" id="pluginHost"></div>
           <!-- 内嵌浏览器宿主：学校/企业登录页在这里用 webview 打开（可保持登录会话） -->
           <div class="web-host hidden" id="webHost"></div>
+          <!-- 插件商店宿主：搜索、筛选与一键安装 GitHub 高星项目和官方插件 -->
+          <div class="store-host hidden" id="storeHost">
+            <div class="store-toolbar">
+              <div class="store-search-row">
+                <div class="store-search-box">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.6"/>
+                    <path d="M10.5 10.5L14 14"/>
+                  </svg>
+                  <input class="store-search-input" id="storeSearch" type="text" autocomplete="off" spellcheck="false"
+                         placeholder="搜索插件名称、GitHub 仓库、功能场景（如 PDF / 微信 / 小红书 / 像素风 / AI Agent）…">
+                  <button class="store-search-clear hidden" id="storeSearchClear" type="button" title="清空搜索">清空</button>
+                </div>
+                <select class="store-select" id="storeMode" title="按工作台形态筛选">
+                  <option value="all">全部形态</option>
+                  <option value="A">形态 A · 动作脚本</option>
+                  <option value="B">形态 B · 自定义界面</option>
+                  <option value="C">形态 C · 本地服务</option>
+                  <option value="D">形态 D · 内嵌网页</option>
+                </select>
+                <select class="store-select" id="storeSort" title="排序方式">
+                  <option value="recommended">综合推荐</option>
+                  <option value="stars">GitHub Stars ↓</option>
+                  <option value="installed">已安装优先</option>
+                  <option value="name">名称 A–Z</option>
+                </select>
+              </div>
+              <div class="store-cats" id="storeCats"></div>
+              <div class="store-subbar">
+                <div class="store-toggles">
+                  <button class="store-chip" id="toggleLocalReady" type="button">⚡ 本地即用</button>
+                  <button class="store-chip" id="toggleWebPreview" type="button">🌐 可直接内嵌打开</button>
+                  <button class="store-chip" id="toggleZeroDep" type="button">✨ 纯前端 / 零依赖</button>
+                  <button class="store-chip" id="toggleInstalled" type="button">✓ 仅看已安装</button>
+                  <button class="store-chip hidden" id="btnStoreReset" type="button">↺ 重置筛选</button>
+                </div>
+                <div class="store-summary" id="storeSummary">—</div>
+              </div>
+            </div>
+            <div class="store-scroll" id="storeScroll">
+              <div class="store-grid" id="storeGrid"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -437,14 +670,35 @@
   </div>
 </div>
 
+<div class="store-modal-backdrop hidden" id="storeModal" role="dialog" aria-modal="true" aria-labelledby="storeModalName">
+  <div class="store-modal" id="storeModalBox"></div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 let workspaces = [];
 let currentId = null;
+let viewMode = 'workspace';   // 'workspace' | 'store'
 let webState = null;      // { wsId, key, url }：当前内嵌浏览器属于哪个工作区
 const runOf = {};         // actionId -> runId（正在跑的）
 const lastOf = {};        // actionId -> {state, dur}
+
+const storeData = { items: [], categories: [], platform: '' };
+const storeState = {
+  query: '',
+  category: 'all',
+  mode: 'all',
+  sort: 'recommended',
+  onlyLocalReady: false,
+  onlyInstalled: false,
+  onlyWebPreview: false,
+  onlyZeroDep: false,
+  detailId: null,
+  installing: new Set()
+};
+let draggingStoreId = null;
+let sidebarDragDepth = 0;
 
 /* ── 工具 ── */
 function stamp(){
@@ -486,7 +740,29 @@ function appendChunk(stream, text){
 /* ── 渲染 ── */
 function current(){ return workspaces.find(w => w.id === currentId) || workspaces[0]; }
 
+function syncStoreNav(){
+  const on = viewMode === 'store';
+  const topBtn = $('btnStore');
+  const sideBtn = $('btnStoreSide');
+  if (topBtn) topBtn.classList.toggle('primary', on);
+  if (sideBtn) sideBtn.classList.toggle('active', on);
+  const total = storeData.items.length;
+  const label = total ? String(total) : '—';
+  if ($('storeTopCount')) $('storeTopCount').textContent = label;
+  if ($('storeSideCount')) $('storeSideCount').textContent = label;
+}
+
+function selectWorkspace(id){
+  viewMode = 'workspace';
+  currentId = id;
+  closeStoreModal();
+  syncStoreNav();
+  renderSidebar();
+  renderMain();
+}
+
 function renderSidebar(){
+  syncStoreNav();
   const ul = $('wsList');
   ul.innerHTML = '';
   if (!workspaces.length) {
@@ -498,7 +774,7 @@ function renderSidebar(){
   }
   workspaces.forEach(w => {
     const li = document.createElement('li');
-    li.className = 'ws-item' + (w.id === currentId ? ' active' : '');
+    li.className = 'ws-item' + (viewMode === 'workspace' && w.id === currentId ? ' active' : '');
     const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = w.icon || '📦';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = w.name || '(未命名)';
     li.append(ic, nm);
@@ -513,7 +789,7 @@ function renderSidebar(){
     };
     li.appendChild(x);
     li.title = w.description || w.name;
-    li.onclick = () => { currentId = w.id; renderSidebar(); renderMain(); };
+    li.onclick = () => selectWorkspace(w.id);
     ul.appendChild(li);
   });
 }
@@ -625,23 +901,41 @@ function renderWeb(w, rawUrl, key, homeUrl){
 }
 
 function renderMain(){
+  const mainEl = document.querySelector('.main');
+  if (mainEl) mainEl.classList.toggle('store-active', viewMode === 'store');
+
+  if (viewMode === 'store') {
+    if (webState) closeWeb();
+    $('cards').classList.add('hidden');
+    $('pluginHost').classList.add('hidden');
+    $('webHost').classList.add('hidden');
+    $('storeHost').classList.remove('hidden');
+    $('panelBody').classList.remove('web-mode');
+    $('panelBody').classList.add('store-mode');
+    renderStoreHeader();
+    renderStore();
+    return;
+  }
+
+  $('storeHost').classList.add('hidden');
+  $('panelBody').classList.remove('store-mode');
+
   const w = current();
 
   // 一个工作区都没有时的空状态
   if (!w) {
     closeWeb();
     $('wsName').textContent = '还没有工作区';
-    $('wsDesc').textContent = '点右上角「＋ 导入工作区」，选择一个包含 manifest.json 的工作区包文件夹';
+    $('wsDesc').textContent = '点顶栏或左侧「插件商店」，浏览并一键安装 GitHub 高星项目与官方插件';
     $('wsMeta').textContent = '';
     $('pluginHost').classList.add('hidden');
     $('pluginHost').innerHTML = '';
     $('cards').classList.remove('hidden');
     $('cards').innerHTML =
       '<div class="empty">' +
-      '这里会显示工作区里的按钮<br><br>' +
-      '① 准备一个文件夹，里面放一个 manifest.json<br>' +
-      '② 点右上角「＋ 导入工作区」选中这个文件夹<br>' +
-      '③ 确认它要跑的命令后，它的按钮就出现在这里' +
+      '还没有已安装的工作区<br><br>' +
+      '你可以点击顶部或左侧的「插件商店」一键挑选并安装插件，<br>' +
+      '也可以将工作区包文件夹直接放入左侧「工作区文件夹」后点击「⟳ 刷新」。' +
       '</div>';
     return;
   }
@@ -862,9 +1156,7 @@ window.addEventListener('message', async ev => {
   } else if (msg.type === 'select-workspace') {
     const target = workspaces.find(x => x.id === msg.workspaceId);
     if (!target) return;
-    currentId = target.id;
-    renderSidebar();
-    renderMain();
+    selectWorkspace(target.id);
   }
 });
 
@@ -950,18 +1242,703 @@ $('wsDirPath').onclick = async () => {
 };
 $('btnOpenFolder').onclick = () => $('wsDirPath').click();
 
+/* ══════════════════════════════════════════════════════════════
+   插件商店：搜索、分类筛选、详情查看与一键安装/卸载
+   ══════════════════════════════════════════════════════════════ */
+const PLATFORM_LABELS = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
+
+async function loadStoreData(){
+  if (!window.wb || !window.wb.storeList) return;
+  try {
+    const r = await window.wb.storeList();
+    if (r && r.ok) {
+      storeData.items = Array.isArray(r.items) ? r.items : [];
+      storeData.categories = Array.isArray(r.categories) ? r.categories : [];
+      storeData.platform = r.platform || '';
+      syncStoreNav();
+      if (viewMode === 'store') {
+        renderStoreHeader();
+        renderStore();
+        if (storeState.detailId) renderStoreModal();
+      }
+    }
+  } catch (err) {
+    log('读取插件商店目录失败：' + ((err && err.message) || err), 'l-err');
+  }
+}
+
+function openStore(){
+  viewMode = 'store';
+  syncStoreNav();
+  renderSidebar();
+  renderMain();
+  loadStoreData();
+  const inp = $('storeSearch');
+  if (inp) setTimeout(() => inp.focus(), 30);
+}
+
+function toggleStore(){
+  if (viewMode === 'store' && workspaces.length) {
+    selectWorkspace(currentId || workspaces[0].id);
+  } else {
+    openStore();
+  }
+}
+
+function getFilteredStoreItems(){
+  const tokens = String(storeState.query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filtered = storeData.items.filter(item => {
+    if (storeState.category !== 'all' && item.category !== storeState.category) return false;
+    if (storeState.mode !== 'all' && !(item.modeTags || []).includes(storeState.mode)) return false;
+    if (storeState.onlyLocalReady && !item.localAvailable) return false;
+    if (storeState.onlyInstalled && !item.installed) return false;
+    if (storeState.onlyWebPreview && !item.hasWebPreview) return false;
+    if (storeState.onlyZeroDep && !item.zeroDep) return false;
+    if (tokens.length) {
+      const hay = [
+        item.name, item.id, item.repo, item.summary, item.highlights,
+        item.integrationPlan, item.linkedApps, item.visualStyle,
+        item.dependency, item.platformNote, item.mode, item.collectionLabel,
+        ...(item.tags || [])
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!tokens.every(t => hay.includes(t))) return false;
+    }
+    return true;
+  });
+
+  const sorted = [...filtered];
+  if (storeState.sort === 'stars') {
+    sorted.sort((a, b) => (b.stars || 0) - (a.stars || 0) || a.order - b.order);
+  } else if (storeState.sort === 'name') {
+    sorted.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  } else if (storeState.sort === 'installed') {
+    sorted.sort((a, b) => Number(b.installed) - Number(a.installed) || (b.stars || 0) - (a.stars || 0) || a.order - b.order);
+  } else {
+    sorted.sort((a, b) => a.order - b.order);
+  }
+  return sorted;
+}
+
+function hasActiveStoreFilters(){
+  return !!(
+    storeState.query.trim() ||
+    storeState.category !== 'all' ||
+    storeState.mode !== 'all' ||
+    storeState.onlyLocalReady ||
+    storeState.onlyInstalled ||
+    storeState.onlyWebPreview ||
+    storeState.onlyZeroDep
+  );
+}
+
+function resetStoreFilters(){
+  storeState.query = '';
+  storeState.category = 'all';
+  storeState.mode = 'all';
+  storeState.onlyLocalReady = false;
+  storeState.onlyInstalled = false;
+  storeState.onlyWebPreview = false;
+  storeState.onlyZeroDep = false;
+  $('storeSearch').value = '';
+  $('storeMode').value = 'all';
+  renderStore();
+}
+
+function renderStoreHeader(){
+  const total = storeData.items.length;
+  const installedCount = storeData.items.filter(x => x.installed).length;
+  const plat = PLATFORM_LABELS[storeData.platform] || storeData.platform || '桌面端';
+  $('wsName').textContent = '插件商店';
+  $('wsDesc').textContent = '点击安装或直接拖拽插件卡片到左侧工作栏，即可快速安装到工作台';
+  $('wsDesc').title = $('wsDesc').textContent;
+  $('wsMeta').textContent =
+    '收录 ' + total + ' 款 · 已安装 ' + installedCount + ' 款\n' +
+    '系统: ' + plat + ' · 支持拖拽到工作栏安装';
+}
+
+function categoryLabelOf(catId){
+  const found = storeData.categories.find(c => c.id === catId);
+  return found ? found.label : catId;
+}
+
+function openExternalLink(url){
+  if (!url) return;
+  window.wb.openExternal(url).then(r => {
+    if (r && !r.ok) log('打开链接失败：' + r.error, 'l-err');
+  });
+}
+
+async function handleStoreInstall(item){
+  if (!item || storeState.installing.has(item.id)) return;
+  storeState.installing.add(item.id);
+  renderStore();
+  if (storeState.detailId === item.id) renderStoreModal();
+  log('正在从插件商店安装：' + item.name + (item.repo ? ' (' + item.repo + ')' : '') + '…', 'l-dim');
+  try {
+    const r = await window.wb.storeInstall(item.id);
+    if (!r || !r.ok) {
+      log('安装失败：' + ((r && r.error) || '未知错误'), 'l-err');
+      return;
+    }
+    const modeNote = r.installType === 'local-package' ? '（官方完整插件包，立即可用）' : '（已生成工作区包，支持内嵌预览/克隆/环境检测）';
+    log('✓ 已安装插件：' + item.name + ' ' + modeNote, 'l-ok');
+    workspaces = await window.wb.listWorkspaces();
+    await loadStoreData();
+    renderSidebar();
+  } catch (err) {
+    log('安装异常：' + ((err && err.message) || err), 'l-err');
+  } finally {
+    storeState.installing.delete(item.id);
+    if (viewMode === 'store') {
+      renderStoreHeader();
+      renderStore();
+      if (storeState.detailId === item.id) renderStoreModal();
+    }
+  }
+}
+
+async function handleStoreUninstall(item){
+  if (!item || !item.installedDir) return;
+  const r = await window.wb.uninstall(item.installedDir);
+  if (!r || r.canceled) return;
+  if (!r.ok) { log(r.error || '卸载失败', 'l-err'); return; }
+  log('已从工作台卸载插件：' + item.name, 'l-dim');
+  workspaces = await window.wb.listWorkspaces();
+  if (!workspaces.some(w => w.id === currentId)) currentId = workspaces.length ? workspaces[0].id : null;
+  await loadStoreData();
+  renderSidebar();
+  if (viewMode === 'store') {
+    renderStoreHeader();
+    renderStore();
+    if (storeState.detailId === item.id) renderStoreModal();
+  }
+}
+
+function renderStoreCategories(){
+  const bar = $('storeCats');
+  bar.innerHTML = '';
+  const counts = { all: storeData.items.length };
+  storeData.items.forEach(item => {
+    counts[item.category] = (counts[item.category] || 0) + 1;
+  });
+  storeData.categories.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'store-cat' + (storeState.category === cat.id ? ' active' : '');
+    b.dataset.cat = cat.id;
+    const lbl = document.createElement('span');
+    lbl.textContent = cat.label;
+    const num = document.createElement('span');
+    num.className = 'c-num';
+    num.textContent = String(counts[cat.id] || 0);
+    b.append(lbl, num);
+    b.onclick = () => { storeState.category = cat.id; renderStore(); };
+    bar.appendChild(b);
+  });
+}
+
+function clearSidebarDropState(){
+  draggingStoreId = null;
+  sidebarDragDepth = 0;
+  const sb = $('sidebar');
+  const hint = $('sideDropHint');
+  if (sb) sb.classList.remove('drop-ready', 'drop-over');
+  if (hint) {
+    hint.classList.add('hidden');
+    hint.textContent = '拖放到此处安装到工作区';
+  }
+  document.querySelectorAll('.store-card.dragging').forEach(el => el.classList.remove('dragging'));
+}
+
+function renderStore(){
+  renderStoreCategories();
+  $('storeSearchClear').classList.toggle('hidden', !storeState.query);
+  $('toggleLocalReady').classList.toggle('on', storeState.onlyLocalReady);
+  $('toggleWebPreview').classList.toggle('on', storeState.onlyWebPreview);
+  $('toggleZeroDep').classList.toggle('on', storeState.onlyZeroDep);
+  $('toggleInstalled').classList.toggle('on', storeState.onlyInstalled);
+  $('btnStoreReset').classList.toggle('hidden', !hasActiveStoreFilters());
+
+  const list = getFilteredStoreItems();
+  $('storeSummary').textContent = '显示 ' + list.length + ' / ' + storeData.items.length + ' 款';
+
+  const grid = $('storeGrid');
+  grid.innerHTML = '';
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.innerHTML = '没有找到匹配的插件<br><span style="font-size:12px;color:var(--dim)">试试切换分类、更换关键词或重置筛选条件</span><br><br>';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn small';
+    resetBtn.textContent = '↺ 重置筛选条件';
+    resetBtn.onclick = resetStoreFilters;
+    empty.appendChild(resetBtn);
+    grid.appendChild(empty);
+    return;
+  }
+
+  list.forEach(item => {
+    const busy = storeState.installing.has(item.id);
+    const canDrag = !item.installed && !busy;
+    const card = document.createElement('article');
+    card.className = 'store-card' + (item.installed ? ' installed' : '') + (canDrag ? ' draggable' : '');
+    card.dataset.storeId = item.id;
+    card.draggable = canDrag;
+    if (canDrag) {
+      card.title = '拖动此卡片到左侧工作栏即可直接安装';
+      card.addEventListener('dragstart', e => {
+        draggingStoreId = item.id;
+        card.classList.add('dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'copy';
+          e.dataTransfer.setData('application/x-wb-store-plugin', item.id);
+          e.dataTransfer.setData('text/plain', item.id);
+        }
+        const sb = $('sidebar');
+        const hint = $('sideDropHint');
+        if (sb) sb.classList.add('drop-ready');
+        if (hint) {
+          hint.textContent = '拖到此处安装 ' + (item.icon ? item.icon + ' ' : '') + item.name;
+          hint.classList.remove('hidden');
+        }
+      });
+      card.addEventListener('dragend', () => {
+        clearSidebarDropState();
+      });
+    }
+
+    // 顶部眉标与星标
+    const top = document.createElement('div');
+    top.className = 'store-card-top';
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'store-eyebrow';
+    if (canDrag) {
+      const grip = document.createElement('span');
+      grip.className = 'store-drag-grip';
+      grip.textContent = '⋮⋮ ';
+      grip.setAttribute('aria-hidden', 'true');
+      eyebrow.appendChild(grip);
+    }
+    eyebrow.appendChild(document.createTextNode(categoryLabelOf(item.category) + ' · ' + item.mode));
+    const badgesTop = document.createElement('div');
+    badgesTop.className = 'store-badges-top';
+    const star = document.createElement('span');
+    star.className = 'store-star' + (item.collection === 'official' ? ' official' : '');
+    star.textContent = item.collection === 'official' ? '★ 官方内置' : ('★ ' + item.starsLabel);
+    badgesTop.appendChild(star);
+    if (item.installed) {
+      const inst = document.createElement('span');
+      inst.className = 'store-inst-pill';
+      inst.textContent = '✓ 已安装';
+      badgesTop.appendChild(inst);
+    }
+    top.append(eyebrow, badgesTop);
+
+    // 图标、标题与仓库
+    const head = document.createElement('div');
+    head.className = 'store-card-head';
+    const ic = document.createElement('div');
+    ic.className = 'store-ic';
+    ic.textContent = item.icon || '📦';
+    const tw = document.createElement('div');
+    tw.className = 'store-title-wrap';
+    const nm = document.createElement('div');
+    nm.className = 'store-name';
+    nm.textContent = item.name;
+    nm.title = '点击查看详情';
+    nm.onclick = () => openStoreModal(item.id);
+    const repo = document.createElement('div');
+    repo.className = 'store-repo';
+    if (item.repo && item.url) {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = item.repo;
+      a.title = '在浏览器打开 GitHub 仓库';
+      a.onclick = ev => { ev.preventDefault(); openExternalLink(item.url); };
+      repo.appendChild(a);
+    } else {
+      repo.textContent = '本地官方完整插件包';
+    }
+    tw.append(nm, repo);
+    head.append(ic, tw);
+
+    // 简介
+    const desc = document.createElement('p');
+    desc.className = 'store-desc';
+    desc.textContent = item.summary;
+    desc.title = item.highlights || item.summary;
+
+    // 特性标签
+    const tags = document.createElement('div');
+    tags.className = 'store-tags';
+    const platTag = document.createElement('span');
+    platTag.className = 'store-tag' + (item.platformSupported ? '' : ' warn');
+    platTag.textContent = item.platforms && item.platforms.length === 3 ? 'Win/Mac/Linux' : item.platformNote;
+    tags.appendChild(platTag);
+
+    if (item.hasWebPreview) {
+      const wTag = document.createElement('span');
+      wTag.className = 'store-tag accent';
+      wTag.textContent = '🌐 可内嵌直开';
+      tags.appendChild(wTag);
+    } else if (item.collection === 'official') {
+      const oTag = document.createElement('span');
+      oTag.className = 'store-tag accent';
+      oTag.textContent = '⚡ 即装即用';
+      tags.appendChild(oTag);
+    }
+    if (item.zeroDep && item.collection !== 'official') {
+      const zTag = document.createElement('span');
+      zTag.className = 'store-tag';
+      zTag.textContent = '纯前端·零依赖';
+      tags.appendChild(zTag);
+    } else if (item.visualStyle) {
+      const vTag = document.createElement('span');
+      vTag.className = 'store-tag';
+      vTag.textContent = item.visualStyle;
+      tags.appendChild(vTag);
+    } else if (item.linkedApps) {
+      const lTag = document.createElement('span');
+      lTag.className = 'store-tag';
+      lTag.textContent = '联动：' + item.linkedApps;
+      lTag.title = '联动应用：' + item.linkedApps;
+      tags.appendChild(lTag);
+    } else if (item.dependency && item.collection !== 'official') {
+      const dTag = document.createElement('span');
+      dTag.className = 'store-tag';
+      dTag.textContent = item.dependency;
+      tags.appendChild(dTag);
+    }
+
+    // 底部操作栏
+    const foot = document.createElement('div');
+    foot.className = 'store-card-foot';
+    const footL = document.createElement('div');
+    footL.className = 'store-foot-l';
+    const detailBtn = document.createElement('button');
+    detailBtn.type = 'button';
+    detailBtn.className = 'btn ghost small';
+    detailBtn.textContent = '详情';
+    detailBtn.onclick = () => openStoreModal(item.id);
+    footL.appendChild(detailBtn);
+    if (item.url) {
+      const ghBtn = document.createElement('button');
+      ghBtn.type = 'button';
+      ghBtn.className = 'btn ghost small';
+      ghBtn.textContent = 'GitHub ↗';
+      ghBtn.title = item.url;
+      ghBtn.onclick = () => openExternalLink(item.url);
+      footL.appendChild(ghBtn);
+    }
+
+    const footR = document.createElement('div');
+    footR.className = 'store-foot-r';
+    if (item.installed) {
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'btn primary small';
+      openBtn.textContent = '打开';
+      openBtn.onclick = () => selectWorkspace(item.id);
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn ghost small danger';
+      rmBtn.textContent = '卸载';
+      rmBtn.onclick = () => handleStoreUninstall(item);
+      footR.append(openBtn, rmBtn);
+    } else {
+      const instBtn = document.createElement('button');
+      instBtn.type = 'button';
+      instBtn.className = 'btn primary small';
+      instBtn.disabled = busy;
+      instBtn.textContent = busy ? '安装中…' : '+ 安装';
+      instBtn.onclick = () => handleStoreInstall(item);
+      footR.appendChild(instBtn);
+    }
+
+    foot.append(footL, footR);
+    card.append(top, head, desc, tags, foot);
+    grid.appendChild(card);
+  });
+}
+
+function openStoreModal(id){
+  storeState.detailId = id;
+  renderStoreModal();
+}
+
+function closeStoreModal(){
+  storeState.detailId = null;
+  const modal = $('storeModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function renderStoreModal(){
+  const modal = $('storeModal');
+  const box = $('storeModalBox');
+  const item = storeData.items.find(x => x.id === storeState.detailId);
+  if (!item) { closeStoreModal(); return; }
+
+  const busy = storeState.installing.has(item.id);
+  modal.classList.remove('hidden');
+  box.innerHTML = '';
+
+  const head = document.createElement('div');
+  head.className = 'store-modal-head';
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'store-modal-title';
+  const ic = document.createElement('div');
+  ic.className = 'store-ic';
+  ic.textContent = item.icon || '📦';
+  const info = document.createElement('div');
+  const h2 = document.createElement('h2');
+  h2.id = 'storeModalName';
+  h2.textContent = item.name;
+  const sub = document.createElement('div');
+  sub.className = 'store-modal-sub';
+  const sBadge = document.createElement('span');
+  sBadge.className = 'store-star' + (item.collection === 'official' ? ' official' : '');
+  sBadge.textContent = item.collection === 'official' ? '★ 官方内置' : ('★ ' + item.starsLabel);
+  sub.appendChild(sBadge);
+  if (item.repo) {
+    const rSpan = document.createElement('span');
+    rSpan.textContent = item.repo;
+    sub.appendChild(rSpan);
+  }
+  if (item.installed) {
+    const iBadge = document.createElement('span');
+    iBadge.className = 'store-inst-pill';
+    iBadge.textContent = '✓ 已安装';
+    sub.appendChild(iBadge);
+  }
+  info.append(h2, sub);
+  titleWrap.append(ic, info);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'store-modal-close';
+  closeBtn.textContent = '✕';
+  closeBtn.title = '关闭';
+  closeBtn.onclick = closeStoreModal;
+  head.append(titleWrap, closeBtn);
+
+  const body = document.createElement('div');
+  body.className = 'store-modal-body';
+
+  const metaGrid = document.createElement('div');
+  metaGrid.className = 'store-meta-grid';
+  const cells = [
+    ['所属分类与专题', categoryLabelOf(item.category) + (item.collectionLabel ? ' · ' + item.collectionLabel : '')],
+    ['推荐工作台形态', item.mode],
+    ['跨平台支持', item.platformNote],
+    ['运行环境与依赖', item.dependency]
+  ];
+  if (item.linkedApps) cells.push(['联动的日常应用', item.linkedApps]);
+  if (item.visualStyle) cells.push(['可视化表现形式', item.visualStyle]);
+  cells.forEach(([k, v], idx) => {
+    const c = document.createElement('div');
+    c.className = 'store-meta-cell' + (cells.length % 2 === 1 && idx === cells.length - 1 ? ' full' : '');
+    const ke = document.createElement('div'); ke.className = 'k'; ke.textContent = k;
+    const ve = document.createElement('div'); ve.className = 'v'; ve.textContent = v;
+    c.append(ke, ve);
+    metaGrid.appendChild(c);
+  });
+  body.appendChild(metaGrid);
+
+  const addSection = (title, text) => {
+    const sec = document.createElement('div');
+    sec.className = 'store-section';
+    const h3 = document.createElement('h3'); h3.textContent = title;
+    const p = document.createElement('p'); p.textContent = text;
+    sec.append(h3, p);
+    body.appendChild(sec);
+  };
+  addSection('核心亮点与痛点解决', item.highlights || item.summary);
+  addSection('工作台适配与使用方案', item.integrationPlan);
+
+  const actSec = document.createElement('div');
+  actSec.className = 'store-section';
+  const actH3 = document.createElement('h3');
+  actH3.textContent = '安装后包含的能力';
+  const actRow = document.createElement('div');
+  actRow.className = 'store-actions-preview';
+  const previewActions = item.collection === 'official'
+    ? ['⚡ 完整官方插件包（整包复制即用）', '🔌 原生工作台 SDK 能力']
+    : [
+        ...(item.hasWebPreview ? ['🌐 内嵌打开 ' + item.name + '（持久会话）'] : []),
+        '⭐ 打开 GitHub 仓库',
+        '📥 一键克隆源码到本地',
+        '🩺 自动检测本地运行环境',
+        '📖 查看接入与改造说明'
+      ];
+  previewActions.forEach(txt => {
+    const pill = document.createElement('span');
+    pill.className = 'store-act-pill';
+    pill.textContent = txt;
+    actRow.appendChild(pill);
+  });
+  actSec.append(actH3, actRow);
+  body.appendChild(actSec);
+
+  const foot = document.createElement('div');
+  foot.className = 'store-modal-foot';
+  const footL = document.createElement('div');
+  if (item.url) {
+    const gh = document.createElement('button');
+    gh.type = 'button';
+    gh.className = 'btn';
+    gh.textContent = '访问 GitHub 仓库 ↗';
+    gh.onclick = () => openExternalLink(item.url);
+    footL.appendChild(gh);
+  }
+  const footR = document.createElement('div');
+  footR.className = 'store-modal-foot-r';
+  if (item.installed) {
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn danger';
+    rm.textContent = '卸载插件';
+    rm.onclick = () => handleStoreUninstall(item);
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'btn primary';
+    open.textContent = '立即打开工作区';
+    open.onclick = () => selectWorkspace(item.id);
+    footR.append(rm, open);
+  } else {
+    const inst = document.createElement('button');
+    inst.type = 'button';
+    inst.className = 'btn primary';
+    inst.disabled = busy;
+    inst.textContent = busy ? '正在安装…' : '+ 一键安装到工作台';
+    inst.onclick = () => handleStoreInstall(item);
+    footR.appendChild(inst);
+  }
+  foot.append(footL, footR);
+
+  box.append(head, body, foot);
+}
+
+$('btnStore').onclick = toggleStore;
+$('btnStoreSide').onclick = openStore;
+$('storeSearch').addEventListener('input', e => {
+  storeState.query = e.target.value || '';
+  renderStore();
+});
+$('storeSearchClear').onclick = () => {
+  storeState.query = '';
+  $('storeSearch').value = '';
+  $('storeSearch').focus();
+  renderStore();
+};
+$('storeMode').addEventListener('change', e => { storeState.mode = e.target.value; renderStore(); });
+$('storeSort').addEventListener('change', e => { storeState.sort = e.target.value; renderStore(); });
+$('toggleLocalReady').onclick = () => { storeState.onlyLocalReady = !storeState.onlyLocalReady; renderStore(); };
+$('toggleWebPreview').onclick = () => { storeState.onlyWebPreview = !storeState.onlyWebPreview; renderStore(); };
+$('toggleZeroDep').onclick = () => { storeState.onlyZeroDep = !storeState.onlyZeroDep; renderStore(); };
+$('toggleInstalled').onclick = () => { storeState.onlyInstalled = !storeState.onlyInstalled; renderStore(); };
+$('btnStoreReset').onclick = resetStoreFilters;
+
+/* ── 拖拽插件卡片到左侧工作栏直接安装 ── */
+(function bindSidebarStoreDrop(){
+  const sb = $('sidebar');
+  if (!sb) return;
+  const isStoreDrag = e => {
+    if (draggingStoreId) return true;
+    const types = e.dataTransfer && e.dataTransfer.types ? Array.from(e.dataTransfer.types) : [];
+    return types.includes('application/x-wb-store-plugin');
+  };
+  sb.addEventListener('dragenter', e => {
+    if (!isStoreDrag(e)) return;
+    e.preventDefault();
+    sidebarDragDepth += 1;
+    sb.classList.add('drop-ready', 'drop-over');
+    const hint = $('sideDropHint');
+    if (hint) {
+      const item = storeData.items.find(x => x.id === draggingStoreId);
+      hint.textContent = item
+        ? ('松开即可安装 ' + (item.icon ? item.icon + ' ' : '') + item.name)
+        : '松开即可安装到工作区';
+      hint.classList.remove('hidden');
+    }
+  });
+  sb.addEventListener('dragover', e => {
+    if (!isStoreDrag(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    sb.classList.add('drop-ready', 'drop-over');
+  });
+  sb.addEventListener('dragleave', e => {
+    if (!isStoreDrag(e)) return;
+    sidebarDragDepth = Math.max(0, sidebarDragDepth - 1);
+    if (sidebarDragDepth === 0 || !sb.contains(e.relatedTarget)) {
+      sidebarDragDepth = 0;
+      sb.classList.remove('drop-over');
+      const hint = $('sideDropHint');
+      if (hint) {
+        const item = storeData.items.find(x => x.id === draggingStoreId);
+        hint.textContent = item
+          ? ('拖到此处安装 ' + (item.icon ? item.icon + ' ' : '') + item.name)
+          : '拖放到此处安装到工作区';
+      }
+    }
+  });
+  sb.addEventListener('drop', e => {
+    if (!isStoreDrag(e)) return;
+    e.preventDefault();
+    const id = (e.dataTransfer && (
+      e.dataTransfer.getData('application/x-wb-store-plugin') ||
+      e.dataTransfer.getData('text/plain')
+    )) || draggingStoreId;
+    clearSidebarDropState();
+    if (!id) return;
+    const item = storeData.items.find(x => x.id === id);
+    if (!item) return;
+    if (item.installed) {
+      log('插件「' + item.name + '」已安装，可直接从左侧工作栏打开', 'l-dim');
+      return;
+    }
+    handleStoreInstall(item);
+  });
+})();
+$('storeModal').addEventListener('click', e => { if (e.target === $('storeModal')) closeStoreModal(); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && storeState.detailId) closeStoreModal();
+});
+
 /* ── 启动 ── */
 async function refresh(preferId){
   workspaces = await window.wb.listWorkspaces();
-  if (preferId) currentId = preferId;
+  if (preferId) {
+    currentId = preferId;
+    viewMode = 'workspace';
+  }
   if (!workspaces.some(w => w.id === currentId)) currentId = workspaces.length ? workspaces[0].id : null;
   // 手动「刷新」时重新加载当前自定义界面，让工作区文件夹里的改动立即生效
   $('pluginHost').dataset.ws = '';
+  await loadStoreData();
   renderSidebar();
   renderMain();
 }
 
 $('btnRefresh').onclick = async () => {
+  if (window.wb && typeof window.wb.reloadApp === 'function') {
+    try {
+      sessionStorage.setItem('wb.reloadState', JSON.stringify({
+        viewMode,
+        currentId,
+        manualRefresh: true
+      }));
+    } catch (_) {}
+    try {
+      const r = await window.wb.reloadApp();
+      if (r && !r.ok) log('刷新失败：' + (r.error || '未知错误'), 'l-err');
+      return;
+    } catch (err) {
+      log('重载失败，回退为工作区刷新：' + ((err && err.message) || err), 'l-err');
+    }
+  }
   const before = workspaces.length;
   try {
     await refresh();
@@ -1110,12 +2087,32 @@ window.addEventListener('unhandledrejection', e => {
 
 restoreLayout();
 
-// 每秒刷新"正在运行"的计时显示
-setInterval(() => { if (Object.keys(runOf).length) renderMain(); }, 1000);
+// 每秒刷新"正在运行"的计时显示（仅在工作区视图下刷新，避免干扰插件商店滚动）
+setInterval(() => { if (viewMode === 'workspace' && Object.keys(runOf).length) renderMain(); }, 1000);
 
 log('可插件化工作台 · Electron 版 v0.1', 'l-ok');
 log('真实执行模式：点击按钮会在本机运行对应命令，输出实时显示在这里。', 'l-dim');
-refresh().catch(err => log('读取工作区失败：' + ((err && err.message) || err), 'l-err'));
+(async () => {
+  let saved = null;
+  try {
+    const raw = sessionStorage.getItem('wb.reloadState');
+    if (raw) {
+      sessionStorage.removeItem('wb.reloadState');
+      saved = JSON.parse(raw);
+    }
+  } catch (_) {}
+  if (saved && saved.currentId) currentId = saved.currentId;
+  if (saved && saved.viewMode === 'store') viewMode = 'store';
+  try {
+    await refresh();
+    syncStoreNav();
+    if (saved && saved.manualRefresh) {
+      log('✓ 已全面刷新：重新加载工作台界面、插件商店（' + storeData.items.length + ' 款）与 ' + workspaces.length + ' 个工作区', 'l-ok');
+    }
+  } catch (err) {
+    log('读取工作区失败：' + ((err && err.message) || err), 'l-err');
+  }
+})();
 loadWsDir();
 </script>
 </body>

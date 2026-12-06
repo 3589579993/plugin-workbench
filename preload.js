@@ -30,6 +30,18 @@ contextBridge.exposeInMainWorld('wb', {
   /** 在资源管理器里打开某个路径 */
   openPath: (p) => ipcRenderer.invoke('wb:openPath', p),
 
+  /** 在系统浏览器里安全打开 http/https 链接 */
+  openExternal: (url) => ipcRenderer.invoke('wb:openExternal', url),
+
+  /** 插件商店：读取精选目录与已安装状态 */
+  storeList: () => ipcRenderer.invoke('wb:storeList'),
+
+  /** 插件商店：一键安装指定插件 */
+  storeInstall: (itemId) => ipcRenderer.invoke('wb:storeInstall', itemId),
+
+  /** 全面刷新：重载插件商店目录并重新加载工作台界面 */
+  reloadApp: () => ipcRenderer.invoke('wb:reloadApp'),
+
   /** 创建一个应用门户页面（用户填写学校名称 + 网址） */
   createWorkspace: (spec) => ipcRenderer.invoke('wb:createWorkspace', spec),
 
