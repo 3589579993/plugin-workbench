@@ -15,7 +15,9 @@
     "test:electron:moments": "electron test/electron-moments.js",
     "test:local-tools": "node --test test/local-tools.test.js",
     "test:electron:local-tools": "electron test/electron-local-tools.js",
-    "test:moments": "node --test test/moments-agent.test.js"
+    "test:moments": "node --test test/moments-agent.test.js",
+    "test:store": "node --test test/plugin-store.test.js",
+    "test:electron:store": "electron test/electron-store.js"
   },
   "devDependencies": {
     "electron": "^45.5.0",
@@ -29,7 +31,8 @@
       "preload.js",
       "lib/**/*",
       "renderer/**/*",
-      "workspaces/**/*"
+      "workspaces/**/*",
+      "plugins/**/*"
     ],
     "win": {
       "target": [

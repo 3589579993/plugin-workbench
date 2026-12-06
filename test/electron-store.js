@@ -1,0 +1,120 @@
+'use strict';
+// 插件商店真实 Electron 端到端回归：打开商店、搜索、分类筛选、详情弹窗、安装官方与 GitHub 插件、运行安装后的动作、深浅色与横排导航验证
+const { app, BrowserWindow, dialog } = require('electron');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-store-ui-'));
+app.setPath('userData', tmp);
+dialog.showMessageBoxSync = () => 1; // 卸载确认选「删除」
+
+const captureDir = process.env.WB_STORE_SHOTS_DIR || '';
+if (!captureDir) {
+  app.on('browser-window-created', (_e, w) => w.hide());
+}
+
+require('../main');
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function wait(check, what, ms = 20000) {
+  for (let t = 0; t < ms; t += 100) {
+    try { if (await check()) return; } catch (_) {}
+    await sleep(100);
+  }
+  throw new Error('等待超时：' + what);
+}
+
+const timeout = setTimeout(() => { console.error('FAIL timeout'); app.exit(1); }, 60000);
+
+app.whenReady().then(async () => {
+  try {
+    const win = BrowserWindow.getAllWindows()[0];
+    const js = code => win.webContents.executeJavaScript(code);
+    const shot = async name => {
+      if (!captureDir) return;
+      fs.mkdirSync(captureDir, { recursive: true });
+      const img = await win.webContents.capturePage();
+      fs.writeFileSync(path.join(captureDir, name + '.png'), img.toPNG());
+    };
+
+    await wait(() => js("!!window.wb && document.querySelectorAll('.ws-item').length >= 1"), '工作区初始化');
+    await wait(() => js("document.getElementById('storeTopCount').textContent === '53'"), '插件商店数量加载');
+
+    // 1. 打开插件商店
+    await js("document.getElementById('btnStore').click()");
+    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 53"), '插件商店 53 张卡片渲染');
+    await sleep(250);
+    await shot('store-light');
+
+    // 2. 新 4 大场景分类筛选：AI 与智能体 (12)、编程与开发 (8)、办公与学习 (19)、生活与效率 (14)
+    await js("document.querySelector('.store-cat[data-cat=\"ai-agent\"]').click()");
+    await wait(() => js("document.querySelectorAll('.store-card').length === 12"), 'AI 与智能体分类筛选');
+    await js("document.querySelector('.store-cat[data-cat=\"dev\"]').click()");
+    await wait(() => js("document.querySelectorAll('.store-card').length === 8"), '编程与开发分类筛选');
+    await js("document.querySelector('.store-cat[data-cat=\"office\"]').click()");
+    await wait(() => js("document.querySelectorAll('.store-card').length === 19"), '办公与学习分类筛选');
+    await js("document.querySelector('.store-cat[data-cat=\"life\"]').click()");
+    await wait(() => js("document.querySelectorAll('.store-card').length === 14"), '生活与效率分类筛选');
+
+    // 3. 搜索筛选（重置后搜 像素）
+    await js("document.getElementById('btnStoreReset').click()");
+    await js("const el = document.getElementById('storeSearch'); el.value = '像素'; el.dispatchEvent(new Event('input'));");
+    await wait(() => js("document.querySelectorAll('.store-card').length >= 4 && document.querySelector('.store-card[data-store-id=\"pixel-agents\"]') !== null"), '关键词搜索');
+
+    // 4. 打开详情弹窗并安装 Pixel Agents
+    await js("document.querySelector('.store-card[data-store-id=\"pixel-agents\"] .store-name').click()");
+    await wait(() => js("!document.getElementById('storeModal').classList.contains('hidden')"), '详情弹窗打开');
+    await sleep(200);
+    await shot('store-modal');
+    await js("document.querySelector('#storeModalBox .btn.primary').click()");
+    await wait(() => js("[...document.querySelectorAll('.ws-item .nm')].some(e => e.textContent.includes('Pixel Agents'))"), '安装 Pixel Agents 到侧栏');
+
+    // 5. 关闭弹窗，切到深色模式截图检查
+    await js("document.querySelector('.store-modal-close').click()");
+    await js("document.getElementById('btnStoreReset').click()");
+    await js("document.getElementById('btnTheme').click()");
+    await sleep(250);
+    await shot('store-dark');
+
+    // 6. 切回浅色，使用「本地即用」筛选标签，并将 port-process 卡片拖拽到左侧工作栏安装
+    await js("document.getElementById('btnTheme').click()");
+    await js("document.getElementById('toggleLocalReady').click()");
+    await wait(() => js("document.querySelectorAll('.store-card').length === 3"), '本地即用筛选');
+    await js(`(() => {
+      const card = document.querySelector('.store-card[data-store-id="port-process"]');
+      const sb = document.getElementById('sidebar');
+      if (!card || !card.draggable || !sb) throw new Error('card not draggable or sidebar missing');
+      const dt = new DataTransfer();
+      card.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      sb.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      sb.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      sb.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      card.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    })()`);
+    await wait(() => js("document.querySelector('.store-card[data-store-id=\"port-process\"]').classList.contains('installed') && [...document.querySelectorAll('.ws-item .nm')].some(e => e.textContent.includes('端口进程管家'))"), '拖拽安装官方插件到侧栏');
+
+    // 7. 在商店页点顶栏「⟳ 刷新」，验证重载界面+商店模块并保持在商店视图
+    await js("document.getElementById('btnRefresh').click()");
+    await sleep(400);
+    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 53 && document.getElementById('log').textContent.includes('已全面刷新')"), '全面刷新重载界面与商店');
+
+    // 8. 切换到已安装的 Pixel Agents 工作区并执行「查看接入与改造方案」脚本动作
+    await js("[...document.querySelectorAll('.ws-item')].find(e => e.querySelector('.nm').textContent.includes('Pixel Agents')).click()");
+    await wait(() => js("document.getElementById('storeHost').classList.contains('hidden') && document.getElementById('wsName').textContent.includes('Pixel Agents')"), '打开已安装工作区');
+    await js("[...document.querySelectorAll('#cards .card')].find(c => c.textContent.includes('查看接入与改造方案')).click()");
+    await wait(() => js("document.getElementById('log').textContent.includes('pixel-agents-hq/pixel-agents')"), '运行安装插件的 SDK 脚本动作');
+
+    console.log('PASS Electron Plugin Store E2E: 53 plugins loaded, search/category/modal/install/theme/run action verified');
+    clearTimeout(timeout);
+    for (const w of BrowserWindow.getAllWindows()) w.destroy();
+    fs.rmSync(tmp, { recursive: true, force: true });
+    app.exit(0);
+  } catch (err) {
+    console.error('FAIL:', err);
+    clearTimeout(timeout);
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
+    app.exit(1);
+  }
+});

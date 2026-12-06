@@ -12,6 +12,15 @@ const { randomUUID } = require('node:crypto');
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
 const { resolveRun } = require('./lib/resolve-run');
+function loadPluginStore(forceReload = false) {
+  if (forceReload) {
+    for (const mod of ['./lib/store-catalog', './lib/plugin-store']) {
+      try { delete require.cache[require.resolve(mod)]; } catch (_) {}
+    }
+  }
+  return require('./lib/plugin-store');
+}
+let pluginStore = loadPluginStore(false);
 
 // ── 自定义协议：只为「工作区目录」提供文件访问 ──────────────────
 // 用途：L3（自定义界面）的沙箱 iframe 需要加载工作区自带的 HTML；
@@ -39,6 +48,7 @@ const runs = new Map();              // runId -> { child, pid, actionId, started
 let installed = [];                  // 老的「导入记录」（绝对路径列表，保留用于兼容旧版本）
 
 const STARTER_PACKAGES_DIR = path.join(__dirname, 'workspaces');
+const LOCAL_PLUGINS_DIR = path.join(__dirname, 'plugins');
 /** 工作区文件夹：用户自己把工作区包复制进来的地方（像 Minecraft 的 mods 目录） */
 const MANAGED_DIR = () => path.join(app.getPath('userData'), 'workspaces');
 const storePath = () => path.join(app.getPath('userData'), 'installed.json');
@@ -582,6 +592,64 @@ ipcMain.handle('wb:exportPackage', async (e, id) => {
 });
 
 ipcMain.handle('wb:openPath', (e, p) => { shell.openPath(p); return { ok: true }; });
+
+/** 安全在系统浏览器打开 http/https 链接（供插件商店打开 GitHub 仓库） */
+ipcMain.handle('wb:openExternal', async (e, rawUrl) => {
+  const raw = String(rawUrl == null ? '' : rawUrl).trim();
+  let parsed;
+  try { parsed = new URL(raw); }
+  catch (err) { return { ok: false, error: '网址格式不正确' }; }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { ok: false, error: '只支持 http/https 网址' };
+  }
+  try {
+    await shell.openExternal(parsed.href);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+/** 插件商店：获取精选目录与当前已安装状态 */
+ipcMain.handle('wb:storeList', () => ({
+  ok: true,
+  platform: process.platform,
+  categories: pluginStore.CATEGORIES,
+  items: pluginStore.listStoreItems({
+    workspaces: allWorkspaces(),
+    localPluginsDir: LOCAL_PLUGINS_DIR,
+    platform: process.platform
+  })
+}));
+
+/** 插件商店：一键安装指定插件到工作区文件夹 */
+ipcMain.handle('wb:storeInstall', (e, itemId) => {
+  const res = pluginStore.installStorePlugin({
+    itemId,
+    managedDir: MANAGED_DIR(),
+    localPluginsDir: LOCAL_PLUGINS_DIR
+  });
+  if (!res.ok) return res;
+  const check = readPackage(res.workspace.dir);
+  if (!check.ok) {
+    try { fs.rmSync(res.workspace.dir, { recursive: true, force: true }); } catch (_) {}
+    return { ok: false, error: '安装后校验失败：' + check.error };
+  }
+  return { ...res, manifest: check.manifest };
+});
+
+/** 全面刷新：重载主进程插件商店模块并强制重新加载窗口界面 */
+ipcMain.handle('wb:reloadApp', () => {
+  try {
+    pluginStore = loadPluginStore(true);
+    if (win && !win.isDestroyed()) {
+      win.webContents.reloadIgnoringCache();
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
 
 // ── 窗口控制（因为是无边框窗口，最小化/最大化/关闭由界面按钮触发）──
 ipcMain.handle('wb:winMinimize', () => { if (win) win.minimize(); return { ok: true }; });
