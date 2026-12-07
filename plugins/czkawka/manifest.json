@@ -1,0 +1,78 @@
+{
+  "id": "czkawka",
+  "name": "Czkawka 磁盘清理",
+  "icon": "🧹",
+  "description": "Rust 打造的极速磁盘清理神器：扫描重复文件、相似照片、超大文件、空目录与损坏文件，内置本地原生引擎开箱即用",
+  "version": "12.0.2",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "czkawka",
+  "repo": "qarmin/czkawka",
+  "homepage": "https://github.com/qarmin/czkawka",
+  "actions": [
+    {
+      "id": "pick-dir",
+      "title": "选择扫描目录",
+      "icon": "📁",
+      "script": "scripts/actions.js",
+      "args": ["pick-dir"]
+    },
+    {
+      "id": "dup",
+      "title": "扫描重复文件",
+      "icon": "📑",
+      "script": "scripts/actions.js",
+      "args": ["dup"]
+    },
+    {
+      "id": "big",
+      "title": "查找超大文件 (Top 30)",
+      "icon": "📦",
+      "script": "scripts/actions.js",
+      "args": ["big"]
+    },
+    {
+      "id": "similar-img",
+      "title": "查找相似照片",
+      "icon": "🖼️",
+      "script": "scripts/actions.js",
+      "args": ["similar-img"]
+    },
+    {
+      "id": "empty-dirs",
+      "title": "查找空文件夹",
+      "icon": "📂",
+      "script": "scripts/actions.js",
+      "args": ["empty-dirs"]
+    },
+    {
+      "id": "empty-files",
+      "title": "查找空文件",
+      "icon": "📄",
+      "script": "scripts/actions.js",
+      "args": ["empty-files"]
+    },
+    {
+      "id": "broken",
+      "title": "检测损坏文件",
+      "icon": "🩹",
+      "script": "scripts/actions.js",
+      "args": ["broken"]
+    },
+    {
+      "id": "delete-dup",
+      "title": "安全清理重复文件",
+      "icon": "🗑️",
+      "script": "scripts/actions.js",
+      "args": ["delete-dup"]
+    },
+    {
+      "id": "version",
+      "title": "引擎状态与当前目录",
+      "icon": "ℹ️",
+      "script": "scripts/actions.js",
+      "args": ["version"]
+    }
+  ]
+}

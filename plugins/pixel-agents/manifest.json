@@ -1,0 +1,37 @@
+{
+  "id": "pixel-agents",
+  "name": "Pixel Agents 像素工位",
+  "icon": "👾",
+  "description": "把 Codex、Antigravity、DeepSeek、Grok Bot 的工作状态变成像素办公室里的小人，内置预构建 Web 前端与本地服务开箱即用",
+  "version": "1.6.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "pixel-agents",
+  "repo": "pixel-agents-hq/pixel-agents",
+  "homepage": "https://github.com/pixel-agents-hq/pixel-agents",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Pixel Agents 服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": ["start"]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开像素办公室",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18340",
+      "web": "http://127.0.0.1:18340"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": ["open-browser"]
+    }
+  ]
+}

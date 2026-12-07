@@ -1,0 +1,36 @@
+{
+  "id": "yesplaymusic",
+  "name": "YesPlayMusic",
+  "icon": "🎵",
+  "description": "GitHub 高人气苹果风高颜值音乐播放器 v3.1.1，流畅歌词滚动、毛玻璃视觉与歌单同步，已内置 macOS arm64 原生应用开箱即用",
+  "version": "3.1.1",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "yesplaymusic",
+  "repo": "qier222/YesPlayMusic",
+  "homepage": "https://github.com/qier222/YesPlayMusic",
+  "actions": [
+    {
+      "id": "launch",
+      "title": "启动 YesPlayMusic 播放器",
+      "icon": "🎵",
+      "script": "scripts/actions.js",
+      "args": ["launch"]
+    },
+    {
+      "id": "reveal",
+      "title": "在访达中查看应用包",
+      "icon": "📂",
+      "script": "scripts/actions.js",
+      "args": ["reveal"]
+    },
+    {
+      "id": "info",
+      "title": "查看版本与说明",
+      "icon": "ℹ️",
+      "script": "scripts/actions.js",
+      "args": ["info"]
+    }
+  ]
+}
