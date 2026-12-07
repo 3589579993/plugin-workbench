@@ -1,0 +1,78 @@
+{
+  "id": "whisper-cpp",
+  "name": "Whisper.cpp 离线转写",
+  "icon": "🎙️",
+  "description": "纯 C/C++ 离线语音转文字引擎（已编译 Apple Silicon Metal GPU 加速版 + 内置多语言模型），会议录音/课堂视频一键转逐字稿与 .srt 字幕",
+  "version": "1.7.2",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "whisper-cpp",
+  "repo": "ggml-org/whisper.cpp",
+  "homepage": "https://github.com/ggml-org/whisper.cpp",
+  "actions": [
+    {
+      "id": "transcribe-zh",
+      "title": "音频转中文逐字稿 (.txt)",
+      "icon": "🎙️",
+      "script": "scripts/actions.js",
+      "args": [
+        "transcribe-zh"
+      ]
+    },
+    {
+      "id": "transcribe-srt",
+      "title": "生成时间轴字幕 (.srt)",
+      "icon": "📝",
+      "script": "scripts/actions.js",
+      "args": [
+        "transcribe-srt"
+      ]
+    },
+    {
+      "id": "transcribe-auto",
+      "title": "自动检测语言转写",
+      "icon": "🌍",
+      "script": "scripts/actions.js",
+      "args": [
+        "transcribe-auto"
+      ]
+    },
+    {
+      "id": "demo-sample",
+      "title": "试跑内置示例音频 (GPU 验证)",
+      "icon": "🧪",
+      "script": "scripts/actions.js",
+      "args": [
+        "demo-sample"
+      ]
+    },
+    {
+      "id": "open-output",
+      "title": "打开转写结果目录",
+      "icon": "📂",
+      "script": "scripts/actions.js",
+      "args": [
+        "open-output"
+      ]
+    },
+    {
+      "id": "change-model",
+      "title": "更换语音模型",
+      "icon": "🧠",
+      "script": "scripts/actions.js",
+      "args": [
+        "change-model"
+      ]
+    },
+    {
+      "id": "default-model",
+      "title": "恢复内置模型",
+      "icon": "↩️",
+      "script": "scripts/actions.js",
+      "args": [
+        "default-model"
+      ]
+    }
+  ]
+}

@@ -31,3 +31,8 @@ coverage/
 
 # Generated Electron test screenshots
 electron-moments-*.png
+
+# 插件自带的运行文件要入库（上面的 dist/、build/、node_modules/ 会误伤）
+!plugins/*/app/**/dist/
+!plugins/*/app/**/build/
+!plugins/*/app/vendor_modules/**/node_modules/

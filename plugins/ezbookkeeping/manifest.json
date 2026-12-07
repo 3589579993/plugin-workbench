@@ -1,0 +1,44 @@
+{
+  "id": "ezbookkeeping",
+  "name": "ezBookkeeping 账单导入记账",
+  "icon": "🧾",
+  "description": "自托管个人记账面板，原生支持直接导入微信支付与支付宝 CSV 账单，内置 Go 单文件引擎与 Web UI 开箱即用",
+  "version": "2.2.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "ezbookkeeping",
+  "repo": "mayswind/ezbookkeeping",
+  "homepage": "https://github.com/mayswind/ezbookkeeping",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 ezBookkeeping 服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": ["start"]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开记账面板",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18310",
+      "web": "http://127.0.0.1:18310"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": ["open-browser"]
+    },
+    {
+      "id": "open-data",
+      "title": "打开本地账本数据目录",
+      "icon": "📂",
+      "script": "scripts/server.js",
+      "args": ["open-data"]
+    }
+  ]
+}

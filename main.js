@@ -4,13 +4,15 @@
  * 职责：开窗口、读工作区包、**真正执行命令**、把输出流式回传给界面。
  * 安全：窗口（渲染进程）没有本机权限，只能通过下面这些 IPC 通道请求后台做事。
  */
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
 const { randomUUID } = require('node:crypto');
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
+const { createNotifier } = require('./lib/notify');
+const { createBackground } = require('./lib/background');
 const { resolveRun } = require('./lib/resolve-run');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
@@ -335,6 +337,39 @@ function runAction(spec) {
   return { ok: true, runId, pid: child.pid };
 }
 
+const pluginDataDir = ws => path.join(app.getPath('userData'), 'plugin-data', workspaceDataKey(ws.id));
+const scriptEnv = ws => ({
+  ...process.env, ELECTRON_RUN_AS_NODE: '1', WB_HOST_PID: String(process.pid),
+  WB_SDK_PATH: path.join(__dirname, 'lib', 'plugin-sdk.js'),
+  WB_DATA_DIR: pluginDataDir(ws)
+});
+
+const notify = createNotifier({
+  Notification, dialog,
+  getWindow: () => (win && !win.isDestroyed() ? win : null),
+  attract: () => { if (app.dock) app.dock.bounce('critical'); else if (win && !win.isDestroyed()) win.flashFrame(true); },
+  focus: () => {
+    if (!win || win.isDestroyed()) createWindow();
+    if (win.isMinimized()) win.restore();
+    win.show(); win.focus();
+  }
+});
+
+/** 插件后台任务（如订阅到期提醒）：工作台开着就按间隔运行，只准弹通知 */
+const background = createBackground({
+  list: () => allWorkspaces(),
+  dataDir: pluginDataDir,
+  kill: pid => killTree(pid),
+  launch(ws, spec) {
+    const child = spawn(process.execPath, [scriptPath(ws.dir, spec.script), ...spec.args], {
+      cwd: ws.dir, detached: process.platform !== 'win32', windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env: scriptEnv(ws)
+    });
+    attachScriptBridge({ child, dialog, shell, getWindow: () => win, publish: () => {}, active: () => true, notify, only: ['notify'] });
+    return child;
+  }
+});
+
 function runScript(ws, action, uid) {
   if (!action.available) return { ok: false, error: action.unavailableReason };
   if ([...runs.values()].some(run => run.workspaceId === ws.id && run.actionId === uid)) {
@@ -349,18 +384,14 @@ function runScript(ws, action, uid) {
     child = spawn(process.execPath, [entry, ...(action.args || [])], {
       cwd, detached: process.platform !== 'win32', windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      env: {
-        ...process.env, ELECTRON_RUN_AS_NODE: '1', WB_HOST_PID: String(process.pid),
-        WB_SDK_PATH: path.join(__dirname, 'lib', 'plugin-sdk.js'),
-        WB_DATA_DIR: path.join(app.getPath('userData'), 'plugin-data', workspaceDataKey(ws.id))
-      }
+      env: scriptEnv(ws)
     });
   } catch (error) { return { ok: false, error: error.message }; }
   const meta = { runId, workspaceId: ws.id, actionId: uid };
   const rec = { child, pid: child.pid, ...meta, startedAt: Date.now(), stopped: false };
   runs.set(runId, rec);
   attachScriptBridge({
-    child, dialog, shell, getWindow: () => win,
+    child, dialog, shell, getWindow: () => win, notify,
     active: () => runs.has(runId) && !rec.stopped,
     publish: (name, data) => send({ ...meta, type: 'workspace-message', name, data }),
     docxOutputDir: () => isWordAdapter(ws) && pdfOutputPreference() === 'desktop' ? app.getPath('desktop') : null
@@ -857,8 +888,13 @@ app.whenReady().then(() => {
   try { initializeWorkspaces(); }
   catch (err) { console.warn('初始化工作区文件夹失败', err.message); }
   createWindow();
+  setTimeout(background.tick, 10e3).unref();
+  setInterval(background.tick, 5 * 60e3).unref();
+  powerMonitor?.on('resume', () => setTimeout(background.tick, 10e3));   // 睡眠醒来马上补查
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
+
+app.on('will-quit', () => background.stop());
 
 app.on('window-all-closed', () => {
   // 关窗口前，先停掉还在跑的进程，避免留下后台残留

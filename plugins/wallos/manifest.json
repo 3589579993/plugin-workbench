@@ -1,0 +1,45 @@
+{
+  "id": "wallos",
+  "name": "Wallos 订阅账单管家",
+  "icon": "💳",
+  "description": "开源个人订阅与自动续费管家：统一管理视频会员、AI 订阅、云盘与服务器账单，内置 PHP + SQLite 运行时开箱即用",
+  "version": "5.13.1",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "wallos",
+  "repo": "ellite/Wallos",
+  "homepage": "https://github.com/ellite/Wallos",
+  "background": { "script": "scripts/server.js", "args": ["remind"], "everyMinutes": 60 },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Wallos 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": ["start"]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开 Wallos 界面",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18320",
+      "web": "http://127.0.0.1:18320"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": ["open-browser"]
+    },
+    {
+      "id": "open-data",
+      "title": "打开本地账单数据目录",
+      "icon": "📂",
+      "script": "scripts/server.js",
+      "args": ["open-data"]
+    }
+  ]
+}
