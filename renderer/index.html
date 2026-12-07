@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>可插件化工作台</title>
+<link rel="stylesheet" href="splugin.css">
 <script>
   const THEME_STORAGE_KEY = 'ui.theme';
   try {
@@ -557,6 +558,12 @@
         <span class="sb-label">插件商店</span>
         <span class="sb-badge" id="storeSideCount">—</span>
       </button>
+      <button class="store-side-btn splugin-nav" id="btnSplugin" type="button" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2.1 9.5 6.5 13.9 8 9.5 9.5 8 13.9 6.5 9.5 2.1 8 6.5 6.5 8 2.1Z"/>
+        </svg>
+        <span class="sb-label">Splugin</span>
+      </button>
       <div class="side-title">工作区</div>
       <div class="side-drop-hint hidden" id="sideDropHint">拖放到此处安装到工作区</div>
       <ul id="wsList" style="list-style:none"></ul>
@@ -651,6 +658,32 @@
               <div class="store-grid" id="storeGrid"></div>
             </div>
           </div>
+          <section class="splugin-host hidden" id="spluginHost" aria-label="Splugin 对话">
+            <div class="splugin-scroll" id="spluginScroll">
+              <div class="splugin-empty" id="spluginEmpty">
+                <div class="splugin-mark" aria-hidden="true">✧</div>
+                <h2>想找什么插件？</h2>
+                <p>描述你想完成的事，Splugin 会在插件商城和 GitHub 查找。</p>
+                <div class="splugin-suggestions">
+                  <button type="button" data-prompt="我想找个插件，把三张横向截图按自选顺序拼成长图，输出 PNG。">拼接截图</button>
+                  <button type="button" data-prompt="我想找一个能查看本机端口占用的插件，只查询进程，不结束它。">查端口占用</button>
+                </div>
+              </div>
+              <div class="splugin-messages" id="spluginMessages" role="log" aria-label="对话消息"></div>
+            </div>
+            <div class="splugin-compose-wrap">
+              <div class="splugin-compose-head">
+                <span id="spluginStatus" role="status">本地模型 · Qwen3-4B</span>
+                <button class="splugin-reset" id="spluginReset" type="button">新对话</button>
+              </div>
+              <form class="splugin-compose" id="spluginForm">
+                <textarea id="spluginInput" rows="2" maxlength="1000" aria-label="发给 Splugin 的消息"
+                          placeholder="描述你需要的插件，或补充上面的需求…"></textarea>
+                <button class="btn primary" id="spluginSend" type="submit" disabled>发送</button>
+                <button class="btn hidden" id="spluginStop" type="button">停止</button>
+              </form>
+            </div>
+          </section>
         </div>
       </section>
 
@@ -674,12 +707,13 @@
   <div class="store-modal" id="storeModalBox"></div>
 </div>
 
+<script src="splugin.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 let workspaces = [];
 let currentId = null;
-let viewMode = 'workspace';   // 'workspace' | 'store'
+let viewMode = 'workspace';   // 'workspace' | 'store' | 'splugin'
 let webState = null;      // { wsId, key, url }：当前内嵌浏览器属于哪个工作区
 const runOf = {};         // actionId -> runId（正在跑的）
 const lastOf = {};        // actionId -> {state, dur}
@@ -746,6 +780,8 @@ function syncStoreNav(){
   const sideBtn = $('btnStoreSide');
   if (topBtn) topBtn.classList.toggle('primary', on);
   if (sideBtn) sideBtn.classList.toggle('active', on);
+  $('btnSplugin').classList.toggle('active', viewMode === 'splugin');
+  $('btnSplugin').setAttribute('aria-pressed', String(viewMode === 'splugin'));
   const total = storeData.items.length;
   const label = total ? String(total) : '—';
   if ($('storeTopCount')) $('storeTopCount').textContent = label;
@@ -902,18 +938,27 @@ function renderWeb(w, rawUrl, key, homeUrl){
 
 function renderMain(){
   const mainEl = document.querySelector('.main');
+  const showSplugin = viewMode === 'splugin';
   if (mainEl) mainEl.classList.toggle('store-active', viewMode === 'store');
+  if (mainEl) mainEl.classList.toggle('splugin-active', showSplugin);
+  $('spluginHost').classList.toggle('hidden', !showSplugin);
 
-  if (viewMode === 'store') {
+  if (viewMode === 'store' || showSplugin) {
     if (webState) closeWeb();
     $('cards').classList.add('hidden');
     $('pluginHost').classList.add('hidden');
     $('webHost').classList.add('hidden');
-    $('storeHost').classList.remove('hidden');
+    $('storeHost').classList.toggle('hidden', showSplugin);
     $('panelBody').classList.remove('web-mode');
     $('panelBody').classList.add('store-mode');
-    renderStoreHeader();
-    renderStore();
+    if (showSplugin) {
+      $('wsName').textContent = 'Splugin';
+      $('wsDesc').textContent = '插件助手';
+      $('wsMeta').replaceChildren();
+    } else {
+      renderStoreHeader();
+      renderStore();
+    }
     return;
   }
 
@@ -1058,7 +1103,7 @@ function pluginActionList(w){
 
 function postToPlugin(msg){
   const f = pluginFrame();
-  if (f && f.contentWindow) f.contentWindow.postMessage(msg, '*');
+  if (f && f.contentWindow && !f.dataset.isolated) f.contentWindow.postMessage(msg, '*');
 }
 
 function pluginWorkspaceList(){
@@ -1105,11 +1150,13 @@ function renderCustomUI(w){
   const f = document.createElement('iframe');
   f.setAttribute('sandbox', 'allow-scripts');   // 关键：不给 allow-same-origin（拿不到宿主数据）
   f.setAttribute('title', '工作区自定义界面：' + (w.name || ''));
+  if (w.ui.isolated) f.dataset.isolated = 'true';
   f.src = url;
   host.appendChild(f);
 
   // 3 秒内没收到插件的 ready → 在输出区给出提示（便于排查界面加载失败）
   if (pluginTimer) clearTimeout(pluginTimer);
+  if (w.ui.isolated) return;
   pluginTimer = setTimeout(() => {
     if (host.dataset.ready !== w.id) {
       log('提示：该工作区的自定义界面未就绪（可能文件缺失或脚本报错）：' + (w.ui.entry || 'index.html'), 'l-err');
@@ -1120,7 +1167,7 @@ function renderCustomUI(w){
 // 接收插件界面发来的消息（严格校验来源，只认我们自己的 iframe）
 window.addEventListener('message', async ev => {
   const f = pluginFrame();
-  if (!f || ev.source !== f.contentWindow) return;    // 来源校验
+  if (!f || f.dataset.isolated || ev.source !== f.contentWindow) return;    // 来源校验
   const msg = ev.data || {};
   const w = current();
   if (!w || !w.ui || $('pluginHost').dataset.ws !== w.id || $('pluginHost').classList.contains('hidden')) return;
@@ -1272,9 +1319,10 @@ function openStore(){
   syncStoreNav();
   renderSidebar();
   renderMain();
-  loadStoreData();
+  const loading = loadStoreData();
   const inp = $('storeSearch');
   if (inp) setTimeout(() => inp.focus(), 30);
+  return loading;
 }
 
 function toggleStore(){
@@ -1822,6 +1870,20 @@ function renderStoreModal(){
 
 $('btnStore').onclick = toggleStore;
 $('btnStoreSide').onclick = openStore;
+$('btnSplugin').onclick = () => {
+  closeStoreModal();
+  viewMode = 'splugin';
+  renderSidebar();
+  renderMain();
+  $('spluginInput').focus();
+};
+window.mountSplugin(async itemId => {
+  await openStore();
+  if (viewMode === 'store') openStoreModal(itemId);
+}, async workspaceId => {
+  await reloadWorkspaceList();
+  selectWorkspace(workspaceId);
+});
 $('storeSearch').addEventListener('input', e => {
   storeState.query = e.target.value || '';
   renderStore();
@@ -2102,7 +2164,7 @@ log('真实执行模式：点击按钮会在本机运行对应命令，输出实
     }
   } catch (_) {}
   if (saved && saved.currentId) currentId = saved.currentId;
-  if (saved && saved.viewMode === 'store') viewMode = 'store';
+  if (saved && ['store', 'splugin'].includes(saved.viewMode)) viewMode = saved.viewMode;
   try {
     await refresh();
     syncStoreNav();

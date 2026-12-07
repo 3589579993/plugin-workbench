@@ -38,6 +38,10 @@ contextBridge.exposeInMainWorld('wb', {
 
   /** 插件商店：一键安装指定插件 */
   storeInstall: (itemId) => ipcRenderer.invoke('wb:storeInstall', itemId),
+  spluginAsk: (input) => ipcRenderer.invoke('wb:spluginAsk', input),
+  spluginStop: () => ipcRenderer.invoke('wb:spluginStop'),
+  spluginGitHubInspect: (name) => ipcRenderer.invoke('wb:spluginGitHubInspect', name),
+  spluginGitHubInstall: (token) => ipcRenderer.invoke('wb:spluginGitHubInstall', token),
 
   /** 全面刷新：重载插件商店目录并重新加载工作台界面 */
   reloadApp: () => ipcRenderer.invoke('wb:reloadApp'),

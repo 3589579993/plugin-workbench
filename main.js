@@ -4,7 +4,7 @@
  * 职责：开窗口、读工作区包、**真正执行命令**、把输出流式回传给界面。
  * 安全：窗口（渲染进程）没有本机权限，只能通过下面这些 IPC 通道请求后台做事。
  */
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
@@ -12,6 +12,13 @@ const { randomUUID } = require('node:crypto');
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
 const { resolveRun } = require('./lib/resolve-run');
+const { createSplugin } = require('./lib/splugin');
+const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
+const { isWordAdapter, updatedWordScript, supportRequest, repeatsQuestion } = require('./lib/splugin-support');
+const splugin = createSplugin(app.isPackaged
+  ? path.join(process.resourcesPath, 'splugin')
+  : path.join(__dirname, 'ai', 'plugin-intent'));
+let spluginSearch = null;
 function loadPluginStore(forceReload = false) {
   if (forceReload) {
     for (const mod of ['./lib/store-catalog', './lib/plugin-store']) {
@@ -52,6 +59,12 @@ const LOCAL_PLUGINS_DIR = path.join(__dirname, 'plugins');
 /** 工作区文件夹：用户自己把工作区包复制进来的地方（像 Minecraft 的 mods 目录） */
 const MANAGED_DIR = () => path.join(app.getPath('userData'), 'workspaces');
 const storePath = () => path.join(app.getPath('userData'), 'installed.json');
+const pdfPreferencePath = () => path.join(app.getPath('userData'), 'splugin-pdf-output.txt');
+
+function pdfOutputPreference() {
+  try { return fs.readFileSync(pdfPreferencePath(), 'utf8') === 'desktop' ? 'desktop' : 'source'; }
+  catch (_) { return 'source'; }
+}
 
 /** 把工作区包整份复制进软件目录（跳过开发残留目录，避免复制一堆无用文件） */
 function copyPackageInto(srcDir, wsId) {
@@ -74,7 +87,10 @@ function copyPackageInto(srcDir, wsId) {
 function validateManifest(m) {
   if (!m || typeof m !== 'object') throw new Error('manifest.json 不是一个对象');
   if (!m.name || typeof m.name !== 'string') throw new Error('缺少 name（工作区名称）');
-  if (!Array.isArray(m.actions) || !m.actions.length) throw new Error('缺少 actions（至少要有一个动作）');
+  const uiEntry = typeof m.ui === 'string' ? m.ui : m.ui?.entry;
+  if (!Array.isArray(m.actions) || (!m.actions.length && !(typeof uiEntry === 'string' && uiEntry.trim()))) {
+    throw new Error('工作区至少需要一个动作或自定义界面。');
+  }
   m.actions.forEach((a, i) => {
     if (!a || typeof a !== 'object') throw new Error(`第 ${i + 1} 个动作格式错误`);
     if (!a.title) throw new Error(`第 ${i + 1} 个动作缺少 title（按钮名）`);
@@ -329,7 +345,8 @@ function runScript(ws, action, uid) {
   let child;
   try {
     if (!fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) return { ok: false, error: '工作目录不存在：' + cwd };
-    child = spawn(process.execPath, [scriptPath(ws.dir, action.script), ...(action.args || [])], {
+    const entry = updatedWordScript(ws, action) || scriptPath(ws.dir, action.script);
+    child = spawn(process.execPath, [entry, ...(action.args || [])], {
       cwd, detached: process.platform !== 'win32', windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       env: {
@@ -345,7 +362,8 @@ function runScript(ws, action, uid) {
   attachScriptBridge({
     child, dialog, shell, getWindow: () => win,
     active: () => runs.has(runId) && !rec.stopped,
-    publish: (name, data) => send({ ...meta, type: 'workspace-message', name, data })
+    publish: (name, data) => send({ ...meta, type: 'workspace-message', name, data }),
+    docxOutputDir: () => isWordAdapter(ws) && pdfOutputPreference() === 'desktop' ? app.getPath('desktop') : null
   });
   send({ ...meta, type: 'started', command: action.command, pid: child.pid, cwd });
   for (const stream of ['stdout', 'stderr']) {
@@ -386,6 +404,11 @@ function createWindow() {
   });
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.webContents.on('will-frame-navigate', event => {
+    const source = event.frame?.url;
+    const match = /^wsp:\/\/local\/(github-[a-f0-9]{16})\/source\//.exec(source || '');
+    if (match && !event.url.startsWith(match[0])) event.preventDefault();
+  });
 
   // 内嵌 webview 的安全闸门：只允许 http/https，禁止 guest 拿到 Node/预加载脚本
   win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
@@ -610,17 +633,131 @@ ipcMain.handle('wb:openExternal', async (e, rawUrl) => {
   }
 });
 
+function storeItems() {
+  return pluginStore.listStoreItems({
+    workspaces: allWorkspaces(),
+    localPluginsDir: LOCAL_PLUGINS_DIR,
+    platform: process.platform
+  });
+}
+
 /** 插件商店：获取精选目录与当前已安装状态 */
 ipcMain.handle('wb:storeList', () => ({
   ok: true,
   platform: process.platform,
   categories: pluginStore.CATEGORIES,
-  items: pluginStore.listStoreItems({
-    workspaces: allWorkspaces(),
-    localPluginsDir: LOCAL_PLUGINS_DIR,
-    platform: process.platform
-  })
+  items: storeItems()
 }));
+
+function isSpluginWindow(event) {
+  return win && event.sender === win.webContents && event.senderFrame === event.sender.mainFrame;
+}
+
+const gitHub = createGitHub({
+  fetcher: (...args) => net.fetch(...args),
+  workspaceDir: MANAGED_DIR,
+  validate: readPackage,
+  wordAvailable: () => process.platform === 'win32' &&
+    [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean).some(root =>
+      ['Microsoft Office/root/Office16/WINWORD.EXE', 'Microsoft Office/Office16/WINWORD.EXE']
+        .some(file => fs.existsSync(path.join(root, file))))
+});
+
+function previousSearch(input) {
+  const output = input?.lastSearch;
+  const strings = (value, count) => Array.isArray(value)
+    ? value.filter(part => typeof part === 'string' && part.trim()).slice(0, count).map(part => part.slice(0, 110))
+    : [];
+  const keywords = strings(output?.keywords, 4);
+  return keywords.length ? { action: 'search', keywords, must_have: strings(output.must_have, 8), question: null } : null;
+}
+
+function stopSplugin() {
+  spluginSearch?.abort();
+  splugin.stop();
+}
+
+function spluginSupport(text, context) {
+  const wordWorkspace = allWorkspaces().find(isWordAdapter);
+  const request = supportRequest(text, context, !!wordWorkspace);
+  if (!request) return null;
+  if (request.intent === 'install-location') {
+    return {
+      action: 'answer',
+      message: '我会把插件文件下载到这台电脑上的 Workbench 工作区文件夹。装好后，插件会出现在左侧「工作区」。点左下角的工作区文件夹可以查看实际位置。'
+    };
+  }
+  if (!wordWorkspace) {
+    return { action: 'answer', message: '安装「Word 转 PDF」后，选好 DOCX 就会弹出保存窗口，可以选桌面或其他文件夹。' };
+  }
+  if (request.preference) fs.writeFileSync(pdfPreferencePath(), request.preference, 'utf8');
+  const destination = pdfOutputPreference() === 'desktop' ? '桌面' : 'Word 原文件所在文件夹';
+  return {
+    action: 'answer',
+    workspaceId: wordWorkspace.id,
+    message: (request.preference ? '我已把默认保存位置设为' : 'PDF 当前默认保存在') + destination +
+      '。打开「Word 转 PDF」选好文档后，会弹出保存窗口，你也可以在那里改位置或文件名。'
+  };
+}
+
+ipcMain.handle('wb:spluginAsk', async (event, input) => {
+  if (!isSpluginWindow(event)) return { ok: false, error: '请从 Splugin 对话页发起请求。' };
+  const request = typeof input?.text === 'string' ? input.text.trim() : '';
+  if (!request || request.length > 1000) return { ok: false, error: '请输入 1 到 1000 个字符。' };
+  if (spluginSearch) return { ok: false, error: '上一条消息仍在处理。' };
+  const currentSearch = new AbortController();
+  spluginSearch = currentSearch;
+  try {
+    const support = spluginSupport(request, input.context);
+    if (support) return { ok: true, output: support };
+    const followup = isGitHubFollowup(request);
+    const prior = followup ? previousSearch(input) : null;
+    if (followup && !prior) {
+      return { ok: true, output: { action: 'clarify', question: '我可以查 GitHub 的开源仓库。你想找什么功能的插件？' } };
+    }
+    const result = prior ? { ok: true, output: prior } : await splugin.ask(input);
+    if (result.ok && result.output.action === 'clarify' && repeatsQuestion(result.output.question, input.context)) {
+      return { ok: true, output: {
+        action: 'answer',
+        message: '我还没能把刚才的补充转成可执行的插件操作。你可以说一下文件类型和想要的结果，或从左侧打开已经安装的插件。'
+      } };
+    }
+    if (!result.ok || result.output.action !== 'search') return result;
+    const catalog = followup ? [] : storeItems();
+    const matches = new Map();
+    const named = catalog.filter(item => request.includes(item.name));
+    const byKeyword = result.output.keywords.flatMap(query => pluginStore.filterStoreItems(catalog, { query }));
+    for (const item of [...named, ...byKeyword]) {
+      matches.set(item.id, { id: item.id, name: item.name, summary: item.summary });
+    }
+    let github = [], githubError = '';
+    try {
+      const found = await gitHub.search(result.output.keywords, currentSearch.signal);
+      github = found.repositories;
+      githubError = found.error;
+    }
+    catch (error) { githubError = error.message || 'GitHub 暂时无法连接。'; }
+    if (currentSearch.signal.aborted) return { ok: false, error: '已停止本次请求。' };
+    return { ...result, matches: [...matches.values()].slice(0, 4), github, githubError, githubOnly: followup };
+  } catch (error) {
+    console.error('[Splugin]', error);
+    return { ok: false, error: '我没能完成这一步，请重试。' };
+  } finally {
+    if (spluginSearch === currentSearch) spluginSearch = null;
+  }
+});
+
+ipcMain.handle('wb:spluginStop', event => {
+  if (isSpluginWindow(event)) stopSplugin();
+});
+
+for (const [channel, action] of [['wb:spluginGitHubInspect', gitHub.inspect], ['wb:spluginGitHubInstall', gitHub.install]]) {
+  ipcMain.handle(channel, async (event, argument) => {
+    if (!isSpluginWindow(event)) return { ok: false, error: '请从 Splugin 对话页发起请求。' };
+    try { return { ok: true, value: await action(argument) }; }
+    catch (error) { return { ok: false, error: error.message }; }
+  });
+}
 
 /** 插件商店：一键安装指定插件到工作区文件夹 */
 ipcMain.handle('wb:storeInstall', (e, itemId) => {
@@ -641,6 +778,7 @@ ipcMain.handle('wb:storeInstall', (e, itemId) => {
 /** 全面刷新：重载主进程插件商店模块并强制重新加载窗口界面 */
 ipcMain.handle('wb:reloadApp', () => {
   try {
+    stopSplugin();
     pluginStore = loadPluginStore(true);
     if (win && !win.isDestroyed()) {
       win.webContents.reloadIgnoringCache();
@@ -688,8 +826,15 @@ function registerWorkspaceProtocol() {
       if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
         return new Response('not found: ' + rel, { status: 404 });
       }
-      const data = fs.readFileSync(target);
-      return new Response(data, { headers: { 'content-type': mimeOf(target) } });
+      const headers = { 'content-type': mimeOf(target) };
+      if (ws.ui?.isolated) {
+        if (!rel.startsWith('source/')) return new Response('forbidden', { status: 403 });
+        const scope = 'wsp://local/' + encodeURIComponent(wsId) + '/source/';
+        headers['content-security-policy'] = "default-src 'none'; script-src " + scope +
+          " 'unsafe-inline'; style-src " + scope + " 'unsafe-inline'; img-src " + scope +
+          ' data: blob:; font-src ' + scope + "; base-uri 'none'; form-action 'none'";
+      }
+      return new Response(fs.readFileSync(target), { headers });
     } catch (e) {
       return new Response('error: ' + e.message, { status: 500 });
     }
@@ -717,6 +862,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   // 关窗口前，先停掉还在跑的进程，避免留下后台残留
+  stopSplugin();
   for (const [runId] of runs) stopRun(runId);
   if (process.platform !== 'darwin') app.quit();
 });
+app.on('before-quit', stopSplugin);
