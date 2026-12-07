@@ -97,7 +97,7 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.equal(lifeCat.length, 14);
 
   const onlyLocal = filterStoreItems(items, { onlyLocalReady: true });
-  assert.equal(onlyLocal.length, 3);
+  assert.equal(onlyLocal.length, 9);
   assert.ok(onlyLocal.every(x => x.localAvailable));
 
   const onlyWeb = filterStoreItems(items, { onlyWebPreview: true });
@@ -147,9 +147,9 @@ test('installStorePlugin copies official local packages and generates valid GitH
     assert.ok(fs.existsSync(path.join(rWeb.workspace.dir, 'scripts', 'helper.js')));
     assert.ok(fs.existsSync(path.join(rWeb.workspace.dir, 'README.md')));
 
-    // 3. GitHub CLI/Agent plugin without demoUrl (pixel-agents)
+    // 3. GitHub CLI/Agent plugin without demoUrl (star-office-ui)
     const rAgent = installStorePlugin({
-      itemId: 'pixel-agents',
+      itemId: 'star-office-ui',
       managedDir: tmp,
       localPluginsDir: LOCAL_PLUGINS_DIR
     });

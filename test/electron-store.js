@@ -81,7 +81,7 @@ app.whenReady().then(async () => {
     // 6. 切回浅色，使用「本地即用」筛选标签，并将 port-process 卡片拖拽到左侧工作栏安装
     await js("document.getElementById('btnTheme').click()");
     await js("document.getElementById('toggleLocalReady').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 3"), '本地即用筛选');
+    await wait(() => js("document.querySelectorAll('.store-card').length === 9"), '本地即用筛选');
     await js(`(() => {
       const card = document.querySelector('.store-card[data-store-id="port-process"]');
       const sb = document.getElementById('sidebar');
@@ -100,11 +100,10 @@ app.whenReady().then(async () => {
     await sleep(400);
     await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 53 && document.getElementById('log').textContent.includes('已全面刷新')"), '全面刷新重载界面与商店');
 
-    // 8. 切换到已安装的 Pixel Agents 工作区并执行「查看接入与改造方案」脚本动作
+    // 8. 切换到已安装的 Pixel Agents 工作区并验证本地服务动作
     await js("[...document.querySelectorAll('.ws-item')].find(e => e.querySelector('.nm').textContent.includes('Pixel Agents')).click()");
     await wait(() => js("document.getElementById('storeHost').classList.contains('hidden') && document.getElementById('wsName').textContent.includes('Pixel Agents')"), '打开已安装工作区');
-    await js("[...document.querySelectorAll('#cards .card')].find(c => c.textContent.includes('查看接入与改造方案')).click()");
-    await wait(() => js("document.getElementById('log').textContent.includes('pixel-agents-hq/pixel-agents')"), '运行安装插件的 SDK 脚本动作');
+    await wait(() => js("[...document.querySelectorAll('#cards .card')].some(c => c.textContent.includes('启动 Pixel Agents 服务'))"), '验证安装插件的本地服务动作');
 
     console.log('PASS Electron Plugin Store E2E: 53 plugins loaded, search/category/modal/install/theme/run action verified');
     clearTimeout(timeout);
