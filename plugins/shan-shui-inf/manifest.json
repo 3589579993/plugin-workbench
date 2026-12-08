@@ -1,0 +1,37 @@
+{
+  "id": "shan-shui-inf",
+  "name": "Shan Shui 无限中国水墨山水长卷",
+  "icon": "⛰️",
+  "description": "纯算法实时生成的永无止境中国水墨山水长卷，支持左右滚动探索远山松柏扁舟与一键导出 SVG 画卷",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "shan-shui-inf",
+  "repo": "LingDong-/shan-shui-inf",
+  "homepage": "https://github.com/LingDong-/shan-shui-inf",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Shan Shui 无限中国水墨山水长卷 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

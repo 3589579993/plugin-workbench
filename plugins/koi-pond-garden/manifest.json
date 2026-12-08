@@ -1,0 +1,37 @@
+{
+  "id": "koi-pond-garden",
+  "name": "Koi Pond Garden 写实 3D 锦鲤池塘",
+  "icon": "🐟",
+  "description": "单文件 Three.js 打造的写实日式锦鲤庭院池塘，锦鲤悠然游弋、荷叶微晃、水波粼粼，点击水面即可喂鱼互动",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "koi-pond-garden",
+  "repo": "souranyp-stack/koi-pond-garden",
+  "homepage": "https://github.com/souranyp-stack/koi-pond-garden",
+  "ui": {
+    "entry": "ui/koi-pond.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Koi Pond Garden 写实 3D 锦鲤池塘 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

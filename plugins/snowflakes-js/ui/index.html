@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowflakes 圣诞/冬日飘雪背景</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:linear-gradient(180deg,#0b192c 0%,#152c4a 55%,#1e3a5f 100%);color:#f0f9ff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:28px;overflow:hidden}
+  .panel{position:relative;z-index:10;background:rgba(11,25,44,.72);border:1px solid rgba(186,230,253,.24);border-radius:16px;padding:18px 22px;backdrop-filter:blur(10px);max-width:600px;width:100%}
+  h1{font-size:16px;margin-bottom:4px}
+  p{font-size:12px;color:#bae6fd;opacity:.85;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:center}
+  label{font-size:12px;display:flex;flex-direction:column;gap:4px}
+  input[type=range]{accent-color:#7dd3fc}
+  .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{background:rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.35);color:#e0f2fe;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+  button:hover{background:#7dd3fc;color:#082f49}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>❄️ Snowflakes 圣诞/冬日飘雪背景</h1>
+  <p>基于官方构建的 <code>snowflakes.min.js</code>，可实时调节雪花密度、风速与夜空配色</p>
+  <div class="grid">
+    <label>雪花数量 <span id="vCount">75</span><input id="rCount" type="range" min="15" max="180" value="75"></label>
+    <label>下落速度 <span id="vSpeed">1.2</span><input id="rSpeed" type="range" min="0.4" max="3.0" step="0.2" value="1.2"></label>
+    <label>雪花尺寸 <span id="vSize">22</span><input id="rSize" type="range" min="10" max="42" value="22"></label>
+  </div>
+  <div class="btns">
+    <button onclick="setTheme('linear-gradient(180deg,#0b192c,#1e3a5f)','#e0f2fe')">🌌 静谧冬夜</button>
+    <button onclick="setTheme('linear-gradient(180deg,#1f0d16,#4a1525)','#fde68a')">🎄 圣诞暖红</button>
+    <button onclick="setTheme('linear-gradient(180deg,#06241d,#0f4c3a)','#ecfdf5')">🌲 松林初雪</button>
+    <button onclick="toggleWind()">💨 切换微风</button>
+  </div>
+</div>
+<script src="snowflakes.min.js"></script>
+<script>
+let sf = null;
+let wind = true;
+let flakeColor = '#e0f2fe';
+function rebuild() {
+  if (sf) sf.destroy();
+  const count = Number(document.getElementById('rCount').value);
+  const speed = Number(document.getElementById('rSpeed').value);
+  const maxSize = Number(document.getElementById('rSize').value);
+  document.getElementById('vCount').textContent = count;
+  document.getElementById('vSpeed').textContent = speed.toFixed(1);
+  document.getElementById('vSize').textContent = maxSize;
+  sf = new Snowflakes({ color: flakeColor, count, speed, minSize: Math.max(8, Math.floor(maxSize*0.45)), maxSize, wind, minOpacity: 0.45, maxOpacity: 0.95 });
+}
+function setTheme(bg, col) { document.body.style.background = bg; flakeColor = col; rebuild(); }
+function toggleWind() { wind = !wind; rebuild(); }
+['rCount','rSpeed','rSize'].forEach(id => document.getElementById(id).addEventListener('input', rebuild));
+rebuild();
+try { window.parent && window.parent.postMessage({ type: 'ready' }, '*'); } catch (_) {}
+</script>
+</body>
+</html>

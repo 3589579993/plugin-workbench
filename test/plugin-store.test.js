@@ -16,8 +16,8 @@ const { validateAction, resolveAction } = require('../lib/action-spec');
 
 const LOCAL_PLUGINS_DIR = path.join(__dirname, '..', 'plugins');
 
-test('catalog contains all 58 plugins with unique valid metadata', () => {
-  assert.equal(STORE_CATALOG.length, 58);
+test('catalog contains all 65 plugins with unique valid metadata', () => {
+  assert.equal(STORE_CATALOG.length, 65);
 
   const ids = new Set();
   const repos = new Set();
@@ -47,7 +47,7 @@ test('catalog contains all 58 plugins with unique valid metadata', () => {
     }
   }
 
-  assert.deepEqual(counts, { official: 3, featured30: 30, crossapp10: 10, aiagent10: 10, uibackground: 5 });
+  assert.deepEqual(counts, { official: 3, featured30: 30, crossapp10: 10, aiagent10: 10, uibackground: 12 });
 });
 
 test('listStoreItems merges installed workspace status and local package availability', () => {
@@ -97,11 +97,11 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.equal(lifeCat.length, 14);
 
   const interfacePlugins = filterStoreItems(items, { category: 'ui-background' });
-  assert.equal(interfacePlugins.length, 5);
+  assert.equal(interfacePlugins.length, 12);
   assert.ok(interfacePlugins.every(item => item.localAvailable));
 
   const onlyLocal = filterStoreItems(items, { onlyLocalReady: true });
-  assert.equal(onlyLocal.length, 29);
+  assert.equal(onlyLocal.length, 36);
   assert.ok(onlyLocal.every(x => x.localAvailable));
 
   const onlyWeb = filterStoreItems(items, { onlyWebPreview: true });

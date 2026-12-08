@@ -1,0 +1,41 @@
+{
+  "id": "koi-no-yume",
+  "name": "Koi no Yume 清雅水墨锦鲤池",
+  "icon": "🪷",
+  "description": "纯 WebGL2 程序化渲染的清雅水墨锦鲤池塘，锦鲤、睡莲与涟漪皆由算法实时演算，支持鼠标交互起波纹",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "koi-no-yume",
+  "repo": "sloemo01/koi-no-yume",
+  "homepage": "https://github.com/sloemo01/koi-no-yume",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Koi no Yume 清雅水墨锦鲤池 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开 Koi no Yume 清雅水墨锦鲤池",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18413/",
+      "web": "http://127.0.0.1:18413/"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "pqina-flip",
+  "name": "Flip 拟物机械翻页时钟 / 倒计时",
+  "icon": "🕰️",
+  "description": "内置官方 pqina/flip 机械翻页引擎，支持实时时钟、25 分钟番茄倒计时、跨年倒计时与深浅主题切换",
+  "version": "1.8.2",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "pqina-flip",
+  "repo": "pqina/flip",
+  "homepage": "https://github.com/pqina/flip",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Flip 拟物机械翻页时钟 / 倒计时 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}
