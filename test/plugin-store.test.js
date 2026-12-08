@@ -97,7 +97,7 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.equal(lifeCat.length, 14);
 
   const onlyLocal = filterStoreItems(items, { onlyLocalReady: true });
-  assert.equal(onlyLocal.length, 9);
+  assert.equal(onlyLocal.length, 15);
   assert.ok(onlyLocal.every(x => x.localAvailable));
 
   const onlyWeb = filterStoreItems(items, { onlyWebPreview: true });

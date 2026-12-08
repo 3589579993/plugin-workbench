@@ -1,0 +1,17 @@
+{
+  "id": "newsnow",
+  "name": "NewsNow 实时热榜",
+  "icon": "🔥",
+  "description": "极简优雅的全网实时热榜聚合器（GitHub Trending、HackerNews、V2EX、少数派、阮一峰、知乎等），内置本地聚合服务 + 官方在线版双入口开箱即用",
+  "version": "0.0.44",
+  "permissions": ["exec"],
+  "storeId": "newsnow",
+  "repo": "newsnext/newsnow",
+  "homepage": "https://github.com/newsnext/newsnow",
+  "actions": [
+    { "id": "open-official", "title": "内嵌打开 NewsNow 完整热榜", "icon": "🔥", "command": "https://newsnow.busiyi.world/", "web": "https://newsnow.busiyi.world/" },
+    { "id": "start", "title": "启动本地实时热榜服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-local", "title": "内嵌打开本地聚合面板", "icon": "🌐", "command": "http://127.0.0.1:18400", "web": "http://127.0.0.1:18400" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+  ]
+}

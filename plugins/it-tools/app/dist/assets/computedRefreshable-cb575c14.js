@@ -1,0 +1,1 @@
+import{br as r,p as s,a as n,bs as d,x as l}from"./index-2790f63b.js";function f(a,{throttle:c}={}){const e=l(!0);let t;const u=()=>e.value=!0;return c?r(a,u,{throttle:c}):s(a,u),[n(()=>(e.value&&(t=a(),e.value=!1),t)),u]}function m(a,c){const e=l(!0);let t;const u=()=>e.value=!0;return s(a,u),[d(async()=>(e.value&&(t=await a(),e.value=!1),t),c),u]}export{m as a,f as c};
