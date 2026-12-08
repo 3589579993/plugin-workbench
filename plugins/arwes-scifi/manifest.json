@@ -1,0 +1,37 @@
+{
+  "id": "arwes-scifi",
+  "name": "Arwes 科幻控制室 HUD 背景",
+  "icon": "🛸",
+  "description": "内置官方 @arwes/bgs 与 @arwes/frames 引擎，支持星点矩阵、科幻网格、流动光束与能量星云四套动态背景",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "arwes-scifi",
+  "repo": "arwes/arwes",
+  "homepage": "https://github.com/arwes/arwes",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Arwes 科幻控制室 HUD 背景 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "win98-css",
+  "name": "98.css Windows 98 复古皮肤",
+  "icon": "🪟",
+  "description": "像素级复刻 Windows 98 窗口、按钮与立体边框皮肤组件库，已本地构建开箱即用",
+  "version": "0.1.21",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "win98-css",
+  "repo": "jdan/98.css",
+  "homepage": "https://github.com/jdan/98.css",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 98.css Windows 98 复古皮肤 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

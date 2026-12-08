@@ -16,13 +16,13 @@ const { validateAction, resolveAction } = require('../lib/action-spec');
 
 const LOCAL_PLUGINS_DIR = path.join(__dirname, '..', 'plugins');
 
-test('catalog contains all 53 plugins (3 official + 30 featured + 10 cross-app + 10 ai-agent) with unique valid metadata', () => {
-  assert.equal(STORE_CATALOG.length, 53);
+test('catalog contains all 58 plugins with unique valid metadata', () => {
+  assert.equal(STORE_CATALOG.length, 58);
 
   const ids = new Set();
   const repos = new Set();
   const validCategories = new Set(CATEGORIES.map(c => c.id));
-  const counts = { official: 0, featured30: 0, crossapp10: 0, aiagent10: 0 };
+  const counts = { official: 0, featured30: 0, crossapp10: 0, aiagent10: 0, uibackground: 0 };
 
   for (const item of STORE_CATALOG) {
     assert.ok(item.id && /^[a-z0-9-]+$/.test(item.id), 'invalid id: ' + item.id);
@@ -40,14 +40,14 @@ test('catalog contains all 53 plugins (3 official + 30 featured + 10 cross-app +
       assert.ok(!repos.has(item.repo.toLowerCase()), 'duplicate repo: ' + item.repo);
       repos.add(item.repo.toLowerCase());
       assert.match(item.url, /^https:\/\/github\.com\//);
-      assert.ok(item.stars >= 4000, 'stars should be >= 4k: ' + item.id);
+      if (item.collection !== 'uibackground') assert.ok(item.stars >= 4000, 'stars should be >= 4k: ' + item.id);
     }
     if (item.demoUrl) {
       assert.match(item.demoUrl, /^https:\/\//);
     }
   }
 
-  assert.deepEqual(counts, { official: 3, featured30: 30, crossapp10: 10, aiagent10: 10 });
+  assert.deepEqual(counts, { official: 3, featured30: 30, crossapp10: 10, aiagent10: 10, uibackground: 5 });
 });
 
 test('listStoreItems merges installed workspace status and local package availability', () => {
@@ -82,7 +82,7 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.ok(pixelRes.some(x => x.id === 'pixel-agents'));
   assert.ok(pixelRes.some(x => x.id === 'star-office-ui'));
 
-  assert.deepEqual(CATEGORIES.map(c => c.id), ['all', 'ai-agent', 'dev', 'office', 'life']);
+  assert.deepEqual(CATEGORIES.map(c => c.id), ['all', 'ai-agent', 'dev', 'office', 'life', 'ui-background']);
 
   const aiAgent = filterStoreItems(items, { category: 'ai-agent' });
   assert.equal(aiAgent.length, 12);
@@ -96,8 +96,12 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   const lifeCat = filterStoreItems(items, { category: 'life' });
   assert.equal(lifeCat.length, 14);
 
+  const interfacePlugins = filterStoreItems(items, { category: 'ui-background' });
+  assert.equal(interfacePlugins.length, 5);
+  assert.ok(interfacePlugins.every(item => item.localAvailable));
+
   const onlyLocal = filterStoreItems(items, { onlyLocalReady: true });
-  assert.equal(onlyLocal.length, 24);
+  assert.equal(onlyLocal.length, 29);
   assert.ok(onlyLocal.every(x => x.localAvailable));
 
   const onlyWeb = filterStoreItems(items, { onlyWebPreview: true });

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arwes 科幻控制室 HUD 背景</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#021114;color:#8ef6ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  #bgCanvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:24px;pointer-events:none}
+  .panel{pointer-events:auto;position:relative;max-width:560px;padding:20px 24px;background:rgba(2,17,20,.72);backdrop-filter:blur(6px)}
+  .frame-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  h1{font-size:18px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+  p{font-size:12.5px;opacity:.82;line-height:1.6;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  button{background:rgba(14,165,233,.14);border:1px solid currentColor;color:inherit;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;letter-spacing:1px;transition:.15s}
+  button:hover,button.active{background:currentColor;color:#021114;font-weight:700}
+  .status{font-size:11px;opacity:.7;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:rgba(2,17,20,.68);border:1px solid rgba(142,246,255,.25);pointer-events:auto}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="hud">
+  <div class="panel" id="mainPanel">
+    <svg class="frame-svg" id="frameSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <h1>ARWES // SCI-FI HUD CONSOLE</h1>
+    <p>基于官方 <code>@arwes/bgs</code> 与 <code>@arwes/frames</code> 本地打包构建的科幻控制室动态背景与全息边框画布，零外部网络依赖。</p>
+    <div class="row" id="modeBar">
+      <button data-mode="dots" class="active">星点矩阵 Dots</button>
+      <button data-mode="grid">科幻网格 GridLines</button>
+      <button data-mode="lines">流动光束 MovingLines</button>
+      <button data-mode="puffs">能量星云 Puffs</button>
+    </div>
+    <div class="row" id="colorBar">
+      <button data-color="#22d3ee" data-bg="#021114" class="active">赛博青 Cyan</button>
+      <button data-color="#34d399" data-bg="#02140d">矩阵绿 Emerald</button>
+      <button data-color="#fbbf24" data-bg="#140e02">警戒琥珀 Amber</button>
+      <button data-color="#fb7185" data-bg="#140308">深红核心 Crimson</button>
+    </div>
+  </div>
+  <div class="status">
+    <span id="statusText">ARWES ENGINE ACTIVE · MODE: DOTS</span>
+    <span id="clockText"></span>
+  </div>
+</div>
+<script src="arwes-bundle.js"></script>
+<script>
+const canvas = document.getElementById('bgCanvas');
+let currentBg = null;
+let mode = 'dots';
+let accent = '#22d3ee';
+let bgColor = '#021114';
+
+function mountFrame() {
+  const svg = document.getElementById('frameSvg');
+  svg.innerHTML = '';
+  if (window.ArwesKit && window.ArwesKit.createFrame && window.ArwesKit.createFrameKranoxSettings) {
+    try {
+      const settings = window.ArwesKit.createFrameKranoxSettings({
+        styled: true,
+        padding: 4,
+        strokeWidth: 1.5,
+        bgStrokeWidth: 0
+      });
+      window.ArwesKit.createFrame(svg, settings);
+      svg.style.setProperty('--arwes-frames-line-color', accent);
+      svg.style.setProperty('--arwes-frames-bg-color', 'transparent');
+    } catch (_) {}
+  }
+}
+
+function mountBg() {
+  if (currentBg && currentBg.remove) { try { currentBg.remove(); } catch (_) {} }
+  document.documentElement.style.background = bgColor;
+  document.body.style.background = bgColor;
+  document.body.style.color = accent;
+  const kit = window.ArwesKit || {};
+  const base = { canvas, settingsRef: { current: { color: accent, distance: 32, size: 2, originInverted: false } } };
+  try {
+    if (mode === 'dots' && kit.createBackgroundDots) {
+      currentBg = kit.createBackgroundDots({ canvas, settingsRef: { current: { color: accent, distance: 30, size: 2.2, origin: 'center' } } });
+    } else if (mode === 'grid' && kit.createBackgroundGridLines) {
+      currentBg = kit.createBackgroundGridLines({ canvas, settingsRef: { current: { lineColor: accent + '55', distance: 40, lineWidth: 1 } } });
+    } else if (mode === 'lines' && kit.createBackgroundMovingLines) {
+      currentBg = kit.createBackgroundMovingLines({ canvas, settingsRef: { current: { lineColor: accent + '66', distance: 36, sets: 18 } } });
+    } else if (mode === 'puffs' && kit.createBackgroundPuffs) {
+      currentBg = kit.createBackgroundPuffs({ canvas, settingsRef: { current: { color: accent + '44', quantity: 22 } } });
+    }
+    if (currentBg && currentBg.draw) currentBg.draw();
+  } catch (e) { console.error(e); }
+  mountFrame();
+  document.getElementById('statusText').textContent = 'ARWES ENGINE ACTIVE · MODE: ' + mode.toUpperCase();
+}
+
+document.querySelectorAll('#modeBar button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#modeBar button').forEach(x => x.classList.toggle('active', x === b));
+    mode = b.dataset.mode;
+    mountBg();
+  };
+});
+document.querySelectorAll('#colorBar button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#colorBar button').forEach(x => x.classList.toggle('active', x === b));
+    accent = b.dataset.color;
+    bgColor = b.dataset.bg;
+    mountBg();
+  };
+});
+setInterval(() => {
+  document.getElementById('clockText').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+}, 1000);
+document.getElementById('clockText').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+mountBg();
+try { window.parent && window.parent.postMessage({ type: 'ready' }, '*'); } catch (_) {}
+</script>
+</body>
+</html>
