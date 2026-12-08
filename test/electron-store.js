@@ -40,11 +40,11 @@ app.whenReady().then(async () => {
     };
 
     await wait(() => js("!!window.wb && document.querySelectorAll('.ws-item').length >= 1"), '工作区初始化');
-    await wait(() => js("document.getElementById('storeTopCount').textContent === '58'"), '插件商店数量加载');
+    await wait(() => js("document.getElementById('storeTopCount').textContent === '65'"), '插件商店数量加载');
 
     // 1. 打开插件商店
     await js("document.getElementById('btnStore').click()");
-    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 58"), '插件商店 58 张卡片渲染');
+    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 65"), '插件商店 65 张卡片渲染');
     await sleep(250);
     await shot('store-light');
 
@@ -58,7 +58,7 @@ app.whenReady().then(async () => {
     await js("document.querySelector('.store-cat[data-cat=\"life\"]').click()");
     await wait(() => js("document.querySelectorAll('.store-card').length === 14"), '生活与效率分类筛选');
     await js("document.querySelector('.store-cat[data-cat=\"ui-background\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 5"), '界面与背景分类筛选');
+    await wait(() => js("document.querySelectorAll('.store-card').length === 12"), '界面与背景分类筛选');
 
     // 3. 搜索筛选（重置后搜 像素）
     await js("document.getElementById('btnStoreReset').click()");
@@ -83,7 +83,7 @@ app.whenReady().then(async () => {
     // 6. 切回浅色，使用「本地即用」筛选标签，并将 port-process 卡片拖拽到左侧工作栏安装
     await js("document.getElementById('btnTheme').click()");
     await js("document.getElementById('toggleLocalReady').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 29"), '本地即用筛选');
+    await wait(() => js("document.querySelectorAll('.store-card').length === 36"), '本地即用筛选');
     await js(`(() => {
       const card = document.querySelector('.store-card[data-store-id="port-process"]');
       const sb = document.getElementById('sidebar');
@@ -100,14 +100,14 @@ app.whenReady().then(async () => {
     // 7. 在商店页点顶栏「⟳ 刷新」，验证重载界面+商店模块并保持在商店视图
     await js("document.getElementById('btnRefresh').click()");
     await sleep(400);
-    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 58 && document.getElementById('log').textContent.includes('已全面刷新')"), '全面刷新重载界面与商店');
+    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 65 && document.getElementById('log').textContent.includes('已全面刷新')"), '全面刷新重载界面与商店');
 
     // 8. 切换到已安装的 Pixel Agents 工作区并验证本地服务动作
     await js("[...document.querySelectorAll('.ws-item')].find(e => e.querySelector('.nm').textContent.includes('Pixel Agents')).click()");
     await wait(() => js("document.getElementById('storeHost').classList.contains('hidden') && document.getElementById('wsName').textContent.includes('Pixel Agents')"), '打开已安装工作区');
     await wait(() => js("[...document.querySelectorAll('#cards .card')].some(c => c.textContent.includes('启动 Pixel Agents 服务'))"), '验证安装插件的本地服务动作');
 
-    console.log('PASS Electron Plugin Store E2E: 58 plugins loaded, search/category/modal/install/theme/run action verified');
+    console.log('PASS Electron Plugin Store E2E: 65 plugins loaded, search/category/modal/install/theme/run action verified');
     clearTimeout(timeout);
     for (const w of BrowserWindow.getAllWindows()) w.destroy();
     fs.rmSync(tmp, { recursive: true, force: true });

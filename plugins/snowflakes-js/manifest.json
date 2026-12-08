@@ -1,0 +1,37 @@
+{
+  "id": "snowflakes-js",
+  "name": "Snowflakes 圣诞/冬日飘雪背景",
+  "icon": "❄️",
+  "description": "内置官方构建的 snowflakes.min.js，支持静谧冬夜/圣诞暖红/松林初雪主题及雪花密度风速实时调节",
+  "version": "6.1.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "snowflakes-js",
+  "repo": "hcodes/snowflakes",
+  "homepage": "https://github.com/hcodes/snowflakes",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Snowflakes 圣诞/冬日飘雪背景 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

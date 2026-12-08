@@ -1,0 +1,41 @@
+{
+  "id": "city-roads",
+  "name": "City Roads 极简城市路网艺术背景",
+  "icon": "🗺️",
+  "description": "已本地 Vite 构建完成：输入任意城市名即可将全城道路渲染为极简矢量艺术背景并支持深浅色自定义导出",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "city-roads",
+  "repo": "anvaka/city-roads",
+  "homepage": "https://github.com/anvaka/city-roads",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 City Roads 极简城市路网艺术背景 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开 City Roads 极简城市路网艺术背景",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18407/",
+      "web": "http://127.0.0.1:18407/"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

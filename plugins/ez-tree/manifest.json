@@ -1,0 +1,41 @@
+{
+  "id": "ez-tree",
+  "name": "EZ-Tree 3D 程序化桌面电子盆景",
+  "icon": "🌳",
+  "description": "已本地 Vite 构建完成：Three.js 实时生成写实 3D 树木与盆景，支持自定义树种、四季叶色与 GLB 导出",
+  "version": "1.1.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "ez-tree",
+  "repo": "dgreenheck/ez-tree",
+  "homepage": "https://github.com/dgreenheck/ez-tree",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 EZ-Tree 3D 程序化桌面电子盆景 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开 EZ-Tree 3D 程序化桌面电子盆景",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18408/",
+      "web": "http://127.0.0.1:18408/"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}
