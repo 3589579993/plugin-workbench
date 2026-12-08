@@ -81,7 +81,7 @@ app.whenReady().then(async () => {
     // 6. 切回浅色，使用「本地即用」筛选标签，并将 port-process 卡片拖拽到左侧工作栏安装
     await js("document.getElementById('btnTheme').click()");
     await js("document.getElementById('toggleLocalReady').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 15"), '本地即用筛选');
+    await wait(() => js("document.querySelectorAll('.store-card').length === 21"), '本地即用筛选');
     await js(`(() => {
       const card = document.querySelector('.store-card[data-store-id="port-process"]');
       const sb = document.getElementById('sidebar');

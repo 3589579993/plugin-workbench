@@ -913,6 +913,8 @@ function renderWeb(w, rawUrl, key, homeUrl){
   const wv = document.createElement('webview');
   wv.setAttribute('src', url);
   wv.setAttribute('partition', 'persist:wb-' + String(w.id || 'web').replace(/[^a-zA-Z0-9_-]/g, '_'));
+  // 有些网页见到 UA 里的 Electron 就当自己是桌面版（如 Koodo Reader）而白屏，插件可声明按普通浏览器打开
+  if (w.webUserAgent === 'browser') wv.setAttribute('useragent', navigator.userAgent.replace(/\s(?!Chrome\/|Safari\/|AppleWebKit\/)[^\s()\/]+\/\S+(?=.*Safari\/)/g, ''));
   wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeIntegration=no, sandbox=yes');
 
   wv.addEventListener('did-start-loading', () => { status.textContent = '加载中…'; });

@@ -1,0 +1,17 @@
+{
+  "id": "memos",
+  "name": "Memos",
+  "icon": "📝",
+  "description": "极简高颜值碎片笔记与知识卡片库，支持 Markdown、标签、图片与全文检索，数据落盘本地 SQLite，内置 Go 单文件引擎开箱即用",
+  "version": "26.11.3",
+  "permissions": ["exec"],
+  "storeId": "memos",
+  "repo": "usememos/memos",
+  "homepage": "https://github.com/usememos/memos",
+  "actions": [
+    { "id": "start", "title": "启动 Memos 笔记服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
+    { "id": "open-ui", "title": "内嵌打开 Memos 笔记", "icon": "🌐", "command": "http://127.0.0.1:18360", "web": "http://127.0.0.1:18360" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
+    { "id": "open-data", "title": "打开笔记数据目录", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
+  ]
+}
