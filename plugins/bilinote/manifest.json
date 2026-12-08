@@ -1,0 +1,17 @@
+{
+  "id": "bilinote",
+  "name": "BiliNote 视频转图文笔记",
+  "icon": "📓",
+  "description": "粘贴 B站/抖音/YouTube 视频链接，AI 自动提取音视频并生成带时间戳与关键帧截图的 Markdown 图文笔记，已内置后端与依赖，需要 Apple Silicon macOS 和 Python 3.13",
+  "version": "1.0.0",
+  "permissions": ["exec"],
+  "storeId": "bilinote",
+  "repo": "JefferyHcool/BiliNote",
+  "homepage": "https://github.com/JefferyHcool/BiliNote",
+  "actions": [
+    { "id": "start", "title": "启动 BiliNote 后端服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
+    { "id": "open-ui", "title": "内嵌打开 BiliNote", "icon": "🌐", "command": "http://127.0.0.1:18420", "web": "http://127.0.0.1:18420" },
+    { "id": "open-config", "title": "打开配置与笔记数据目录", "icon": "📂", "script": "scripts/server.js", "args": ["open-config"] },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+  ]
+}
