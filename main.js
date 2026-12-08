@@ -58,6 +58,22 @@ let installed = [];                  // 老的「导入记录」（绝对路径�
 
 const STARTER_PACKAGES_DIR = path.join(__dirname, 'workspaces');
 const LOCAL_PLUGINS_DIR = path.join(__dirname, 'plugins');
+/** 首次启动默认固定展示在左侧工作栏的插件 ID 列表 */
+const DEFAULT_SIDEBAR_PLUGIN_IDS = [
+  'actual-budget',
+  'changedetection',
+  'czkawka',
+  'dev-panel',
+  'glance',
+  'newsnow',
+  'pixel-agents',
+  'port-process',
+  'snowflakes-js',
+  'vibe-kanban',
+  'wallos',
+  'whisper-cpp',
+  'yt-dlp'
+];
 /** 工作区文件夹：用户自己把工作区包复制进来的地方（像 Minecraft 的 mods 目录） */
 const MANAGED_DIR = () => path.join(app.getPath('userData'), 'workspaces');
 const storePath = () => path.join(app.getPath('userData'), 'installed.json');
@@ -213,35 +229,33 @@ function replacePackage(source, target, name, id) {
   }
 }
 
-/** 把随项目提供的工作区安装到用户目录；内置版本升级时同步已安装副本。 */
+/** 把默认固定的左侧栏插件安装到用户目录；本地内置包版本升级时同步已安装副本。 */
 function initializeWorkspaces() {
   const root = MANAGED_DIR();
   const marker = path.join(app.getPath('userData'), 'workspaces-initialized');
   const seededFile = path.join(app.getPath('userData'), 'workspaces-seeded.json');
   fs.mkdirSync(root, { recursive: true });
 
-  const starters = scanDir(STARTER_PACKAGES_DIR);
   let seeded;
   try {
     seeded = new Set(JSON.parse(fs.readFileSync(seededFile, 'utf8')));
   } catch {
-    // 老版本没有这份记录：已经初始化过就把当前内置项视为已处理，
+    // 老版本没有这份记录：已经初始化过就把当前默认项视为已处理，
     // 避免把用户主动卸载过的工作区重新装回来。
-    seeded = new Set(fs.existsSync(marker) ? starters.map(s => s.id) : []);
+    seeded = new Set(fs.existsSync(marker) ? DEFAULT_SIDEBAR_PLUGIN_IDS : []);
   }
 
   const installedById = new Map(allWorkspaces().map(w => [w.id, w]));
-  for (const starter of starters) {
-    const id = starter.id;
-    const source = starter.dir;
-
+  for (const id of DEFAULT_SIDEBAR_PLUGIN_IDS) {
     const current = installedById.get(id);
     if (current) {
       seeded.add(id);
-      // 只有内置版本号更高时才覆盖，平时对副本的改动不会被反复重置。
-      if (compareVersion(starter.version, current.version) > 0 && fs.existsSync(current.dir)) {
+      // 本地 plugins/<id> 存在且版本号更高时才同步覆盖，平时对副本的改动不会被重置。
+      const localDir = path.join(LOCAL_PLUGINS_DIR, id);
+      const localPkg = readPackage(localDir);
+      if (localPkg.ok && compareVersion(localPkg.manifest.version, current.version) > 0 && fs.existsSync(current.dir)) {
         try {
-          replacePackage(source, current.dir, path.basename(current.dir), id);
+          replacePackage(localDir, current.dir, path.basename(current.dir), id);
         } catch (e) {
           console.warn('[工作区内置更新失败]', id, e.message);
         }
@@ -250,17 +264,16 @@ function initializeWorkspaces() {
     }
     if (seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
 
-    const name = path.basename(source);
-    let target = path.join(root, name);
-    for (let suffix = 2; fs.existsSync(target); suffix++) {
-      target = path.join(root, name + '-' + suffix);
-    }
-    try {
-      replacePackage(source, target, name, id);
-      installedById.set(id, { id: id, dir: target });
+    const res = pluginStore.installStorePlugin({
+      itemId: id,
+      managedDir: root,
+      localPluginsDir: LOCAL_PLUGINS_DIR
+    });
+    if (res.ok) {
+      installedById.set(id, res.workspace);
       seeded.add(id);
-    } catch (e) {
-      console.warn('[工作区安装失败]', id, e.message);
+    } else {
+      console.warn('[默认工作区安装失败]', id, res.error);
     }
   }
   try {

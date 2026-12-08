@@ -92,7 +92,8 @@ function render(){
     card.querySelector('.st').textContent =
       st === 'running' ? '● 运行中' :
       st === 'success' ? '✓ 成功' :
-      st === 'failed'  ? '✗ 失败' : '就绪';
+      st === 'failed'  ? '✗ 失败' :
+      st === 'stopped' ? '■ 已停止' : '就绪';
     card.onclick = () => {
       if (running[a.id]) return;
       post({ type: 'run', actionId: a.id });     // ← 只是"请求"，执行由宿主决定
@@ -123,7 +124,7 @@ window.addEventListener('message', ev => {
   } else if (m.type === 'action-exit') {
     delete running[m.actionId];
     const ok = !m.stopped && m.code === 0;
-    actions.forEach(a => { if (a.id === m.actionId) a.last = { state: ok ? 'success' : 'failed' }; });
+    actions.forEach(a => { if (a.id === m.actionId) a.last = { state: m.stopped ? 'stopped' : ok ? 'success' : 'failed' }; });
     logLine((ok ? '✓ 完成' : (m.stopped ? '■ 已停止' : '✗ 失败（退出码 ' + m.code + '）')) +
             '　用时 ' + m.duration + 's', ok ? 'ok' : 'err');
     render();
