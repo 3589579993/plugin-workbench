@@ -1,0 +1,17 @@
+{
+  "id": "changedetection",
+  "name": "changedetection.io",
+  "icon": "🔔",
+  "description": "网页内容与价格变动监控助手：自动盯降价、教务/考试官网通知、余票或补货，变化立刻标红 Diff 提醒，内置依赖，需要 Apple Silicon macOS 和 Python 3.13",
+  "version": "0.71.1",
+  "permissions": ["exec"],
+  "storeId": "changedetection",
+  "repo": "dgtlmoon/changedetection.io",
+  "homepage": "https://github.com/dgtlmoon/changedetection.io",
+  "actions": [
+    { "id": "start", "title": "启动网页变动监控服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
+    { "id": "open-ui", "title": "内嵌打开监控管理台", "icon": "🌐", "command": "http://127.0.0.1:18410", "web": "http://127.0.0.1:18410" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
+    { "id": "open-data", "title": "打开监控数据目录", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
+  ]
+}

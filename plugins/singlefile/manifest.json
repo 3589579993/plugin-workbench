@@ -1,0 +1,16 @@
+{
+  "id": "singlefile",
+  "name": "SingleFile 网页离线剪藏",
+  "icon": "🗂️",
+  "description": "输入任意网页链接（公众号、攻略、文档、订单页），一键压缩打包成单个完整离线 HTML 文件永久归档，内置 single-file-cli 开箱即用",
+  "version": "2.0.0",
+  "permissions": ["exec"],
+  "storeId": "singlefile",
+  "repo": "gildas-lormeau/SingleFile",
+  "homepage": "https://github.com/gildas-lormeau/SingleFile",
+  "actions": [
+    { "id": "clip-url", "title": "剪藏网页为离线 HTML", "icon": "🗂️", "script": "scripts/actions.js", "args": ["clip-url"] },
+    { "id": "open-dir", "title": "打开离线剪藏档案库", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"] },
+    { "id": "list-clips", "title": "查看已剪藏网页列表", "icon": "📋", "script": "scripts/actions.js", "args": ["list-clips"] }
+  ]
+}

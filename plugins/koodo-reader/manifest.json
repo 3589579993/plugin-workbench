@@ -1,0 +1,18 @@
+{
+  "id": "koodo-reader",
+  "name": "Koodo Reader",
+  "icon": "📚",
+  "description": "全格式开源电子书阅读器（EPUB/PDF/MOBI/AZW3/FB2/TXT），支持双页阅读、划线批注、听书与护眼模式，已本地构建开箱即用",
+  "version": "2.4.9",
+  "webUserAgent": "browser",
+  "permissions": ["exec"],
+  "storeId": "koodo-reader",
+  "repo": "koodo-reader/koodo-reader",
+  "homepage": "https://github.com/koodo-reader/koodo-reader",
+  "actions": [
+    { "id": "start", "title": "启动 Koodo Reader 本地阅读服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "内嵌打开本地书架阅读器", "icon": "🌐", "command": "http://127.0.0.1:18440", "web": "http://127.0.0.1:18440" },
+    { "id": "open-web", "title": "内嵌打开官方 Web 版", "icon": "☁️", "command": "https://web.koodoreader.com/", "web": "https://web.koodoreader.com/" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+  ]
+}
