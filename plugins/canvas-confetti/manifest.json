@@ -1,0 +1,37 @@
+{
+  "id": "canvas-confetti",
+  "name": "Canvas Confetti 节日庆典彩带",
+  "icon": "🎉",
+  "description": "内置官方构建的 confetti.browser.js，一键触发跨年连发烟花、金色星光、双侧礼炮与冬日飘雪彩带",
+  "version": "1.9.3",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "canvas-confetti",
+  "repo": "catdad/canvas-confetti",
+  "homepage": "https://github.com/catdad/canvas-confetti",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Canvas Confetti 节日庆典彩带 本地预览服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

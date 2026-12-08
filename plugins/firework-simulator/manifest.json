@@ -1,0 +1,41 @@
+{
+  "id": "firework-simulator",
+  "name": "Firework Simulator 新年烟花模拟器",
+  "icon": "🏮",
+  "description": "带夜空反光、金色拖尾火花与多种礼花弹形态的新年/春节专属烟花模拟器，内置全部音效与字体开箱即用",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "firework-simulator",
+  "repo": "NianBroken/Firework_Simulator",
+  "homepage": "https://github.com/NianBroken/Firework_Simulator",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Firework Simulator 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开新年烟花模拟器",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18403/",
+      "web": "http://127.0.0.1:18403/"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开全屏",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}

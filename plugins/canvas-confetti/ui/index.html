@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canvas Confetti 节日庆典彩带</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(circle at 50% 20%,#1e293b,#090d16 70%);color:#f8fafc;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{max-width:680px;width:100%;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:28px;backdrop-filter:blur(12px);text-align:center}
+  h1{font-size:22px;margin-bottom:8px}
+  p{font-size:13px;color:#94a3b8;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+  button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f8fafc;border-radius:12px;padding:12px 10px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  button:hover{background:#f8fafc;color:#0f172a;transform:translateY(-1px)}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎉 Canvas Confetti 节日庆典彩带</h1>
+  <p>基于官方构建产物 <code>confetti.browser.js</code>，点击下方任意庆典预设即可在画布上绽放礼花与彩带</p>
+  <div class="grid">
+    <button onclick="fireBasic()">🎊 经典礼花</button>
+    <button onclick="fireRealistic()">✨ 逼真多层礼炮</button>
+    <button onclick="fireFireworks()">🎆 跨年连发烟花</button>
+    <button onclick="fireStars()">⭐ 金色星光庆典</button>
+    <button onclick="fireSnow()">❄️ 冬日飘雪彩片</button>
+    <button onclick="fireSides()">🎉 双侧庆典喷射</button>
+  </div>
+</div>
+<script src="confetti.browser.js"></script>
+<script>
+function fireBasic(){ confetti({ particleCount: 100, spread: 75, origin: { y: 0.65 } }); }
+function fireRealistic(){
+  const count = 200, defaults = { origin: { y: 0.7 } };
+  function fire(r, opts){ confetti({ ...defaults, ...opts, particleCount: Math.floor(count * r) }); }
+  fire(0.25, { spread: 26, startVelocity: 55 });
+  fire(0.2, { spread: 60 });
+  fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+  fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+  fire(0.1, { spread: 120, startVelocity: 45 });
+}
+function fireFireworks(){
+  const end = Date.now() + 3000;
+  const iv = setInterval(() => {
+    if (Date.now() > end) return clearInterval(iv);
+    confetti({ startVelocity: 30, spread: 360, ticks: 60, particleCount: 45, origin: { x: Math.random() * 0.8 + 0.1, y: Math.random() * 0.4 + 0.1 } });
+  }, 280);
+}
+function fireStars(){
+  const defaults = { spread: 360, ticks: 60, gravity: 0, decay: 0.94, startVelocity: 28, colors: ['#FFE400','#FFBD00','#E89400','#FFCA6C','#FDFFB8'] };
+  confetti({ ...defaults, particleCount: 45, scalar: 1.2, shapes: ['star'] });
+  confetti({ ...defaults, particleCount: 20, scalar: 0.75, shapes: ['circle'] });
+}
+function fireSnow(){
+  const end = Date.now() + 3500;
+  (function frame(){
+    confetti({ particleCount: 2, startVelocity: 0, ticks: 180, origin: { x: Math.random(), y: 0 }, colors: ['#ffffff','#e0f2fe'], shapes: ['circle'], gravity: 0.45, scalar: 0.75, drift: (Math.random()-0.5)*0.6 });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+function fireSides(){
+  const end = Date.now() + 2200;
+  (function frame(){
+    confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.65 } });
+    confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1, y: 0.65 } });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+setTimeout(fireRealistic, 350);
+try { window.parent && window.parent.postMessage({ type: 'ready' }, '*'); } catch (_) {}
+</script>
+</body>
+</html>

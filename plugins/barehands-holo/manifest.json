@@ -1,0 +1,41 @@
+{
+  "id": "barehands-holo",
+  "name": "Barehands 钢铁侠全息悬浮界面",
+  "icon": "🦾",
+  "description": "致敬钢铁侠实验室的浏览器端全息手势悬浮界面，支持摄像头隔空操控 3D 球体与悬浮玻璃笔记卡片",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "barehands-holo",
+  "repo": "jaredrhod/barehands",
+  "homepage": "https://github.com/jaredrhod/barehands",
+  "actions": [
+    {
+      "id": "start",
+      "title": "启动 Barehands 钢铁侠全息悬浮界面 本地服务",
+      "icon": "▶",
+      "mode": "service",
+      "script": "scripts/server.js",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "id": "open-ui",
+      "title": "内嵌打开 Barehands 钢铁侠全息悬浮界面",
+      "icon": "🌐",
+      "command": "http://127.0.0.1:18405/stage.html",
+      "web": "http://127.0.0.1:18405/stage.html"
+    },
+    {
+      "id": "open-browser",
+      "title": "在系统浏览器打开",
+      "icon": "🧭",
+      "script": "scripts/server.js",
+      "args": [
+        "open-browser"
+      ]
+    }
+  ]
+}
