@@ -1,0 +1,20 @@
+{
+  "id": "yt-dlp",
+  "name": "yt-dlp 全网视频下载",
+  "icon": "🎬",
+  "description": "开源最强全网视频/音频/字幕下载器，支持 B站、YouTube 等上千网站，内置 macOS 下载引擎及 Apple Silicon 版 FFmpeg",
+  "version": "2026.12.06",
+  "permissions": ["exec"],
+  "storeId": "yt-dlp",
+  "repo": "yt-dlp/yt-dlp",
+  "homepage": "https://github.com/yt-dlp/yt-dlp",
+  "actions": [
+    { "id": "download-video", "title": "下载高清视频", "icon": "🎬", "script": "scripts/actions.js", "args": ["download-video"], "platforms": ["darwin"] },
+    { "id": "download-audio", "title": "仅提取音频", "icon": "🎵", "script": "scripts/actions.js", "args": ["download-audio"], "platforms": ["darwin"] },
+    { "id": "download-subs", "title": "仅下载字幕", "icon": "📝", "script": "scripts/actions.js", "args": ["download-subs"], "platforms": ["darwin"] },
+    { "id": "list-formats", "title": "查看可用画质列表", "icon": "🔍", "script": "scripts/actions.js", "args": ["list-formats"], "platforms": ["darwin"] },
+    { "id": "login-source", "title": "使用浏览器登录状态", "icon": "🔑", "script": "scripts/actions.js", "args": ["login-source"], "platforms": ["darwin"] },
+    { "id": "pick-dir", "title": "设置下载保存目录", "icon": "📁", "script": "scripts/actions.js", "args": ["pick-dir"], "platforms": ["darwin"] },
+    { "id": "open-dir", "title": "打开下载目录", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"], "platforms": ["darwin"] }
+  ]
+}
