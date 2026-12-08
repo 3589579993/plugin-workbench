@@ -8,6 +8,9 @@
 - `run(command, args, { cwd })` 返回 Promise，输出沿插件 stdout/stderr 实时传到工作台。子进程继承插件进程组，工作台停止动作时一并回收。
 - `integer(message, min, max)` 调用宿主输入框，拒绝空白、小数及越界值，取消返回 null。
 - `request('input', {title, message, defaultValue})` 返回文本或 null。输入框通过独立沙箱窗口显示，关闭、取消及动作被停止均会回收窗口。
+- `request('file', {title, filters, defaultPath})` 弹出选择文件窗口，返回完整路径或 null。`request('trash', {path})` 把文件移到系统废纸篓，可恢复。
+- `request('notify', {title, body})` 弹系统通知，系统不允许时依次改用 macOS 脚本通知、弹窗口。
+- manifest 的 `"background": {"script", "args", "everyMinutes"}` 声明后台任务：工作台开着时按间隔运行（至少 15 分钟），只对用过的插件（数据目录已存在）生效，期间只能调用 `notify`，单次最长 5 分钟。
 - `request('editor', {cwd})` 打开 VS Code。`request('terminal', {cwd})` 在指定目录打开系统终端。目录不存在和程序缺失会向插件返回错误。
 - `system.connections()` 查询 TCP 连接，提供 port、pid、state、local 和 remote。无法识别拥有者的监听端口仍记为占用。
 - `system.processList()` 查询 PID、父 PID、名称、路径、启动标识、内存和命令行。

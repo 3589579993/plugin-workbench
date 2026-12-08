@@ -164,16 +164,18 @@ test('desktop bridge dispatches folder, confirm, openPath and rejects unknown re
   const replies=[];child.send=msg=>replies.push(msg);
   let folderOptions;
   attachScriptBridge({child,getWindow:()=>null,active:()=>true,publish:()=>{},dialog:{
-    showOpenDialog:async(_win,options)=>{folderOptions=options;return {canceled:true,filePaths:[]};},
+    showOpenDialog:async(_win,options)=>{if(options.properties.includes('openDirectory'))folderOptions=options;return {canceled:true,filePaths:[]};},
     showMessageBox:async()=>({response:0})
   },shell:{openPath:async()=>''}});
-  for(const [id,method] of ['folder','confirm','openPath','unknown'].entries()) child.emit('message',{type:'wb:request',id,method,params:{defaultPath:repo}});
+  for(const [id,method] of ['folder','confirm','openPath','unknown','file','trash'].entries()) child.emit('message',{type:'wb:request',id,method,params:{defaultPath:repo}});
   await new Promise(r=>setImmediate(r));
   assert.equal(folderOptions.defaultPath,repo);
   assert.equal(replies.find(r=>r.id===0).value,null);
   assert.equal(replies.find(r=>r.id===1).value,false);
   assert.equal(replies.find(r=>r.id===2).value,true);
   assert.match(replies.find(r=>r.id===3).error,/不支持/);
+  assert.equal(replies.find(r=>r.id===4).value,null);
+  assert.match(replies.find(r=>r.id===5).error,/完整的文件路径/);
 });
 test('plugin command failures and missing project report errors without losing saved selection', async () => {
   const pkg=path.join(repo,'package.json'); const original=fs.readFileSync(pkg);

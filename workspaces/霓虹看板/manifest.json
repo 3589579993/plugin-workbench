@@ -2,7 +2,7 @@
   "name": "霓虹看板",
   "icon": "🌈",
   "description": "演示：内容区完全自定义（自带界面 + 动态交互背景），后续用于自定义整个系统背景色",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "permissions": ["exec"],
   "ui": { "entry": "ui/index.html" },
   "actions": [

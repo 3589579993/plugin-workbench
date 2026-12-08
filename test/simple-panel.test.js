@@ -1,0 +1,75 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createModel, describe, cleanLines, COPY } = require('../renderer/simple-panel');
+
+const info = (wsId, id, title = '标题', mode) => ({ uid: wsId + ':' + id, wsId, wsName: wsId, title, mode });
+function run(i, text, code = 0, stopped = false) {
+  const m = createModel();
+  m.started('r', i);
+  if (text) m.output('r', 'stdout', text);
+  if (code !== null) m.exited('r', code, stopped);
+  return describe(m.visible(i.wsId)[0]);
+}
+
+test('打开类：进行中 / 完成 / 失败 / 停止', () => {
+  const i = info('ai-assistant', 'ai-doubao');
+  assert.equal(run(i, '', null).title, '正在打开 豆包');
+  assert.equal(run(i, 'x').title, '豆包 已打开');
+  const f = run(i, '', 1);
+  assert.equal(f.title, '豆包 没能打开');
+  assert.ok(f.canRetry && f.canExplain);
+  const s = run(i, '', null, true);
+  assert.equal(s.canStop, true);
+  assert.equal(run(i, '', 1, true).title, '已停止打开 豆包');
+});
+test('查询类直接展开结果；失败显示插件写好的原因', () => {
+  const d = run(info('port-process', 'common-ports'), '3000\t空闲\n5173\tLISTEN\tPID 9\tnode\t*:5173\n');
+  assert.equal(d.title, '已查看常用端口');
+  assert.deepEqual(d.lines, ['端口 3000：空闲', '端口 5173：被 node 占用（PID 9）']);
+  assert.equal(d.expanded, true);
+  assert.equal(run(info('dev-panel', 'git-pull'), '[失败] 当前分支没有设置上游分支\n', 1).note, '当前分支没有设置上游分支');
+});
+test('服务类：就绪前后文案不同，就绪才给“打开界面”', () => {
+  const i = info('wallos', 'start');
+  const a = run(i, '正在启动 Wallos…\n', null);
+  assert.equal(a.title, '正在启动订阅管家'); assert.equal(a.next, null);
+  const b = run(i, '[OK] Wallos 服务已就绪：http://127.0.0.1:18320\n', null);
+  assert.equal(b.title, '订阅管家正在运行'); assert.equal(b.next.label, '打开界面'); assert.equal(b.icon, 'live');
+});
+test('用户取消不算完成也不算失败', () => {
+  assert.equal(run(info('whisper-cpp', 'transcribe-zh'), '（已取消）\n').icon, 'cancelled');
+});
+test('没收录的插件用按钮名兜底', () => {
+  assert.equal(run(info('x', 'y', '导出报表')).title, '已完成：导出报表');
+  assert.equal(run(info('x', 'y', '打开 学校')).title, '学校 已打开');
+  assert.equal(run(info('x', 'y', '本地站点', 'service'), '', null).title, '正在启动本地站点');
+  assert.equal(run(info('constructor', 'y', '甲')).title, '已完成：甲');
+});
+test('后台探测不显示；同一动作只留最近一次；当前插件排前；清空保留进行中', () => {
+  const m = createModel();
+  m.started('h', info('moments-agent', 'engine-info')); m.exited('h', 1, false);
+  assert.equal(m.summary().total, 0);
+  m.started('a', info('a', '1')); m.exited('a', 1, false);
+  m.started('b', info('a', '1'));
+  m.started('c', info('b', '1')); m.exited('c', 0, false);
+  assert.deepEqual(m.visible('b').map(t => t.wsId), ['b', 'a']);
+  assert.equal(m.summary().text, '1 个进行中');
+  m.clear();
+  assert.deepEqual(m.visible('b').map(t => t.wsId), ['a']);
+});
+test('清理输出：颜色代码、分隔线、回车进度', () => {
+  assert.deepEqual(cleanLines('\x1b[32m好\x1b[0m\n────\n10%\r100%\n提示：略\n'), ['好', '100%']);
+});
+test('文案表里的动作都真实存在于清单，且清单动作全部收录', () => {
+  for (const root of ['workspaces', 'plugins']) for (const name of fs.readdirSync(path.join(__dirname, '..', root))) {
+    const f = path.join(__dirname, '..', root, name, 'manifest.json');
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, ''));
+    const copy = COPY[m.id || name];
+    if (!copy) continue;                         // 新插件走兜底文案
+    assert.deepEqual(Object.keys(copy).sort(), m.actions.map((a, i) => a.id || i + '-' + a.title).sort(), name);
+  }
+});

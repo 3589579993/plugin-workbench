@@ -335,6 +335,58 @@
   .l-dim{color:var(--dim)}
   .l-info{color:var(--text)}
 
+  /* ── 下方窗口：简洁 / 终端切换，隐藏后留一条细条 ── */
+  .console-head{gap:14px;padding:8px 10px 8px 12px}
+  .panel-tabs{display:flex;padding:3px;border-radius:999px;background:var(--soft);flex:none}
+  .panel-tab{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 13px;border:0;border-radius:999px;
+    background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+  .panel-tab[aria-pressed="true"]{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  :root[data-theme="dark"] .panel-tab[aria-pressed="true"]{background:var(--primary-line)}
+  .panel-summary{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel-sep{width:1px;height:18px;background:var(--line)}
+  .console svg,.panel-bar svg,#btnPanel svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;
+    stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  #btnHidePanel,#btnPanel{display:inline-flex;align-items:center;gap:6px}
+  #btnPanel[aria-pressed="true"]{background:var(--primary-solid);border-color:var(--primary-solid);color:var(--on-primary)}
+  .panel-tab:focus-visible,.panel-bar:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+  .panel-bar{display:none;flex:none;align-items:center;gap:10px;height:44px;padding:0 16px;text-align:left;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--text);
+    font:inherit;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+  .panel-bar:hover{background:var(--soft)}
+  .panel-bar .dot{width:8px;height:8px;border-radius:999px;background:var(--ok)}
+  .panel-bar[data-state="running"] .dot{background:var(--text)}
+  .panel-bar[data-state="failed"] .dot{background:var(--err)}
+  .panel-bar .grow{flex:1;min-width:0}
+  .panel-bar .show{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .main.panel-closed :is(.console,.g-h){display:none}
+  .main.panel-closed .panel-bar{display:flex}
+  .main[data-panel-view="simple"] #log{display:none}
+  .main[data-panel-view="terminal"] .simple-list{display:none}
+  .simple-list{flex:1;min-height:0;overflow:auto;padding:2px 18px}
+  .sp-row{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-top:1px solid var(--line)}
+  .sp-row:first-child,.sp-group+.sp-row{border-top:0}
+  .sp-icon{flex:none;width:36px;height:36px;margin-right:4px;border-radius:999px;display:grid;place-items:center;
+    background:var(--soft);color:var(--text)}
+  .console .sp-icon svg{width:18px;height:18px}
+  .sp-icon:is(.done,.live){background:var(--ok-bg);color:var(--ok)}
+  .sp-icon.live svg{fill:currentColor}
+  .sp-icon.failed{background:var(--err-bg);color:var(--err)}
+  .sp-icon:is(.stopped,.cancelled){color:var(--muted)}
+  .sp-icon.running svg{animation:sp-spin 1s linear infinite}
+  @keyframes sp-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.sp-icon.running svg{animation:none}}
+  .sp-text{flex:1;min-width:0}
+  .sp-title{font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+  .sp-note{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-row .btn{flex:none}
+  .sp-result{margin:0 0 12px 50px;padding:10px 14px;border-radius:10px;background:var(--surface-muted);
+    font-family:var(--sans);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+    user-select:text}
+  .sp-group{padding:14px 0 2px;font-size:12px;color:var(--muted)}
+  .sp-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+  .sp-empty b{font-size:15px;font-weight:600}
+  .sp-empty span{color:var(--muted)}
+
   /* 弹窗样式已随「导入工作区」弹窗一起移除：安装改为用户自行复制到工作区文件夹，
      将来做「拖拽安装 / .wsp 导入」时若需要确认弹窗，再在这里补回来。 */
 
@@ -538,6 +590,10 @@
         </span>
         <span id="navModeLabel">竖排</span>
       </button>
+      <button class="btn" id="btnPanel" type="button" aria-pressed="true" title="显示或隐藏下方窗口（Ctrl/⌘ + J）">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 9.5h13"/></svg>
+        <span>下方窗口</span>
+      </button>
       <button class="btn" id="btnRefresh" title="重新加载工作台界面、插件商店目录与工作区文件夹">⟳ 刷新</button>
       <div class="winctl">
         <button class="wc" id="wcMin" title="最小化">─</button>
@@ -689,16 +745,29 @@
 
       <div class="gutter g-h" id="gutterH" title="拖动可调整两块面板的高度"></div>
 
-      <section class="console">
+      <section class="console" aria-label="下方窗口">
         <div class="console-head">
-          <div>输出 <span id="runHint" style="color:var(--dim)"></span></div>
-          <div style="display:flex;gap:8px">
-            <button class="btn ghost small danger" id="btnStopAll">全部停止</button>
-            <button class="btn ghost small" id="btnClear">清空</button>
+          <div class="panel-tabs" role="group" aria-label="窗口样式">
+            <button class="panel-tab" id="tabSimple" type="button" aria-pressed="true">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.2l1.2 1.2 2-2.2M2 11.2l1.2 1.2 2-2.2M8 4.5h6M8 11.5h6"/></svg>简洁
+            </button>
+            <button class="panel-tab" id="tabTerminal" type="button" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4l4 4-4 4M8.5 12h5"/></svg>终端
+            </button>
           </div>
+          <span class="panel-summary" id="panelSummary" role="status"></span>
+          <button class="btn ghost small danger" id="btnStopAll">全部停止</button>
+          <button class="btn ghost small" id="btnClear">清空</button>
+          <span class="panel-sep" aria-hidden="true"></span>
+          <button class="btn ghost small" id="btnHidePanel" type="button" title="隐藏下方窗口（Ctrl/⌘ + J）">隐藏<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>
         </div>
+        <div class="simple-list" id="simpleList"></div>
         <div class="console-body" id="log"></div>
       </section>
+      <button class="panel-bar" id="panelBar" type="button" title="显示下方窗口（Ctrl/⌘ + J）">
+        <span class="dot" aria-hidden="true"></span><span class="grow" id="barText">没有正在进行的任务</span>
+        <span class="show">显示<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></span>
+      </button>
     </main>
   </div>
 </div>
@@ -708,6 +777,7 @@
 </div>
 
 <script src="splugin.js"></script>
+<script src="simple-panel.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -717,6 +787,7 @@ let viewMode = 'workspace';   // 'workspace' | 'store' | 'splugin'
 let webState = null;      // { wsId, key, url }：当前内嵌浏览器属于哪个工作区
 const runOf = {};         // actionId -> runId（正在跑的）
 const lastOf = {};        // actionId -> {state, dur}
+const LAST_LABEL = { success: '✓ 成功', failed: '✗ 失败', stopped: '■ 已停止' };
 
 const storeData = { items: [], categories: [], platform: '' };
 const storeState = {
@@ -748,7 +819,9 @@ function lineStart(cls){
   el.scrollTop = el.scrollHeight;
   return div;
 }
-function log(text, cls){
+/* quiet：任务自身的启动/结束提示，简洁窗口已有对应任务行，不再重复提示 */
+function log(text, cls, quiet){
+  if (!quiet && (cls === 'l-ok' || cls === 'l-err')) simplePanel.notice(text, cls === 'l-ok');
   const div = lineStart(cls);
   div.appendChild(document.createTextNode(text));
   $('log').scrollTop = $('log').scrollHeight;
@@ -770,6 +843,33 @@ function appendChunk(stream, text){
   el.appendChild(div);
   el.scrollTop = el.scrollHeight;
 }
+
+/* ── 简洁窗口 ── */
+function taskInfo(uid){
+  for (const w of workspaces) {
+    const a = (w.actions || []).find((x, i) => actionId(w, x, i) === uid);
+    if (a) return { uid, wsId: w.id, wsName: w.name, title: a.title, mode: a.mode, w, a };
+  }
+  return { uid, wsId: String(uid).split(':')[0], title: '任务' };
+}
+const simplePanel = SimplePanel.mount(document, {
+  currentWsId: () => viewMode === 'store' ? null : (current() || {}).id || null,
+  hint: () => {
+    if (viewMode === 'store') return '安装插件的结果会显示在这里';
+    const w = current();
+    if (!w) return '先到插件商店安装一个插件吧';
+    return w.ui && w.ui.entry ? '在上面的界面里操作，进度会显示在这里' : '点上面任意一张卡片，进度会显示在这里';
+  },
+  stop: runId => window.wb.stop(runId),
+  run: (wsId, uid) => { const t = taskInfo(uid); if (t.a) startAction(t.w, t.a, uid); },
+  runSibling: (wsId, id) => {
+    const w = workspaces.find(x => x.id === wsId);
+    const i = w ? (w.actions || []).findIndex(x => x.id === id) : -1;
+    if (i < 0) return;
+    if (w.actions[i].web) selectWorkspace(w.id);      // 内嵌界面要在它自己的插件页里打开
+    startAction(w, w.actions[i], actionId(w, w.actions[i], i));
+  }
+});
 
 /* ── 渲染 ── */
 function current(){ return workspaces.find(w => w.id === currentId) || workspaces[0]; }
@@ -939,6 +1039,7 @@ function renderWeb(w, rawUrl, key, homeUrl){
 }
 
 function renderMain(){
+  simplePanel.refresh();
   const mainEl = document.querySelector('.main');
   const showSplugin = viewMode === 'splugin';
   if (mainEl) mainEl.classList.toggle('store-active', viewMode === 'store');
@@ -1040,7 +1141,7 @@ function renderMain(){
 
     const pill = document.createElement('span');
     pill.className = 'pill' + (running ? ' running' : (last ? ' ' + last.state : ''));
-    pill.textContent = running ? '运行中' : (last ? (last.state === 'success' ? '✓ 成功' : '✗ 失败') : '就绪');
+    pill.textContent = running ? '运行中' : (last ? LAST_LABEL[last.state] : '就绪');
 
     const ct = document.createElement('div');
     ct.className = 'ct';
@@ -1052,7 +1153,7 @@ function renderMain(){
     foot.className = 'foot';
     foot.textContent = isWeb ? '点击在内嵌浏览器打开（可登录）'
       : running ? '正在运行…'
-      : (last ? ('上次 ' + (last.state === 'success' ? '✓ 成功' : '✗ 失败') + ' · 用时 ' + last.dur + 's') : '点击运行');
+      : (last ? ('上次 ' + LAST_LABEL[last.state] + ' · 用时 ' + last.dur + 's') : '点击运行');
 
     // 普通用户只看“能做什么”；命令细节放在悬停提示里，供需要核对的人查看
     card.title = (a.web || a.command || '') ? ('命令：' + (a.web || a.command)) : '';
@@ -1215,6 +1316,7 @@ async function startAction(w, a, aid){
   if (a.web) {
     log('▶ ' + a.title, 'l-dim');
     log('🌐 ' + a.web, 'l-cmd');
+    simplePanel.opened(taskInfo(aid));
     renderWeb(w, loadLastUrl(w.id, 'a:' + aid, a.web), 'a:' + aid, a.web);
     return;
   }
@@ -1230,7 +1332,8 @@ async function startAction(w, a, aid){
   } catch (error) { r = { ok: false, error: error.message }; }
   finally { starting.delete(aid); }
   if (!r || !r.ok) {
-    log('启动失败：' + ((r && r.error) || '未知错误'), 'l-err');
+    log('启动失败：' + ((r && r.error) || '未知错误'), 'l-err', true);
+    simplePanel.startFailed(taskInfo(aid), (r && r.error) || '');
     lastOf[aid] = { state: 'failed', dur: '0.0' };
     renderMain();
     return;
@@ -1246,9 +1349,11 @@ window.wb.onEvent(msg => {
     if (sameWorkspace && msg.workspaceId) postToPlugin({ type: 'workspace-message', name: msg.name, data: msg.data });
   } else if (msg.type === 'output') {
     appendChunk(msg.stream, msg.text);
+    simplePanel.output(msg.runId, msg.stream, msg.text);
     if (sameWorkspace) postToPlugin({ type: 'output', actionId: msg.actionId, runId: msg.runId,
                    stream: msg.stream, text: msg.text });
   } else if (msg.type === 'started') {
+    simplePanel.started(msg.runId, taskInfo(msg.actionId));
     if (msg.cwd) log('↳ 工作目录：' + msg.cwd, 'l-dim');
     if (sameWorkspace) postToPlugin({ type: 'action-started', actionId: msg.actionId, runId: msg.runId,
                    command: msg.command, pid: msg.pid });
@@ -1256,14 +1361,15 @@ window.wb.onEvent(msg => {
     $('wcMax').textContent = msg.value ? '❐' : '□';
   } else if (msg.type === 'exit') {
     const aid = msg.actionId;
+    simplePanel.exited(msg.runId, msg.code, msg.stopped);
     if (msg.stopped) {
       log('■ 已停止（用时 ' + msg.duration + 's）', 'l-dim');
-      lastOf[aid] = { state: 'failed', dur: msg.duration };
+      lastOf[aid] = { state: 'stopped', dur: msg.duration };
     } else if (msg.code === 0) {
-      log('✓ 完成（用时 ' + msg.duration + 's）', 'l-ok');
+      log('✓ 完成（用时 ' + msg.duration + 's）', 'l-ok', true);
       lastOf[aid] = { state: 'success', dur: msg.duration };
     } else {
-      log('✗ 结束，退出码 ' + msg.code + '（用时 ' + msg.duration + 's）', 'l-err');
+      log('✗ 结束，退出码 ' + msg.code + '（用时 ' + msg.duration + 's）', 'l-err', true);
       lastOf[aid] = { state: 'failed', dur: msg.duration };
     }
     if (runOf[aid] === msg.runId) delete runOf[aid];
@@ -1464,6 +1570,20 @@ async function handleStoreUninstall(item){
   }
 }
 
+/* [TEMP-STORE-PREVIEW] 临时免安装试玩：选定本地打包插件后可整体移除 */
+function openStorePreview(item){
+  if (!item || !item.demoUrl) return;
+  closeStoreModal();
+  $('storeHost').classList.add('hidden');
+  $('panelBody').classList.remove('store-mode');
+  $('wsName').textContent = '👁 试玩 · ' + item.name;
+  $('wsDesc').textContent = '免安装在线试玩模式（点击下方「返回」回到插件商店） · ' + (item.demoUrl || '');
+  $('wsDesc').title = $('wsDesc').textContent;
+  $('wsMeta').textContent = '在线试玩\n' + (item.repo || item.id);
+  renderWeb({ id: 'preview-' + item.id }, item.demoUrl, 'store-preview', item.demoUrl);
+}
+/* [/TEMP-STORE-PREVIEW] */
+
 function renderStoreCategories(){
   const bar = $('storeCats');
   bar.innerHTML = '';
@@ -1628,16 +1748,16 @@ function renderStore(){
     platTag.textContent = item.platforms && item.platforms.length === 3 ? 'Win/Mac/Linux' : item.platformNote;
     tags.appendChild(platTag);
 
-    if (item.hasWebPreview) {
+    if (item.localAvailable) {
+      const oTag = document.createElement('span');
+      oTag.className = 'store-tag accent';
+      oTag.textContent = '⚡ 本地即用';
+      tags.appendChild(oTag);
+    } else if (item.hasWebPreview) {
       const wTag = document.createElement('span');
       wTag.className = 'store-tag accent';
       wTag.textContent = '🌐 可内嵌直开';
       tags.appendChild(wTag);
-    } else if (item.collection === 'official') {
-      const oTag = document.createElement('span');
-      oTag.className = 'store-tag accent';
-      oTag.textContent = '⚡ 即装即用';
-      tags.appendChild(oTag);
     }
     if (item.zeroDep && item.collection !== 'official') {
       const zTag = document.createElement('span');
@@ -1673,6 +1793,17 @@ function renderStore(){
     detailBtn.textContent = '详情';
     detailBtn.onclick = () => openStoreModal(item.id);
     footL.appendChild(detailBtn);
+    /* [TEMP-STORE-PREVIEW] */
+    if (item.hasWebPreview && item.demoUrl) {
+      const tryBtn = document.createElement('button');
+      tryBtn.type = 'button';
+      tryBtn.className = 'btn small store-try-btn';
+      tryBtn.textContent = '👁 试玩';
+      tryBtn.title = '免安装直接在工作台内嵌试玩在线版';
+      tryBtn.onclick = () => openStorePreview(item);
+      footL.appendChild(tryBtn);
+    }
+    /* [/TEMP-STORE-PREVIEW] */
     if (item.url) {
       const ghBtn = document.createElement('button');
       ghBtn.type = 'button';
@@ -1813,8 +1944,8 @@ function renderStoreModal(){
   actH3.textContent = '安装后包含的能力';
   const actRow = document.createElement('div');
   actRow.className = 'store-actions-preview';
-  const previewActions = item.collection === 'official'
-    ? ['⚡ 完整官方插件包（整包复制即用）', '🔌 原生工作台 SDK 能力']
+  const previewActions = item.localAvailable
+    ? ['⚡ 已本地构建打包（整包复制开箱即用）', '🔌 原生工作台 SDK / 内嵌服务能力']
     : [
         ...(item.hasWebPreview ? ['🌐 内嵌打开 ' + item.name + '（持久会话）'] : []),
         '⭐ 打开 GitHub 仓库',
@@ -1834,6 +1965,18 @@ function renderStoreModal(){
   const foot = document.createElement('div');
   foot.className = 'store-modal-foot';
   const footL = document.createElement('div');
+  footL.style.display = 'flex';
+  footL.style.gap = '8px';
+  /* [TEMP-STORE-PREVIEW] */
+  if (item.hasWebPreview && item.demoUrl) {
+    const tryBtn = document.createElement('button');
+    tryBtn.type = 'button';
+    tryBtn.className = 'btn';
+    tryBtn.textContent = '👁 免安装试玩';
+    tryBtn.onclick = () => openStorePreview(item);
+    footL.appendChild(tryBtn);
+  }
+  /* [/TEMP-STORE-PREVIEW] */
   if (item.url) {
     const gh = document.createElement('button');
     gh.type = 'button';
@@ -2061,7 +2204,10 @@ function setNavMode(mode){
 syncNavToggle();
 $('btnNavMode').onclick = () => setNavMode(currentNav() === 'horizontal' ? 'vertical' : 'horizontal');
 
-$('btnClear').onclick = () => { $('log').innerHTML = ''; };
+$('btnClear').onclick = () => {
+  if (simplePanel.view() === 'simple') simplePanel.clear();
+  else $('log').innerHTML = '';
+};
 $('btnStopAll').onclick = () => {
   const ids = Object.keys(runOf);
   if (!ids.length) { log('当前没有正在运行的动作', 'l-dim'); return; }
@@ -2154,7 +2300,7 @@ restoreLayout();
 // 每秒刷新"正在运行"的计时显示（仅在工作区视图下刷新，避免干扰插件商店滚动）
 setInterval(() => { if (viewMode === 'workspace' && Object.keys(runOf).length) renderMain(); }, 1000);
 
-log('可插件化工作台 · Electron 版 v0.1', 'l-ok');
+log('可插件化工作台 · Electron 版 v0.1', 'l-ok', true);
 log('真实执行模式：点击按钮会在本机运行对应命令，输出实时显示在这里。', 'l-dim');
 (async () => {
   let saved = null;
