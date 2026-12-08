@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课件</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="courseware.js" defer></script>
+</head>
+<body>
+  <main id="library">
+    <header class="toolbar">
+      <div class="course-picker">
+        <label for="course">科目</label>
+        <select id="course"></select>
+        <button id="new-course" type="button" aria-controls="course-form" aria-expanded="false">新建科目</button>
+      </div>
+      <div class="actions">
+        <button id="import" type="button" disabled>导入 PDF</button>
+        <button id="generate" class="primary" type="button" disabled>生成课件</button>
+      </div>
+    </header>
+
+    <div id="course-form" role="group" aria-label="新建科目" hidden>
+      <label for="course-name">科目名称</label>
+      <input id="course-name" required maxlength="60" autocomplete="off" placeholder="例如 软件工程">
+      <button class="primary" id="create" type="button">创建</button>
+      <button id="cancel-course" type="button">取消</button>
+    </div>
+
+    <section class="list" aria-labelledby="list-title">
+      <header class="list-heading">
+        <h1 id="list-title">课件列表</h1>
+        <p>生成时由本机已登录的 Codex 逐页处理 PDF 文字和原图。</p>
+      </header>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <p id="empty" class="empty"></p>
+      <ul id="documents"></ul>
+    </section>
+  </main>
+</body>
+</html>

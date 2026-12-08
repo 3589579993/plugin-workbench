@@ -48,8 +48,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   console.log('═══ 一、接口契约（主进程 ↔ 渲染进程）═══\n');
 
-  check('I-01', '14 个 IPC 通道全部注册', function () {
-    const need = ['wb:listWorkspaces', 'wb:workspaceDir', 'wb:run', 'wb:stop',
+  check('I-01', '15 个 IPC 通道全部注册', function () {
+    const need = ['wb:listWorkspaces', 'wb:courseware', 'wb:workspaceDir', 'wb:run', 'wb:stop',
       'wb:pickPackage', 'wb:installPackage', 'wb:uninstall', 'wb:exportPackage',
       'wb:openPath', 'wb:winMinimize', 'wb:winToggleMaximize', 'wb:winClose',
       'wb:winIsMaximized', 'wb:createWorkspace'];

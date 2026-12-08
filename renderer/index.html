@@ -1187,6 +1187,13 @@ window.addEventListener('message', async ev => {
     startAction(w, a, msg.actionId);
   } else if (msg.type === 'notify') {
     log('[界面] ' + String(msg.text || ''), 'l-dim');
+  } else if (msg.type === 'courseware' && w.id === 'courseware') {
+    let result;
+    try { result = await window.wb.courseware(msg.request); }
+    catch (error) { result = { ok: false, error: error.message }; }
+    if (pluginFrame() === f) {
+      f.contentWindow.postMessage({ type: 'courseware-result', requestId: msg.requestId, result }, '*');
+    }
   } else if (msg.type === 'create-workspace') {
     const r = await window.wb.createWorkspace({ name: msg.name, url: msg.url, icon: msg.icon });
     if (r && r.ok) {

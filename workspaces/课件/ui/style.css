@@ -1,0 +1,36 @@
+:root{font-family:"Microsoft YaHei",system-ui,sans-serif;color:#172b4d;background:#f6f8fb;font-size:13px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden}
+button,select,input{font:inherit}
+button,select,input{border:1px solid #cdd6e1;border-radius:6px;background:#fff;color:#172b4d;min-height:34px;padding:6px 10px}
+button{cursor:pointer;white-space:nowrap}
+button:enabled:hover{border-color:#0052cc;color:#0052cc}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #0052cc;outline-offset:2px}
+button.primary{background:#0052cc;color:#fff;border-color:#0052cc}
+button.primary:enabled:hover{background:#0747a6;color:#fff}
+#library{height:100%;overflow:auto;padding:14px}
+.toolbar,.course-picker,.actions,#course-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar{justify-content:space-between;margin-bottom:12px}
+.course-picker label,#course-form label{font-weight:700}
+#course{min-width:134px;max-width:255px}
+#course-form{border:1px solid #d6e0ee;border-radius:8px;background:#eaf2ff;padding:10px;margin-bottom:12px}
+#course-name{min-width:155px;flex:1}
+.list{background:#fff;border:1px solid #dde4ed;border-radius:8px;overflow:hidden}
+.list-heading{padding:12px 14px;background:#f0f4fa;border-bottom:1px solid #dde4ed}
+.list-heading h1{font-size:14px;margin:0}
+.list-heading p{margin:4px 0 0;font-size:12px;color:#4d5d73}
+#feedback{margin:0;padding:10px 14px;border-bottom:1px solid #e7ecf3;overflow-wrap:anywhere}
+#feedback:empty{display:none}
+#feedback.error,.document .error{color:#a62720}
+.empty{margin:0;padding:26px 14px;text-align:center;color:#4d5d73}
+#documents{list-style:none;margin:0;padding:0}
+.document{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #e7ecf3}
+.document:last-child{border-bottom:0}
+.document-info{min-width:0;overflow-wrap:anywhere}
+.document-name{font-weight:600}
+.document p{margin:3px 0 0;font-size:12px;color:#4d5d73}
+.document-status{flex:none;font-size:12px;color:#365174}
+

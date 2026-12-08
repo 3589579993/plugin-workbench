@@ -14,6 +14,7 @@ const { attachScriptBridge } = require('./lib/script-bridge');
 const { createNotifier } = require('./lib/notify');
 const { createBackground } = require('./lib/background');
 const { resolveRun } = require('./lib/resolve-run');
+const { createCourseware } = require('./lib/courseware');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
 const { isWordAdapter, updatedWordScript, supportRequest, repeatsQuestion } = require('./lib/splugin-support');
@@ -61,6 +62,7 @@ const LOCAL_PLUGINS_DIR = path.join(__dirname, 'plugins');
 /** 工作区文件夹：用户自己把工作区包复制进来的地方（像 Minecraft 的 mods 目录） */
 const MANAGED_DIR = () => path.join(app.getPath('userData'), 'workspaces');
 const storePath = () => path.join(app.getPath('userData'), 'installed.json');
+const courseware = createCourseware(() => path.join(app.getPath('userData'), 'courseware'), killTree);
 const pdfPreferencePath = () => path.join(app.getPath('userData'), 'splugin-pdf-output.txt');
 
 function pdfOutputPreference() {
@@ -457,6 +459,41 @@ function createWindow() {
 
 // ── IPC（界面 → 后台）────────────────────────────────────────────
 ipcMain.handle('wb:listWorkspaces', () => allWorkspaces().map(w => ({ ...w, actions: w.actions.map(a => resolveAction(a)) })));
+
+ipcMain.handle('wb:courseware', async (event, request) => {
+  try {
+    if (!win || event.sender !== win.webContents) return { ok: false, error: '工作区请求无效。' };
+    const workspace = allWorkspaces().find(w =>
+      w.id === 'courseware' && Array.isArray(w.permissions) && w.permissions.includes('courseware'));
+    if (!workspace) return { ok: false, error: '课件工作区尚未安装。' };
+    switch (request?.type) {
+      case 'list':
+        return courseware.list();
+      case 'create':
+        return courseware.createCourse(request.name);
+      case 'import': {
+        courseware.getCourse(request.courseId);
+        const selected = await dialog.showOpenDialog(win, {
+          title: '导入 PDF 课件',
+          properties: ['openFile', 'multiSelections'],
+          filters: [{ name: 'PDF', extensions: ['pdf'] }]
+        });
+        return selected.canceled ? { ok: true, canceled: true } : await courseware.importPdfs(request.courseId, selected.filePaths);
+      }
+      case 'generate':
+        return courseware.generate(request.courseId, path.join(workspace.dir, 'pipeline'));
+      case 'open': {
+        const file = courseware.outputFile(request.courseId, request.documentId);
+        const error = await shell.openPath(file);
+        return error ? { ok: false, error: '无法打开课件：' + error } : { ok: true };
+      }
+      default:
+        return { ok: false, error: '未知的课件操作。' };
+    }
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+});
 
 /** 供界面显示/打开"工作区文件夹"（用户自行把工作区包复制进去） */
 ipcMain.handle('wb:workspaceDir', () => {
@@ -899,6 +936,7 @@ app.on('will-quit', () => background.stop());
 app.on('window-all-closed', () => {
   // 关窗口前，先停掉还在跑的进程，避免留下后台残留
   stopSplugin();
+  courseware.stop();
   for (const [runId] of runs) stopRun(runId);
   if (process.platform !== 'darwin') app.quit();
 });

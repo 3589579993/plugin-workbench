@@ -1,0 +1,10 @@
+{
+  "id": "courseware",
+  "name": "课件",
+  "icon": "📚",
+  "description": "按科目批量导入 PDF，生成逐页中译 HTML 课件",
+  "version": "1.0.0",
+  "permissions": ["courseware"],
+  "ui": { "entry": "ui/index.html" },
+  "actions": []
+}

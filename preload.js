@@ -14,6 +14,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('wb', {
   /** 拿到所有工作区（内置 + 已导入） */
   listWorkspaces: () => ipcRenderer.invoke('wb:listWorkspaces'),
+  courseware: (request) => ipcRenderer.invoke('wb:courseware', request),
 
   /** 请求后台执行一个动作 */
   run: (spec) => ipcRenderer.invoke('wb:run', spec),
