@@ -1,0 +1,27 @@
+/* 自动任务窗口：外框沿用插件商店的弹窗样式 */
+.auto-intro{font-size:12.5px;color:var(--muted);line-height:1.6}
+.auto-empty{padding:28px 12px;text-align:center;font-size:13px;color:var(--muted);line-height:1.8;white-space:pre-line}
+.auto-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.auto-row.off .auto-text{opacity:.55}
+.auto-text{flex:1;min-width:0}
+.auto-title{font-size:13.5px;font-weight:500;color:var(--text)}
+.auto-sub{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auto-sub.fail{color:var(--err)}
+.auto-acts{display:flex;gap:6px;flex:none}
+.auto-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}
+.auto-field{display:flex;flex-direction:column;gap:6px;border:0;min-width:0}
+.auto-field>label,.auto-field>legend{font-size:12.5px;font-weight:500;color:var(--text);padding:0}
+.auto-field>legend{margin-bottom:6px}
+.auto-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auto-field select,.auto-field input[type=text],.auto-field input[type=time]{padding:7px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;min-width:0}
+.auto-field .grow{flex:1 1 180px}
+.auto-hint{font-size:12px;color:var(--muted);line-height:1.5}
+.auto-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--text);cursor:pointer}
+.auto-chip:has(input:checked){background:var(--primary-tint);border-color:var(--primary)}
+.auto-path{flex:1;min-width:0;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auto-error{flex:1;font-size:12.5px;color:var(--err)}
+.auto-modal :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* 顶栏多了「搜索」按钮，窗口不够宽时先收起说明文字 */
+@media (max-width:1400px){.badge-real{display:none}}
+@media (max-width:1180px){.ver{display:none}}

@@ -23,7 +23,9 @@
     "test:reminders": "node --test test/reminders.test.js",
     "test:pixel-agents": "node --test test/pixel-agents.test.js",
     "test:czkawka": "node --test test/czkawka.test.js",
-    "test:electron:panel": "electron test/electron-panel.js"
+    "test:electron:panel": "electron test/electron-panel.js",
+    "test:automation": "node --test test/automation.test.js",
+    "test:electron:automation": "electron test/electron-automation.js"
   },
   "devDependencies": {
     "electron": "^45.5.0",
