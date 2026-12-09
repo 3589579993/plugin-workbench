@@ -16,8 +16,9 @@ const { validateAction, resolveAction } = require('../lib/action-spec');
 
 const LOCAL_PLUGINS_DIR = path.join(__dirname, '..', 'plugins');
 
-test('catalog contains all 76 plugins with unique valid metadata', () => {
-  assert.equal(STORE_CATALOG.length, 76);
+test('catalog contains all 75 plugins with unique valid metadata', () => {
+  assert.equal(STORE_CATALOG.length, 75);
+  assert.ok(!STORE_CATALOG.some(item => item.id === 'wechatsync'));
 
   const ids = new Set();
   const repos = new Set();
@@ -47,7 +48,7 @@ test('catalog contains all 76 plugins with unique valid metadata', () => {
     }
   }
 
-  assert.deepEqual(counts, { official: 3, featured30: 31, crossapp10: 10, aiagent10: 10, uibackground: 12, decorpet: 10 });
+  assert.deepEqual(counts, { official: 3, featured30: 31, crossapp10: 9, aiagent10: 10, uibackground: 12, decorpet: 10 });
 });
 
 test('listStoreItems merges installed workspace status and local package availability', () => {
@@ -91,7 +92,7 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.equal(devCat.length, 8);
 
   const officeCat = filterStoreItems(items, { category: 'office' });
-  assert.equal(officeCat.length, 20);
+  assert.equal(officeCat.length, 19);
 
   const lifeCat = filterStoreItems(items, { category: 'life' });
   assert.equal(lifeCat.length, 14);

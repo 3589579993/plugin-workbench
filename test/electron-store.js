@@ -63,6 +63,7 @@ app.whenReady().then(async () => {
     // 1. 打开插件商店
     await js("document.getElementById('btnStore').click()");
     await wait(() => js(`!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === ${items.length}`), '插件商店卡片渲染');
+    assert.equal(await js("document.querySelectorAll('.store-try-btn').length"), 0);
     await sleep(250);
     await shot('store-light');
 
@@ -86,6 +87,7 @@ app.whenReady().then(async () => {
     // 4. 打开详情弹窗并安装 Pixel Agents
     await js("document.querySelector('.store-card[data-store-id=\"pixel-agents\"] .store-name').click()");
     await wait(() => js("!document.getElementById('storeModal').classList.contains('hidden')"), '详情弹窗打开');
+    assert.equal(await js("[...document.querySelectorAll('#storeModalBox button')].some(button => button.textContent.trim() === '👁 Preview')"), false);
     await sleep(200);
     await shot('store-modal');
     await js("document.querySelector('#storeModalBox .btn.primary').click()");
