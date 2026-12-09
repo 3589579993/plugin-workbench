@@ -1,0 +1,40 @@
+/* NES.css 工作台皮肤：配色、像素边框与按键取自 NES.css（MIT） */
+@font-face{font-family:"NES Start";src:url(fonts/press-start-2p.woff2) format("woff2")}
+@font-face{font-family:"Fusion Pixel";src:url(fonts/fusion-pixel.woff2) format("woff2")}
+:root[data-decor-skin="nes-css"],:root[data-decor-skin="nes-css"][data-theme]{
+  color-scheme:light;
+  --px:0 -3px #212529,0 3px #212529,-3px 0 #212529,3px 0 #212529;
+  --primary:#209cee;--text:#212529;--muted:#3f464d;--dim:#5b636b;--line:#212529;--canvas:#e7f3fd;--panel:#fff;--soft:#e7e7e7;
+  --surface-muted:#fff;--console-bg:#212529;--console-text:#f5f5f5;--workspace-active:#209cee;--primary-solid:#209cee;--primary-hover:#108de0;
+  --primary-tint:#e7f3fd;--primary-line:#006bb3;--on-primary:#fff;--path-bg:#e7e7e7;--ok:#3d7a12;--ok-bg:#eaf7d9;--ok-line:#4aa52e;
+  --err:#b5311c;--err-bg:#fde3df;--err-line:#8c2022;--err-solid:#e76e55;--radius:0px;--shadow:none;--shadow-lg:none;
+  --sans:"Fusion Pixel","PingFang SC",sans-serif;--serif:"NES Start","Fusion Pixel",sans-serif;--mono:"Fusion Pixel",monospace;
+}
+:root[data-decor-skin="nes-css"] body{-webkit-font-smoothing:none}
+:root[data-decor-skin="nes-css"] :is(.btn,.card,.panel,.console,.sidebar,.store-card,.store-modal,.decor-pop,.store-side-btn,.ws-item,.panel-bar,.pill,.badge-real,.ver,.store-chip,.store-cat,.side-path,.web-url,.store-select,.store-search-input,.panel-tabs,.panel-tab,.store-star,.store-ic,.sp-icon,.sp-result,.empty,.plugin-host iframe,.web-host webview,.side-drop-hint){border-radius:0!important}
+:root[data-decor-skin="nes-css"] .brand-name{font-size:15px;letter-spacing:0}
+:root[data-decor-skin="nes-css"] .topbar{background:#fff;border-bottom:4px solid #212529}
+:root[data-decor-skin="nes-css"] .sidebar{border-right:4px solid #212529}
+:root[data-decor-skin="nes-css"] :is(.btn,.store-side-btn){border:0;margin:3px;background:#fff;color:#212529;box-shadow:var(--px),inset -3px -3px #adafbc}
+:root[data-decor-skin="nes-css"] .btn:hover{background:#e7e7e7;box-shadow:var(--px),inset -4px -4px #adafbc}
+:root[data-decor-skin="nes-css"] .btn:active{box-shadow:var(--px),inset 3px 3px #adafbc}
+:root[data-decor-skin="nes-css"] :is(.btn.primary,.store-side-btn.active){background:#209cee;color:#fff;box-shadow:var(--px),inset -3px -3px #006bb3}
+:root[data-decor-skin="nes-css"] .btn.primary:hover{background:#108de0;color:#fff}
+:root[data-decor-skin="nes-css"] .btn.danger{background:#e76e55;color:#fff;box-shadow:var(--px),inset -3px -3px #8c2022}
+:root[data-decor-skin="nes-css"] .btn:focus-visible{outline:3px solid #f7d51d;outline-offset:4px}
+:root[data-decor-skin="nes-css"] :is(.panel,.console,.card,.store-card,.store-modal,.decor-pop,.panel-bar){border:0;box-shadow:var(--px)}
+:root[data-decor-skin="nes-css"] :is(.panel,.console){margin:3px}
+:root[data-decor-skin="nes-css"] :is(.card,.store-card){margin:2px}
+:root[data-decor-skin="nes-css"] :is(.card,.store-card):hover{transform:none;background:#fffbe0;box-shadow:var(--px),inset 0 0 0 3px #f7d51d}
+:root[data-decor-skin="nes-css"] .card.success{box-shadow:var(--px),inset 5px 0 0 #92cc41}
+:root[data-decor-skin="nes-css"] .card.failed{box-shadow:var(--px),inset 5px 0 0 #e76e55}
+:root[data-decor-skin="nes-css"] .panel-head{border-bottom:3px solid #212529}
+:root[data-decor-skin="nes-css"] .console-head{background:#fff;color:#212529}
+:root[data-decor-skin="nes-css"] .console-body{background:#212529}
+:root[data-decor-skin="nes-css"] .console .l-dim{color:#adafbc}
+:root[data-decor-skin="nes-css"] .ws-item.active,:root[data-decor-skin="nes-css"] .ws-item.active:hover{background:#209cee;color:#fff}
+:root[data-decor-skin="nes-css"] .ws-item:hover{background:#e7e7e7}
+:root[data-decor-skin="nes-css"] :is(.side-path,.web-url,.store-search-input,.store-select,.panel-tabs){background-color:#fff;border:3px solid #212529}
+:root[data-decor-skin="nes-css"] ::-webkit-scrollbar{width:14px;height:14px}
+:root[data-decor-skin="nes-css"] ::-webkit-scrollbar-track{background:#e7e7e7}
+:root[data-decor-skin="nes-css"] ::-webkit-scrollbar-thumb{background:#212529;border-radius:0}
