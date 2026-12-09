@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Aora Bot</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}#pet{position:fixed;left:0;top:0;touch-action:none}</style></head><body>
+<div id="pet"></div>
+<script src="roam.js"></script>
+<script type="module">
+import './aora-bot.js';
+window.wbPetHits = '#pet';
+const CAST = ["dot", "mochi", "pip", "byte", "momo", "bao", "nimbo", "dew", "leafy", "sprout", "shroom", "pokey", "berry", "cheri", "avo", "toasty", "cuppy", "patty", "twinkle", "luv", "ember", "jelly", "beep", "luna", "boba", "finn", "inky", "puff", "miso", "hop", "bruno", "chirp", "waddle", "oink", "rusty", "leo", "hammy", "koko"];
+const q = new URLSearchParams(location.search), size = Number(q.get('size')) || 96;
+const box = document.getElementById('pet'), bot = document.createElement('aora-bot');
+let who = CAST.includes(q.get('c')) ? q.get('c') : 'miso', busy = false, timer = 0, lastMove = Date.now(), going = null;
+box.style.width = box.style.height = size + 'px';
+bot.setAttribute('size', size); bot.setAttribute('antics', ''); bot.setAttribute('character', who);
+box.append(bot);
+const rest = () => bot.setAttribute('state', busy ? 'working' : Date.now() - lastMove > 240000 ? 'sleeping' : 'idle');
+const feel = (state, ms) => { bot.setAttribute('state', state); clearTimeout(timer); timer = setTimeout(rest, ms); };
+const body = petBody(box, box, { w: size, h: size, foot: 0, side: 0 }, {
+  grab: () => { going = null; clearTimeout(timer); bot.setAttribute('state', 'dragging'); },
+  drop: () => feel('surprised', 900),
+  hit: speed => { if (speed > 1200) feel('confused', 2200); },
+  click: () => { bot.bounce(1); feel('happy', 1600); }
+});
+// 偶尔沿底边溜达一段
+setInterval(() => {
+  rest0();
+  if (busy || body.held || !body.grounded() || Date.now() - lastMove > 240000 || Math.random() > 0.35) return;
+  going = Math.max(0, Math.min(innerWidth - size, body.x + (Math.random() - 0.5) * 600));
+  feel('bouncing', 9000);
+}, 6000);
+function rest0() { if (bot.getAttribute('state') === 'idle' && Date.now() - lastMove > 240000) rest(); }
+let t0 = performance.now();
+requestAnimationFrame(function step(t) {
+  const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+  if (going !== null && body.grounded()) {
+    const left = going - body.x, go = Math.sign(left) * 60 * dt;
+    if (Math.abs(left) <= Math.abs(go) + 0.5) { going = null; rest(); } else body.x += go;
+  }
+  requestAnimationFrame(step);
+});
+addEventListener('pointermove', e => {
+  if (bot.getAttribute('state') === 'sleeping') feel('waking', 1500);
+  lastMove = Date.now();
+  bot.controller?.update({ followTarget: { x: e.clientX, y: e.clientY } });
+});
+addEventListener('wb-decor', ev => {
+  const e = ev.detail.event;
+  if (e === 'task-start') { busy = true; going = null; rest(); }
+  if (e === 'task-success') { busy = false; feel('celebrate', 4000); bot.burst(24); }
+  if (e === 'task-fail') { busy = false; feel('sad', 5000); }
+  if (e === 'task-stop') { busy = false; rest(); }
+  if (e === 'cycle') {
+    who = CAST[(CAST.indexOf(who) + 1) % CAST.length];
+    bot.setAttribute('character', who);
+    q.set('c', who); history.replaceState(null, '', '?' + q);
+  }
+});
+</script>
+</body></html>

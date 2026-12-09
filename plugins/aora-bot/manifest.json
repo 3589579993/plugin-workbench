@@ -1,0 +1,29 @@
+{
+  "id": "aora-bot",
+  "name": "Aora Bot Expressive Buddy",
+  "icon": "🫧",
+  "description": "A little buddy drawn in code whose eyes follow the mouse and whose face changes with task status",
+  "version": "0.3.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "aora-bot",
+  "repo": "sam70361/aora-bot",
+  "homepage": "https://github.com/sam70361/aora-bot",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

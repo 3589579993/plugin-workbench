@@ -1,0 +1,30 @@
+{
+  "id": "meteocons",
+  "name": "Meteocons Weather Widget",
+  "icon": "🌤️",
+  "description": "A weather widget with animated icons for today, tomorrow and the day after, for a city you choose",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "meteocons",
+  "repo": "basmilius/meteocons",
+  "homepage": "https://github.com/basmilius/meteocons",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "widget",
+    "root": "app",
+    "entry": "index.html",
+    "hint": "The weather shows Beijing by default; change the city on the plugin page"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}
