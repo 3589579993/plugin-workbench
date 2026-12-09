@@ -27,6 +27,8 @@ const { normalizeDecor, resolveDecorFile, injectHtml } = require('./lib/decor');
 const { createAutomation } = require('./lib/automation');
 const { canAuto } = require('./renderer/auto-actions');
 const { createPalette, paletteItems } = require('./lib/palette');
+const { pluginHome } = require('./renderer/home-layout');
+const { createHome, audioResponse } = require('./lib/home');
 const { cleanLines } = require('./renderer/simple-panel');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
@@ -52,6 +54,8 @@ let pluginStore = loadPluginStore(false);
 //          例：wsp://local/%E5%9F%BA%E7%A1%80%E5%B7%A5%E4%BD%9C/ui/index.html
 protocol.registerSchemesAsPrivileged([
   { scheme: 'wsp', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  // 首页音乐播放器：wbm://track/<曲目序号>，只能读用户选的音乐文件夹
+  { scheme: 'wbm', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
   // 工作台装饰（背景/浮层/挂件/皮肤）：wbg://<插件id>/<网页根目录内的路径>
   { scheme: 'wbg', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
 ]);
@@ -153,6 +157,7 @@ function readPackage(dir) {
     const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');   // 容忍记事本存出的 BOM
     const m = validateManifest(JSON.parse(raw));
     if (!m.id) m.id = path.basename(dir);
+    if (m.home) m.home = pluginHome(m.home);
     if (m.decor) { m.decor = normalizeDecor(m.decor, m.id); if (!m.decor) delete m.decor; }
     return { ok: true, manifest: m, dir: dir };
   } catch (e) {
@@ -306,6 +311,8 @@ function initializeWorkspaces() {
 
 // ── 执行引擎 ────────────────────────────────────────────────────
 function send(msg) {
+  const ended = home?.track(msg);
+  if (ended) setImmediate(send, { type: 'home-task', ...ended });
   if (win && !win.isDestroyed()) win.webContents.send('wb:event', msg);
 }
 
@@ -455,6 +462,52 @@ function findAction(workspaceId, uid) {
   return action ? { ws, action: resolveAction(action) } : null;
 }
 let automation = null;
+
+// ── 个人首页 ────────────────────────────────────────────────────
+let home = null;
+const ypm = require('./lib/ypm').createYpm({ port: Number(process.env.WB_YPM_PORT) || undefined });
+function setupHome() {
+  let username = '';
+  try { username = require('node:os').userInfo().username; } catch (_) {}
+  home = createHome({
+    file: path.join(app.getPath('userData'), 'home.json'), username,
+    find: findAction, workspaces: () => allWorkspaces().map(w => ({ ...w, actions: w.actions.map(a => resolveAction(a)) })),
+    fetch: (url, opts) => net.fetch(url, opts),
+    changed: () => send({ type: 'home-changed' })
+  });
+  protocol.handle('wbm', req => audioResponse(home.musicFile(Number(new URL(req.url).pathname.slice(1))), req.headers.get('range')));
+}
+/** 界面能调用的首页操作 */
+const homeOps = {
+  state: () => home.state(),
+  visit: () => home.visit(), actions: () => home.actions(), setName: v => home.setName(v), setQuick: v => home.setQuick(v), used: uid => home.used(uid), setLayout: v => home.setLayout(v),
+  todoAdd: v => home.todoAdd(v), todoToggle: id => home.todoToggle(id), todoRemove: id => home.todoRemove(id),
+  petFeed: () => home.petFeed(), petPat: () => home.petPat(), petName: v => home.petName(v), petDress: v => home.petDress(v),
+  hotSet: v => home.hotSet(v), hotList: force => home.hotList(!!force), musicList: () => home.musicList(),
+  ypmState: have => ypm.state(have), ypmControl: v => ypm.control(v), ypmQueue: () => ypm.queue(), ypmPlayAt: i => ypm.playAt(i),
+  async musicPick() {
+    const r = await dialog.showOpenDialog(win, { title: 'Choose a music folder', properties: ['openDirectory'] });
+    return r.canceled || !r.filePaths[0] ? null : home.musicSet(r.filePaths[0]);
+  },
+  async open(id) { const why = await shell.openPath(home.product(id)); if (why) throw new Error(why); },
+  reveal: id => shell.showItemInFolder(home.product(id)),
+  next(v) { handOver(home.nextStep(v)); },
+  inboxAdd: paths => home.inboxAdd(paths), inboxRemove: id => home.inboxRemove(id), inboxClean: () => home.inboxClean(),
+  async inboxPick() {
+    const r = await dialog.showOpenDialog(win, { title: 'Add to inbox', properties: ['openFile', 'multiSelections'] });
+    return r.canceled ? null : home.inboxAdd(r.filePaths);
+  },
+  async inboxOpen(id) { const why = await shell.openPath(home.inboxFile(id)); if (why) throw new Error(why); },
+  inboxReveal: id => shell.showItemInFolder(home.inboxFile(id)),
+  inboxNext: v => handOver(home.inboxNext(v))
+};
+/** 把一个文件交给插件动作，自动回答它“选择文件”的那一问 */
+function handOver({ file, uid }) {
+  const found = findAction(uid.split(':')[0], uid);
+  if (!found) throw new Error('This plugin was uninstalled');
+  const r = runScript(found.ws, found.action, uid, { auto: true, answers: { file } });
+  if (!r.ok) throw new Error(r.error);
+}
 function setupAutomation() {
   const label = rule => { const f = findAction(rule.workspaceId, rule.actionId); return f ? f.ws.name + ' · ' + f.action.title : ''; };
   automation = createAutomation({
@@ -484,6 +537,10 @@ function setupAutomation() {
 const attempt = fn => async (e, ...args) => {
   try { return { ok: true, value: await fn(...args) }; } catch (err) { return { ok: false, error: err.message }; }
 };
+ipcMain.handle('wb:home', attempt((op, arg) => {
+  if (!home || !Object.hasOwn(homeOps, op)) throw new Error('Unsupported home operation');
+  return homeOps[op](arg);
+}));
 ipcMain.handle('wb:autoList', attempt(() => automation.list()));
 ipcMain.handle('wb:autoSave', attempt(rule => {
   const old = automation.list().find(r => r.id === rule?.id);
@@ -1045,6 +1102,7 @@ app.whenReady().then(() => {
   loadStore();
   try { initializeWorkspaces(); }
   catch (err) { console.warn('Failed to initialize workspace folder', err.message); }
+  setupHome();
   createWindow();
   setupAutomation();
   palette.register();

@@ -554,6 +554,7 @@
 </style>
 <link rel="stylesheet" href="decor.css">
 <link rel="stylesheet" href="automation.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <div class="app">
@@ -601,6 +602,10 @@
 
   <div class="body">
     <aside class="sidebar" id="sidebar">
+      <button class="store-side-btn" id="btnHome" type="button" title="Back to your home page">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 7.200L8 2.500l5.500 4.700v6.300h-3.500v-4h-4v4H2.500z"/></svg>
+        <span class="sb-label">Home</span>
+      </button>
       <button class="store-side-btn" id="btnStoreSide" type="button" title="Browse and install featured GitHub plugins and official packages">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
@@ -654,6 +659,9 @@
     </aside>
 
     <div class="gutter g-v" id="gutterV" title="Drag to resize the sidebar"></div>
+
+    <!-- 个人首页：由 home.js 填内容，盖住右侧主区 -->
+    <section class="home" id="homeHost" aria-label="Home"></section>
 
     <main class="main">
       <!-- Content area panel = the area declared by the Workspace plugin where the host provides the shell and the rendering -->
@@ -785,7 +793,7 @@ const $ = id => document.getElementById(id);
 const root = document.documentElement;
 let workspaces = [];
 let currentId = null;
-let viewMode = 'workspace';   // 'workspace' | 'store' | 'splugin'
+let viewMode = 'home';        // 'home' | 'workspace' | 'store' | 'splugin'
 let webState = null;      // {wsID, key, url}: Which Workspace belongs to the current embedded browser
 const runOf = {};         // I'm going to run)
 const lastOf = {};        // actionId -> {state, dur}
@@ -855,7 +863,7 @@ function taskInfo(uid){
   return { uid, wsId: String(uid).split(':')[0], title: 'Task' };
 }
 const simplePanel = SimplePanel.mount(document, {
-  currentWsId: () => viewMode === 'store' ? null : (current() || {}).id || null,
+  currentWsId: () => viewMode !== 'workspace' ? null : (current() || {}).id || null,
   hint: () => {
     if (viewMode === 'store') return 'Plugin installation results appear here';
     const w = current();
@@ -890,6 +898,9 @@ const decor = Decor.mount({
 function current(){ return workspaces.find(w => w.id === currentId) || workspaces[0]; }
 
 function syncStoreNav(){
+  root.dataset.view = viewMode;
+  $('btnHome').classList.toggle('active', viewMode === 'home');
+  if (window.Home) window.Home.sync();
   const on = viewMode === 'store';
   const topBtn = $('btnStore');
   const sideBtn = $('btnStoreSide');
@@ -1327,6 +1338,7 @@ async function startAction(w, a, aid){
     log('▶ ' + a.title, 'l-dim');
     log('🌐 ' + a.web, 'l-cmd');
     simplePanel.opened(taskInfo(aid));
+    window.wb.home('used', aid);          // 记进“常用”，首页快捷动作会用到
     renderWeb(w, loadLastUrl(w.id, 'a:' + aid, a.web), 'a:' + aid, a.web);
     return;
   }
@@ -2325,7 +2337,7 @@ log('Actions run commands on this computer. Output appears here as it arrives.',
     }
   } catch (_) {}
   if (saved && saved.currentId) currentId = saved.currentId;
-  if (saved && ['store', 'splugin'].includes(saved.viewMode)) viewMode = saved.viewMode;
+  if (saved && ['workspace', 'store', 'splugin'].includes(saved.viewMode)) viewMode = saved.viewMode;
   try {
     await refresh();
     syncStoreNav();
@@ -2340,5 +2352,9 @@ loadWsDir();
 </script>
 <script src="auto-actions.js"></script>
 <script src="automation.js"></script>
+<script src="pet-art.js"></script>
+<script src="home-layout.js"></script>
+<script src="home-edit.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
