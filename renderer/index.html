@@ -1595,19 +1595,6 @@ async function handleStoreUninstall(item){
   }
 }
 
-/* [TEMP-STORE-PREVIEW] Temporary Preview: may be removed as a whole after local wrapping plugins have been selected */
-function openStorePreview(item){
-  if (!item || !item.demoUrl) return;
-  closeStoreModal();
-  $('storeHost').classList.add('hidden');
-  $('panelBody').classList.remove('store-mode');
-  $('wsName').textContent = '👁 Preview · ' + item.name;
-  $('wsDesc').textContent = 'Online preview. Click Back to return to the Plugin Store. · ' + (item.demoUrl || '');
-  $('wsDesc').title = $('wsDesc').textContent;
-  $('wsMeta').textContent = 'Online preview\n' + (item.repo || item.id);
-  renderWeb({ id: 'preview-' + item.id }, item.demoUrl, 'store-preview', item.demoUrl);
-}
-/* [/TEMP-STORE-PREVIEW] */
 
 function renderStoreCategories(){
   const bar = $('storeCats');
@@ -1818,17 +1805,6 @@ function renderStore(){
     detailBtn.textContent = 'Details';
     detailBtn.onclick = () => openStoreModal(item.id);
     footL.appendChild(detailBtn);
-    /* [TEMP-STORE-PREVIEW] */
-    if (item.hasWebPreview && item.demoUrl) {
-      const tryBtn = document.createElement('button');
-      tryBtn.type = 'button';
-      tryBtn.className = 'btn small store-try-btn';
-      tryBtn.textContent = '👁 Preview';
-      tryBtn.title = 'Preview in the workbench before installing';
-      tryBtn.onclick = () => openStorePreview(item);
-      footL.appendChild(tryBtn);
-    }
-    /* [/TEMP-STORE-PREVIEW] */
     if (item.url) {
       const ghBtn = document.createElement('button');
       ghBtn.type = 'button';
@@ -1992,16 +1968,6 @@ function renderStoreModal(){
   const footL = document.createElement('div');
   footL.style.display = 'flex';
   footL.style.gap = '8px';
-  /* [TEMP-STORE-PREVIEW] */
-  if (item.hasWebPreview && item.demoUrl) {
-    const tryBtn = document.createElement('button');
-    tryBtn.type = 'button';
-    tryBtn.className = 'btn';
-    tryBtn.textContent = '👁 Preview';
-    tryBtn.onclick = () => openStorePreview(item);
-    footL.appendChild(tryBtn);
-  }
-  /* [/TEMP-STORE-PREVIEW] */
   if (item.url) {
     const gh = document.createElement('button');
     gh.type = 'button';
