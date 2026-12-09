@@ -4,7 +4,7 @@
  * 职责：开窗口、读工作区包、**真正执行命令**、把输出流式回传给界面。
  * 安全：窗口（渲染进程）没有本机权限，只能通过下面这些 IPC 通道请求后台做事。
  */
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
@@ -24,6 +24,10 @@ const { createBackground } = require('./lib/background');
 const { refreshBundledEnglish } = require('./lib/bundled-english');
 const { resolveRun } = require('./lib/resolve-run');
 const { normalizeDecor, resolveDecorFile, injectHtml } = require('./lib/decor');
+const { createAutomation } = require('./lib/automation');
+const { canAuto } = require('./renderer/auto-actions');
+const { createPalette, paletteItems } = require('./lib/palette');
+const { cleanLines } = require('./renderer/simple-panel');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
 const { isWordAdapter, updatedWordScript, supportRequest, repeatsQuestion } = require('./lib/splugin-support');
@@ -316,7 +320,8 @@ function killTree(pid) {
   }
 }
 
-function runAction(spec) {
+/** opts（自动任务用）：env、answers、onAsk、onOutput(text)、onExit({code,stopped}) */
+function runAction(spec, opts = {}) {
   const runId = 'run-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
 
   // 找这个工作区包在哪 → 它所在的目录就是命令的**默认工作目录**
@@ -338,13 +343,13 @@ function runAction(spec) {
     cwd: cwd,
     shell: true,
     windowsHide: true,
-    env: process.env
+    env: { ...process.env, ...opts.env }
   });
 
-  const rec = { child, pid: child.pid, actionId: spec.actionId, startedAt: Date.now(), stopped: false };
+  const rec = { child, pid: child.pid, workspaceId: spec.workspaceId, actionId: spec.actionId, startedAt: Date.now(), stopped: false };
   runs.set(runId, rec);
 
-  send({ type: 'started', runId, actionId: spec.actionId, pid: child.pid,
+  send({ type: 'started', runId, actionId: spec.actionId, pid: child.pid, auto: !!opts.auto,
          command: spec.command, cwd: cwd || null });
 
   child.stdout.on('data', d => send({ type: 'output', runId, stream: 'stdout', text: d.toString('utf8') }));
@@ -354,6 +359,8 @@ function runAction(spec) {
     send({ type: 'output', runId, stream: 'stderr', text: 'Could not start the command: ' + err.message + '\n' });
   });
 
+  if (opts.onOutput) for (const s of [child.stdout, child.stderr]) s.on('data', d => opts.onOutput(d.toString('utf8')));
+
   child.on('exit', (code, signal) => {
     const dur = ((Date.now() - rec.startedAt) / 1000).toFixed(1);
     send({
@@ -361,6 +368,7 @@ function runAction(spec) {
       code: code, signal: signal, stopped: rec.stopped, duration: dur
     });
     runs.delete(runId);
+    opts.onExit?.({ code, stopped: rec.stopped });
   });
 
   return { ok: true, runId, pid: child.pid };
@@ -399,7 +407,7 @@ const background = createBackground({
   }
 });
 
-function runScript(ws, action, uid) {
+function runScript(ws, action, uid, opts = {}) {
   if (!action.available) return { ok: false, error: action.unavailableReason };
   if ([...runs.values()].some(run => run.workspaceId === ws.id && run.actionId === uid)) {
     return { ok: false, error: 'This action is already running' };
@@ -413,30 +421,107 @@ function runScript(ws, action, uid) {
     child = spawn(process.execPath, [entry, ...(action.args || [])], {
       cwd, detached: process.platform !== 'win32', windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      env: scriptEnv(ws)
+      env: { ...scriptEnv(ws), ...opts.env }
     });
   } catch (error) { return { ok: false, error: error.message }; }
   const meta = { runId, workspaceId: ws.id, actionId: uid };
   const rec = { child, pid: child.pid, ...meta, startedAt: Date.now(), stopped: false };
   runs.set(runId, rec);
   attachScriptBridge({
-    child, dialog, shell, getWindow: () => win, notify,
+    child, dialog, shell, notify, answers: opts.answers, onAsk: opts.onAsk,
+    getWindow: () => (win && !win.isDestroyed() ? win : null),
     active: () => runs.has(runId) && !rec.stopped,
     publish: (name, data) => send({ ...meta, type: 'workspace-message', name, data }),
     docxOutputDir: () => isWordAdapter(ws) && pdfOutputPreference() === 'desktop' ? app.getPath('desktop') : null
   });
-  send({ ...meta, type: 'started', command: action.command, pid: child.pid, cwd });
+  send({ ...meta, type: 'started', auto: !!opts.auto, command: action.command, pid: child.pid, cwd });
   for (const stream of ['stdout', 'stderr']) {
     child[stream].setEncoding('utf8');
-    child[stream].on('data', text => send({ ...meta, type: 'output', stream, text }));
+    child[stream].on('data', text => { send({ ...meta, type: 'output', stream, text }); opts.onOutput?.(text); });
   }
   child.on('error', error => send({ ...meta, type: 'output', stream: 'stderr', text: 'Could not start the action: ' + error.message + '\n' }));
   child.on('close', (code, signal) => {
     runs.delete(runId);
     send({ ...meta, type: 'exit', code, signal, stopped: rec.stopped, duration: ((Date.now() - rec.startedAt) / 1000).toFixed(1) });
+    opts.onExit?.({ code, stopped: rec.stopped });
   });
   return { ok: true, runId, pid: child.pid };
 }
+
+// ── 自动任务（定时与触发）────────────────────────────────────────
+function findAction(workspaceId, uid) {
+  const ws = allWorkspaces().find(w => w.id === workspaceId);
+  const action = ws?.actions.find((a, i) => actionId(ws, a, i) === uid);
+  return action ? { ws, action: resolveAction(action) } : null;
+}
+let automation = null;
+function setupAutomation() {
+  const label = rule => { const f = findAction(rule.workspaceId, rule.actionId); return f ? f.ws.name + ' · ' + f.action.title : ''; };
+  automation = createAutomation({
+    file: path.join(app.getPath('userData'), 'automations.json'),
+    notify, describe: label, changed: () => send({ type: 'automation-changed' }),
+    launch(rule, { file }, done) {
+      const found = findAction(rule.workspaceId, rule.actionId);
+      if (!found) return { ok: false, error: 'The plugin was uninstalled, or this action no longer exists' };
+      const { ws, action } = found;
+      if (action.web) return { ok: false, error: 'Actions that open a web page cannot run automatically' };
+      if (!action.available) return { ok: false, error: action.unavailableReason };
+      if ([...runs.values()].some(r => r.workspaceId === ws.id && r.actionId === rule.actionId)) return { ok: false, busy: true };
+      let tail = '';
+      const opts = {
+        auto: true,
+        env: file ? { WB_TRIGGER_FILE: file } : {},
+        answers: { file, input: rule.input, folder: rule.trigger.type === 'folder' ? rule.trigger.dir : '' },
+        onAsk: p => notify({ title: 'An automation is waiting for you: ' + label(rule), body: String(p.title || p.message || 'Go back to the workbench to respond') }),
+        onOutput: text => { tail = (tail + text).slice(-2000); },
+        onExit: r => done({ ...r, tail: cleanLines(tail).pop() || '' })
+      };
+      return action.script ? runScript(ws, action, rule.actionId, opts)
+        : runAction({ workspaceId: ws.id, actionId: rule.actionId, command: action.command, cwd: action.cwd }, opts);
+    }
+  });
+}
+const attempt = fn => async (e, ...args) => {
+  try { return { ok: true, value: await fn(...args) }; } catch (err) { return { ok: false, error: err.message }; }
+};
+ipcMain.handle('wb:autoList', attempt(() => automation.list()));
+ipcMain.handle('wb:autoSave', attempt(rule => {
+  const old = automation.list().find(r => r.id === rule?.id);
+  // 以前设好的照样能改时间；新选的动作必须适合自动运行
+  if (!old || old.actionId !== rule.actionId) {
+    const hit = findAction(rule?.workspaceId, rule?.actionId);
+    if (!hit || !canAuto(hit.ws, hit.action)) throw new Error('This action cannot run automatically; choose another one');
+  }
+  return automation.save(rule);
+}));
+ipcMain.handle('wb:autoToggle', attempt((id, on) => automation.setEnabled(id, on)));
+ipcMain.handle('wb:autoRemove', attempt(id => automation.remove(id)));
+ipcMain.handle('wb:autoRun', attempt(id => automation.runNow(id)));
+ipcMain.handle('wb:autoPickFolder', attempt(async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Choose a folder to watch', properties: ['openDirectory'] });
+  return r.canceled ? null : r.filePaths[0] || null;
+}));
+
+// ── 全局命令面板 ────────────────────────────────────────────────
+let pendingCommand = null;            // 面板里选中的那一项，等主界面来取
+function showMainWindow() {
+  if (!win || win.isDestroyed()) createWindow();
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+}
+const palette = createPalette({
+  BrowserWindow, ipcMain, globalShortcut, screen,
+  recentFile: () => path.join(app.getPath('userData'), 'palette-recent.json'),
+  items: () => paletteItems(allWorkspaces(), [...runs.values()].map(r => r.actionId)),
+  choose(key) {
+    pendingCommand = key;
+    showMainWindow();
+    send({ type: 'command' });
+  }
+});
+ipcMain.handle('wb:takeCommand', () => { const key = pendingCommand; pendingCommand = null; return key; });
+ipcMain.handle('wb:openPalette', () => palette.open());
+ipcMain.handle('wb:paletteShortcut', () => palette.shortcut());
 
 function stopRun(runId) {
   const rec = runs.get(runId);
@@ -445,6 +530,20 @@ function stopRun(runId) {
   send({ type: 'output', runId, workspaceId: rec.workspaceId, actionId: rec.actionId, stream: 'stderr', text: '(Stop requested. Closing the process…)\n' });
   killTree(rec.pid);
   return { ok: true };
+}
+
+/** 停掉某个工作区的全部进程，并等它们真正退出（否则端口、文件还被占着） */
+function stopWorkspaceRuns(workspaceId, timeoutMs = 3000) {
+  const waits = [];
+  for (const [runId, rec] of runs) {
+    if (rec.workspaceId !== workspaceId) continue;
+    waits.push(new Promise(resolve => {
+      const timer = setTimeout(resolve, timeoutMs);
+      rec.child.once('close', () => { clearTimeout(timer); resolve(); });
+    }));
+    stopRun(runId);
+  }
+  return Promise.all(waits);
 }
 
 // ── 窗口 ────────────────────────────────────────────────────────
@@ -480,6 +579,14 @@ function createWindow() {
   });
 
   // 最大化状态变化时通知界面，好把右上角的 □ / ❐ 图标换掉
+  // 工作台里按 Ctrl/⌘ + K 打开命令面板（焦点在插件界面里也有效）
+  win.webContents.on('before-input-event', (event, input) => {
+    const mod = process.platform === 'darwin' ? input.meta && !input.control : input.control && !input.meta;
+    if (input.type !== 'keyDown' || !mod || input.shift || input.alt || input.key.toLowerCase() !== 'k') return;
+    event.preventDefault();
+    palette.open();
+  });
+
   win.on('maximize', () => send({ type: 'maximized', value: true }));
   win.on('unmaximize', () => send({ type: 'maximized', value: false }));
 }
@@ -609,7 +716,7 @@ ipcMain.handle('wb:installPackage', (e, dir) => {
 });
 
 /** 卸载：移除记录，并删掉**已复制进软件目录**的那份文件（不碰用户原始文件夹） */
-ipcMain.handle('wb:uninstall', (e, dir) => {
+ipcMain.handle('wb:uninstall', async (e, dir) => {
   const workspace = allWorkspaces().find(w => w.dir === dir);
   if (!workspace) return { ok: false, error: 'No workspace found' };
 
@@ -629,6 +736,9 @@ ipcMain.handle('wb:uninstall', (e, dir) => {
     noLink: true
   });
   if (confirm !== 1) return { ok: false, canceled: true };
+
+  // 先停服务再删文件，否则残留进程会一直占着端口，重装后也起不来
+  await stopWorkspaceRuns(workspace.id);
 
   let deleted = false;
   try {
@@ -936,13 +1046,22 @@ app.whenReady().then(() => {
   try { initializeWorkspaces(); }
   catch (err) { console.warn('Failed to initialize workspace folder', err.message); }
   createWindow();
+  setupAutomation();
+  palette.register();
+  setTimeout(automation.start, 3000).unref();
+  setInterval(automation.tick, 5000).unref();
   setTimeout(background.tick, 10e3).unref();
   setInterval(background.tick, 5 * 60e3).unref();
   powerMonitor?.on('resume', () => setTimeout(background.tick, 10e3));   // 睡眠醒来马上补查
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  app.on('activate', () => { if (!win || win.isDestroyed()) createWindow(); });
 });
 
-app.on('will-quit', () => background.stop());
+app.on('will-quit', () => {
+  palette.dispose();
+  background.stop();
+  // macOS 按 Cmd+Q 退出时不会触发 window-all-closed，这里也要停
+  for (const [runId] of runs) stopRun(runId);
+});
 
 app.on('window-all-closed', () => {
   // 关窗口前，先停掉还在跑的进程，避免留下后台残留

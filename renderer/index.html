@@ -553,6 +553,7 @@
   .store-modal-foot-r{display:flex;align-items:center;gap:8px}
 </style>
 <link rel="stylesheet" href="decor.css">
+<link rel="stylesheet" href="automation.css">
 </head>
 <body>
 <div class="app">
@@ -565,6 +566,10 @@
     </div>
     <div class="topbar-actions">
       <span class="badge-real">Commands run on this computer</span>
+      <button class="btn store-top-btn" id="btnPalette" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg>
+        <span>Search</span>
+      </button>
       <button class="btn store-top-btn" id="btnStore" title="Browse and install GitHub projects and official plugins">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
@@ -604,6 +609,11 @@
         </svg>
         <span class="sb-label">Plugin Store</span>
         <span class="sb-badge" id="storeSideCount">—</span>
+      </button>
+      <button class="store-side-btn" id="btnAuto" type="button" title="Run plugin actions on a schedule or when new files arrive">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.6"/></svg>
+        <span class="sb-label">Automations</span>
+        <span class="sb-badge" id="autoCount">—</span>
       </button>
       <button class="store-side-btn splugin-nav" id="btnSplugin" type="button" aria-pressed="false">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2328,5 +2338,7 @@ log('Actions run commands on this computer. Output appears here as it arrives.',
 })();
 loadWsDir();
 </script>
+<script src="auto-actions.js"></script>
+<script src="automation.js"></script>
 </body>
 </html>

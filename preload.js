@@ -54,6 +54,18 @@ contextBridge.exposeInMainWorld('wb', {
   winToggleMaximize: () => ipcRenderer.invoke('wb:winToggleMaximize'),
   winClose: () => ipcRenderer.invoke('wb:winClose'),
   winIsMaximized: () => ipcRenderer.invoke('wb:winIsMaximized'),
+  /** Automations (scheduled and triggered runs) */
+  autoList: () => ipcRenderer.invoke('wb:autoList'),
+  autoSave: (rule) => ipcRenderer.invoke('wb:autoSave', rule),
+  autoToggle: (id, on) => ipcRenderer.invoke('wb:autoToggle', id, on),
+  autoRemove: (id) => ipcRenderer.invoke('wb:autoRemove', id),
+  autoRun: (id) => ipcRenderer.invoke('wb:autoRun', id),
+  autoPickFolder: () => ipcRenderer.invoke('wb:autoPickFolder'),
+
+  /** Command palette: open it, take the item picked in it, current global shortcut */
+  openPalette: () => ipcRenderer.invoke('wb:openPalette'),
+  takeCommand: () => ipcRenderer.invoke('wb:takeCommand'),
+  paletteShortcut: () => ipcRenderer.invoke('wb:paletteShortcut'),
 
   /** 订阅后台事件（开始/输出/结束/最大化状态） */
   onEvent: (cb) => { ipcRenderer.on('wb:event', (_e, msg) => cb(msg)); }
