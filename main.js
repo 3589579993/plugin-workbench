@@ -4,7 +4,7 @@
  * 职责：开窗口、读工作区包、**真正执行命令**、把输出流式回传给界面。
  * 安全：窗口（渲染进程）没有本机权限，只能通过下面这些 IPC 通道请求后台做事。
  */
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
@@ -29,6 +29,7 @@ const { canAuto } = require('./renderer/auto-actions');
 const { createPalette, paletteItems } = require('./lib/palette');
 const { pluginHome } = require('./renderer/home-layout');
 const { createHome, audioResponse } = require('./lib/home');
+const { createDeskPet } = require('./lib/desk-pet');
 const { cleanLines } = require('./renderer/simple-panel');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
@@ -312,7 +313,7 @@ function initializeWorkspaces() {
 // ── 执行引擎 ────────────────────────────────────────────────────
 function send(msg) {
   const ended = home?.track(msg);
-  if (ended) setImmediate(send, { type: 'home-task', ...ended });
+  if (ended) { setImmediate(send, { type: 'home-task', ...ended }); deskPet?.react(ended.ok); }
   if (win && !win.isDestroyed()) win.webContents.send('wb:event', msg);
 }
 
@@ -473,7 +474,7 @@ function setupHome() {
     file: path.join(app.getPath('userData'), 'home.json'), username,
     find: findAction, workspaces: () => allWorkspaces().map(w => ({ ...w, actions: w.actions.map(a => resolveAction(a)) })),
     fetch: (url, opts) => net.fetch(url, opts),
-    changed: () => send({ type: 'home-changed' })
+    changed: () => { send({ type: 'home-changed' }); deskPet?.refresh(); }
   });
   protocol.handle('wbm', req => audioResponse(home.musicFile(Number(new URL(req.url).pathname.slice(1))), req.headers.get('range')));
 }
@@ -499,7 +500,8 @@ const homeOps = {
   },
   async inboxOpen(id) { const why = await shell.openPath(home.inboxFile(id)); if (why) throw new Error(why); },
   inboxReveal: id => shell.showItemInFolder(home.inboxFile(id)),
-  inboxNext: v => handOver(home.inboxNext(v))
+  inboxNext: v => handOver(home.inboxNext(v)),
+  deskSet(v) { const d = home.deskSet({ on: v?.on, top: v?.top }); deskPet.sync(); return d; }
 };
 /** 把一个文件交给插件动作，自动回答它“选择文件”的那一问 */
 function handOver({ file, uid }) {
@@ -576,6 +578,28 @@ const palette = createPalette({
     send({ type: 'command' });
   }
 });
+// ── 桌面桌宠 ──────────────────────────────────────────────────
+let deskPet = null;
+function openHome() {
+  pendingCommand = 'host:home';
+  showMainWindow();
+  if (process.platform === 'darwin') app.focus({ steal: true });   // 桌宠是不抢焦点的小窗，要手动把工作台叫到前面
+  send({ type: 'command' });
+}
+function setupDeskPet() {
+  // 开机自动出现只在打包好的软件里有意义：开发时开机拉起的是光秃秃的 Electron
+  const login = app.isPackaged && process.platform !== 'linux' ? {
+    get: () => app.getLoginItemSettings().openAtLogin,
+    set: on => app.setLoginItemSettings({ openAtLogin: on, args: ['--pet-only'] })
+  } : null;
+  deskPet = createDeskPet({
+    BrowserWindow, ipcMain, screen, Menu, login,
+    get: () => home.desk(), set: v => home.deskSet(v), view: () => home.petLook(),
+    open: openHome, palette: () => palette.open(), shortcut: () => palette.shortcut(),
+    feed: paths => home.inboxAdd(paths),
+    quit: () => app.quit()
+  });
+}
 ipcMain.handle('wb:takeCommand', () => { const key = pendingCommand; pendingCommand = null; return key; });
 ipcMain.handle('wb:openPalette', () => palette.open());
 ipcMain.handle('wb:paletteShortcut', () => palette.shortcut());
@@ -1103,7 +1127,12 @@ app.whenReady().then(() => {
   try { initializeWorkspaces(); }
   catch (err) { console.warn('Failed to initialize workspace folder', err.message); }
   setupHome();
-  createWindow();
+  setupDeskPet();
+  // 开机自动启动时只出桌宠，不弹主窗口
+  const petOnly = process.argv.includes('--pet-only') || (process.platform === 'darwin' && !!app.getLoginItemSettings?.().wasOpenedAtLogin);
+  if (!petOnly || !home.desk().on) createWindow();
+  // WB_DESK_PET=0：不出桌宠（数窗口个数的测试用）
+  if (process.env.WB_DESK_PET !== '0') setTimeout(() => deskPet.sync(), petOnly ? 0 : 1500).unref();
   setupAutomation();
   palette.register();
   setTimeout(automation.start, 3000).unref();
@@ -1116,6 +1145,7 @@ app.whenReady().then(() => {
 
 app.on('will-quit', () => {
   palette.dispose();
+  deskPet?.close();
   background.stop();
   // macOS 按 Cmd+Q 退出时不会触发 window-all-closed，这里也要停
   for (const [runId] of runs) stopRun(runId);

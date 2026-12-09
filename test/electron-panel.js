@@ -45,14 +45,14 @@ app.whenReady().then(async () => {
     await card('同步资料'); await wait(row('bad', 'failed'), '失败');
     await card('整理照片'); await wait(row('slow', 'running'), '进行中');
     await shot('2-simple');
-    await rowBtn('bad', '再试一次'); await wait(row('bad', 'failed'), '重试');
-    await rowBtn('slow', '停止'); await wait(row('slow', 'stopped'), '停止');
+    await rowBtn('bad', 'Try again.'); await wait(row('bad', 'failed'), '重试');
+    await rowBtn('slow', 'Stop'); await wait(row('slow', 'stopped'), '停止');
     const slowCard = await js("[...document.querySelectorAll('.card')].find(e=>e.textContent.includes('整理照片')).innerText");
-    assert.match(slowCard, /已停止/); assert.doesNotMatch(slowCard, /失败/);
+    assert.match(slowCard, /Stopped/); assert.doesNotMatch(slowCard, /Failed/);
 
-    await rowBtn('bad', '查看原因');
+    await rowBtn('bad', 'View Reasons');
     assert.equal(await shown('log'), true); assert.equal(await shown('simpleList'), false);
-    assert.match(await js("document.getElementById('log').innerText"), /退出码 3/);
+    assert.match(await js("document.getElementById('log').innerText"), /Exited with code 3/);
     await shot('3-terminal');
     await click('tabSimple'); assert.equal(await shown('simpleList'), true);
 
@@ -67,7 +67,7 @@ app.whenReady().then(async () => {
     assert.equal(await shown('simpleList'), true);
 
     await click('btnClear'); await wait("!document.querySelector('.sp-row')", '清空');
-    await pick('端口进程'); await card('常用开发端口');
+    await pick('Port Process'); await card('Common development port');
     await wait("!!document.querySelector('.sp-result')", '查询结果展开');
     await shot('5-result');
     await js("document.getElementById('btnTheme').click()"); await shot('6-dark'); await js("document.getElementById('btnTheme').click()");
@@ -78,6 +78,8 @@ app.whenReady().then(async () => {
     await click('tabTerminal'); await click('btnHidePanel');
     win.webContents.reload(); await sleep(800);
     await wait("document.querySelectorAll('.ws-item').length >= 2", '重载');
+    await js("document.querySelector('.ws-item').click()"); // 重开后默认在首页，先回到插件
+    await sleep(200);
     assert.equal(await shown('panelBar'), true);
     await click('panelBar'); assert.equal(await shown('log'), true);
     assert.deepEqual(errors, []);

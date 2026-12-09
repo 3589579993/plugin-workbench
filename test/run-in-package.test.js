@@ -6,9 +6,7 @@
  *   A. 不带 cwd（改动之前的行为：目录不确定）→ 相对路径的脚本根本找不到
  *   B. 用 resolve-run 算出"工作区包目录"→ 脚本找得到、还能读到同包的相对数据文件
  *
- * 注意：测试脚本内容全用 ASCII。
- * （Windows PowerShell 5.1 读 .ps1 时，没有 BOM 的非 ASCII 内容会按 ANSI 解码而报错——
- *   这是"用记事本/程序写中文脚本"的经典坑，跟本次改动无关，所以测试里避开它。）
+ * 测试脚本用 Node 写，Windows / macOS / Linux 都能跑。
  */
 const assert = require('assert');
 const { spawnSync } = require('child_process');
@@ -22,10 +20,10 @@ const pkg = path.join(tmp, 'pkg');
 fs.mkdirSync(pkg, { recursive: true });
 
 // 包里放：一个脚本（用相对路径读同包的数据、写出一份结果）
-const script = 'probe.ps1';
+const script = 'probe.js';
 fs.writeFileSync(path.join(pkg, script), [
-  "$d = Get-Content -LiteralPath 'data.txt' -Raw",
-  "Set-Content -Path 'result.txt' -Value ('read:' + $d.Trim()) -Encoding ASCII",
+  "const fs = require('fs');",
+  "fs.writeFileSync('result.txt', 'read:' + fs.readFileSync('data.txt', 'utf8').trim());",
   ''
 ].join('\n'), 'ascii');
 fs.writeFileSync(path.join(pkg, 'data.txt'), 'package-data\n', 'ascii');
@@ -34,7 +32,7 @@ fs.writeFileSync(path.join(pkg, 'data.txt'), 'package-data\n', 'ascii');
 const elsewhere = path.join(tmp, 'elsewhere');
 fs.mkdirSync(elsewhere, { recursive: true });
 
-const command = 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '"';
+const command = '"' + process.execPath + '" ' + script;
 const spawnOpts = { shell: true, windowsHide: true, encoding: 'utf8' };
 
 let pass = 0, fail = 0;

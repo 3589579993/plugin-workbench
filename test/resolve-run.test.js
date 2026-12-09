@@ -36,6 +36,13 @@ t('cwd 是相对路径 → 相对工作区包目录拼出来', () => {
   assert.strictEqual(r.cwd, PKG + '\\sub\\dir');
 });
 
+t('包目录是 macOS / Linux 路径 → 用 / 拼，作者写反斜杠也认', () => {
+  const any = () => true;
+  for (const cwd of ['sub/dir', 'sub\\dir']) {
+    assert.strictEqual(resolveRun({ command: 'ls', cwd, pkgDir: '/app/ws', exists: any }).cwd, '/app/ws/sub/dir');
+  }
+});
+
 t('相对路径前面的反斜杠会被吃掉（写 \\sub\\dir 也行）', () => {
   const any = () => true;
   assert.strictEqual(resolveRun({ command: 'dir', cwd: '\\sub\\dir', pkgDir: PKG, exists: any }).cwd, PKG + '\\sub\\dir');
