@@ -23,15 +23,15 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在系统浏览器打开：' + URL);
+    console.log('Opened on system browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Barehands 服务已在运行：' + URL);
+    console.log('[OK] Barehands service is already running:' + URL);
     return;
   }
   const py = process.platform === 'win32' ? 'python' : 'python3';
-  console.log('正在启动 Barehands 钢铁侠全息手势服务（localhost:' + PORT + '）…');
+  console.log('Starting the holographic service of the Iron Man (localhost):' + PORT + '）…');
   const child = spawn(py, ['server.py'], {
     cwd: APP_DIR,
     env: { ...process.env, BAREHANDS_PORT: String(PORT) },
@@ -44,9 +44,9 @@ sdk.main(async () => {
   process.on('SIGTERM', quit);
   process.on('SIGINT', quit);
   await new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('启动 Python 失败，请确认本机已安装 Python 3：' + err.message)));
+    child.on('error', err => reject(new Error('Failed to start Python, please confirm that this machine is installed Python 3:30:' + err.message)));
     child.on('exit', code => {
-      if (code && code !== 0) reject(new Error('Barehands 服务异常退出（code=' + code + '）'));
+      if (code && code !== 0) reject(new Error('Barehands Service Unusual Exit (code=' + code + '）'));
       else resolve();
     });
   });

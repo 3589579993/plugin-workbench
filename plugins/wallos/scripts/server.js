@@ -59,7 +59,7 @@ function prepareDatabase() {
   for (const script of ['endpoints/cronjobs/createdatabase.php', 'endpoints/db/migrate.php']) {
     const r = spawnSync(PHP_BIN, [path.join(APP_DIR, script)], { cwd: path.dirname(path.join(APP_DIR, script)), encoding: 'utf8', windowsHide: true });
     if (r.error || r.status !== 0 || /Fatal error/i.test((r.stdout || '') + (r.stderr || ''))) {
-      throw new Error('准备账单数据库失败：' + ((r.error && r.error.message) || r.stderr || r.stdout || '未知错误').trim().slice(0, 300));
+      throw new Error('Failed to prepare bill database:' + ((r.error && r.error.message) || r.stderr || r.stdout || 'Unknown error').trim().slice(0, 300));
     }
   }
 }
@@ -68,7 +68,7 @@ function php(script, args = []) {
   const r = spawnSync(PHP_BIN, [...PHP_OPTS, script, ...args], {
     cwd: path.dirname(script), env: PHP_ENV, encoding: 'utf8', timeout: 120e3, windowsHide: true
   });
-  if (r.error || r.status !== 0) throw new Error((r.error && r.error.message) || r.stderr || r.stdout || 'PHP 运行失败');
+  if (r.error || r.status !== 0) throw new Error((r.error && r.error.message) || r.stderr || r.stdout || 'PHP running failed');
   return r.stdout;
 }
 
@@ -111,7 +111,7 @@ sdk.main(async () => {
 
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
 
@@ -120,25 +120,25 @@ sdk.main(async () => {
   if (cmd === 'open-data') {
     const dir = prepareDataDir();
     await sdk.request('openPath', { path: dir });
-    console.log('已打开数据目录：' + dir);
+    console.log('Opened data directory:' + dir);
     return;
   }
 
   if (await ping()) {
-    console.log('[OK] Wallos 服务已在运行：' + URL);
-    console.log('请直接点击「🌐 内嵌打开 Wallos 界面」使用。');
+    console.log('[OK] Wallos service is already running:' + URL);
+    console.log('Please click directly on \"The Wallos Interface Opens Inline\" for use.');
     return;
   }
 
   if (!fs.existsSync(PHP_BIN)) {
-    throw new Error('未找到内置 PHP 运行时：' + PHP_BIN);
+    throw new Error('Could not close temporary folder: %s:' + PHP_BIN);
   }
   try { fs.chmodSync(PHP_BIN, 0o755); } catch (_) {}
 
   const dataDir = prepareDataDir();
   prepareDatabase();
-  console.log('正在启动 Wallos 订阅账单管家（内置 PHP 8.3 + SQLite）…');
-  console.log('数据存储目录：' + dataDir);
+  console.log('Starting Wallos subscription bill manager (inline PHP 8.3 + SQLite)...');
+  console.log('Data storage directory:' + dataDir);
 
   const phpArgs = [
     ...PHP_OPTS,
@@ -174,14 +174,14 @@ sdk.main(async () => {
   let ready = false;
   for (let i = 0; i < 30; i++) {
     if (await ping()) { ready = true; break; }
-    if (exited) throw new Error('服务刚启动就退出了，请点“查看原因”看具体报错');
+    if (exited) throw new Error('The service is out of service as soon as it starts. Please check the reasons for the error.');
     await new Promise(r => setTimeout(r, 300));
   }
-  if (!ready) throw new Error('Wallos 本地服务启动超时，请检查端口 ' + PORT + ' 是否被占用');
+  if (!ready) throw new Error('Wallos local service startup timed out. Check port ' + PORT + ' Whether or not occupied');
 
-  console.log('[OK] Wallos 服务已就绪：' + URL);
-  console.log('开了通知的订阅，到期前会自动提醒（工作台开着就行）。');
-  console.log('提示：点击「🌐 内嵌打开 Wallos 界面」即可在工作台内使用；点本卡片「■ 停止」关闭服务。');
+  console.log('[OK] Wallos service ready:' + URL);
+  console.log('A subscription is sent and automatically alerts are made before due (the workbench is open).');
+  console.log('Note: Click on the \"Top-in-Embedded Open Wallos Interface\" to be used on the workbench; point-card \'   Stop \'disables the service.');
 
   await new Promise((resolve) => child.on('exit', resolve));
 });

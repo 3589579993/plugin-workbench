@@ -5,5 +5,5 @@
 Invoke-Main {
     $p = Get-CurrentProject
     Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$p`""
-    Write-Ok '已在资源管理器中打开'
+    Write-Ok 'Opened in resource manager'
 }

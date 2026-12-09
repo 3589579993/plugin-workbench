@@ -215,7 +215,7 @@ const BV_MANIFEST = [
   const r1 = await app.invoke('wb:run', { workspaceId: wsId, actionId: 'a', command: '' });
   check('BV13', 'command = 空串（下界外）→ 拒绝且不起进程', function () {
     assert.strictEqual(r1.ok, false);
-    assert.strictEqual(r1.error, '缺少命令');
+    assert.strictEqual(r1.error, 'This action does not specify a command.');
     assert.strictEqual(app.state.children.length, 0, '不应 spawn');
   });
 
@@ -223,7 +223,7 @@ const BV_MANIFEST = [
   check('BV14', 'command = 3 个空格（去空格后为空的边界）→ 拒绝', function () {
     assert.strictEqual(r2.ok, false);
     assert.strictEqual(app.state.children.length, 0, '不应 spawn');
-    assert.ok(/没有声明命令/.test(r2.error), '实际错误：' + r2.error);
+    assert.ok(/does not declare a command/.test(r2.error), '实际错误：' + r2.error);
   });
 
   const r3 = await app.invoke('wb:run', { workspaceId: wsId, actionId: 'a', command: 'x' });
@@ -235,7 +235,7 @@ const BV_MANIFEST = [
   const r4 = await app.invoke('wb:run', { workspaceId: wsId, actionId: 'a', command: 'echo 1', cwd: 'not-exist-dir' });
   check('BV16', 'cwd 指向不存在的目录 → 拒绝并给出中文目录提示', function () {
     assert.strictEqual(r4.ok, false);
-    assert.ok(/工作目录不存在/.test(r4.error), '实际错误：' + r4.error);
+    assert.ok(/Working directory does not exist/.test(r4.error), '实际错误：' + r4.error);
     assert.strictEqual(app.state.children.length, 1, '不应再 spawn');
   });
 

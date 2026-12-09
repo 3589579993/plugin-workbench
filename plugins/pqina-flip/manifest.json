@@ -1,8 +1,8 @@
 {
   "id": "pqina-flip",
-  "name": "Flip 拟物机械翻页时钟 / 倒计时",
+  "name": "Clock/ Countdown for Flip Plot Mechanical Page Turndown",
   "icon": "🕰️",
-  "description": "内置官方 pqina/flip 机械翻页引擎，支持实时时钟、25 分钟番茄倒计时、跨年倒计时与深浅主题切换",
+  "description": "Built official pqina/flip mechanical page-turn engine to support real-time clocks, 25-minute tomato countdowns, year-to-year countdowns and deep-sleep themes",
   "version": "1.8.2",
   "permissions": [
     "exec"
@@ -16,7 +16,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Flip 拟物机械翻页时钟 / 倒计时 本地预览服务",
+      "title": "Activate the flip machine clock / Countdown local preview service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -26,7 +26,7 @@
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

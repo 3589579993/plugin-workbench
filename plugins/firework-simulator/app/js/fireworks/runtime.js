@@ -317,25 +317,25 @@ function applyResolvedBackground() {
 	if (resolvedBackground.source === "user") {
 		backgroundManager.applyBackground(resolvedBackground.background).then((result) => {
 			if (result.ok) {
-				backgroundManager.setStatus("正在使用网页端背景", "success");
+				backgroundManager.setStatus("Using webend background", "success");
 				return;
 			}
 
 			const fallbackBackground = getCodeDefaultBackground();
 			if (!fallbackBackground.value) {
 				backgroundManager.clearBackground();
-				backgroundManager.setStatus("网页端背景无效，当前未设置默认背景", "error");
+				backgroundManager.setStatus("The webend background is invalid, the default background is not currently set", "error");
 				return;
 			}
 
 			backgroundManager.applyBackground(fallbackBackground).then((fallbackResult) => {
 				if (fallbackResult.ok) {
-					backgroundManager.setStatus("网页端背景无效，已回退到代码默认背景", "idle");
+					backgroundManager.setStatus("The webend background is invalid and returned to the default background of the code", "idle");
 					return;
 				}
 
 				backgroundManager.clearBackground();
-				backgroundManager.setStatus("网页端背景和代码默认背景都无效", "error");
+				backgroundManager.setStatus("The webend background and the code default background are invalid", "error");
 			});
 		});
 		return;
@@ -344,12 +344,12 @@ function applyResolvedBackground() {
 	if (resolvedBackground.source === "default") {
 		backgroundManager.applyBackground(resolvedBackground.background).then((result) => {
 			if (result.ok) {
-				backgroundManager.setStatus("正在使用代码默认背景", "idle");
+				backgroundManager.setStatus("Using code default background", "idle");
 				return;
 			}
 
 			backgroundManager.clearBackground();
-			backgroundManager.setStatus("代码默认背景无效，当前未显示背景", "error");
+			backgroundManager.setStatus("The default background for the code is invalid, the background is not currently displayed", "error");
 		});
 		return;
 	}

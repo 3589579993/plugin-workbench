@@ -1,7 +1,7 @@
 {
   "id": "image-studio",
-  "name": "全能图片工坊",
-  "description": "纯本地离线图片处理工作区：支持粘贴截图、裁剪、马赛克打码、旋转改尺寸、调色滤镜、防盗水印、圆角阴影边框、证件照换底色、多图拼图及压缩导出",
+  "name": "Image Studio",
+  "description": "Pure offline photo processing area: support for pasting, cropping, mosaic coding, rotation sized, colour-modified filters, water-proofing seals, round-angled border, document colouring, multi-mixed puzzles and compressed export",
   "version": "1.2.0",
   "permissions": [],
   "ui": {

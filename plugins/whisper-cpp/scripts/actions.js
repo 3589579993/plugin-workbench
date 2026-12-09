@@ -22,26 +22,26 @@ function modelProblem(file) {
   const head = Buffer.alloc(8);
   const fd = fs.openSync(file, 'r');
   try { fs.readSync(fd, head, 0, 8, 0); } finally { fs.closeSync(fd); }
-  if (head.readUInt32LE(0) !== 0x67676d6c) return '这不是 Whisper 语音模型，请选择 ggml 开头的 .bin 文件';
-  if (head.readInt32LE(4) === 51864) return '这个模型只支持英文，请换一个文件名里没有 .en 的';
+  if (head.readUInt32LE(0) !== 0x67676d6c) return 'This is not a Whisper voice model. Please select a .bin file starting with ggml';
+  if (head.readInt32LE(4) === 51864) return 'This model only supports English. Please change the name of the file without .en.';
   return '';
 }
 
 async function changeModel() {
-  const file = await sdk.request('file', { title: '选择下载好的语音模型（ggml-….bin）', filters: [{ name: '语音模型', extensions: ['bin'] }] });
+  const file = await sdk.request('file', { title: 'Select the sound model (ggml-....bin)', filters: [{ name: 'Voice model', extensions: ['bin'] }] });
   if (!file) return sdk.cancelled();
   const problem = modelProblem(file);
   if (problem) throw new Error(problem);
-  console.log('正在检查模型能不能用…');
+  console.log('Checking if the model can use...');
   const r = spawnSync(BIN, ['-np', '-m', file, '-f', SAMPLE, '-l', 'en'], { encoding: 'utf8', windowsHide: true });
-  if (r.status !== 0 || !/country/i.test(r.stdout || '')) throw new Error('这个模型用不了，可能没下载完整，请重新下载');
+  if (r.status !== 0 || !/country/i.test(r.stdout || '')) throw new Error('This model won\'t work. Maybe it\'s not downloaded. Please re-download.');
   const dir = modelDir();
   fs.mkdirSync(dir, { recursive: true });
   const part = path.join(dir, 'new.part');
   fs.copyFileSync(file, part, fs.constants.COPYFILE_FICLONE);
   for (const f of fs.readdirSync(dir)) if (f.endsWith('.bin')) fs.rmSync(path.join(dir, f));
   fs.renameSync(part, path.join(dir, path.basename(file)));
-  console.log('✓ 已换成：' + path.basename(file) + '，之后的转写都用它');
+  console.log('replaced by:' + path.basename(file) + 'And it\'s used for all subsequent transliterations.');
 }
 
 function outDir() {
@@ -51,8 +51,8 @@ function outDir() {
 }
 
 function ensureReady() {
-  if (!fs.existsSync(BIN)) throw new Error('未找到内置 whisper-cli 引擎：' + BIN);
-  if (!fs.existsSync(MODEL)) throw new Error('未找到内置语音模型：' + MODEL);
+  if (!fs.existsSync(BIN)) throw new Error('No built-in Whisper-cli engine found:' + BIN);
+  if (!fs.existsSync(MODEL)) throw new Error('No built-in voice model found:' + MODEL);
   try { fs.chmodSync(BIN, 0o755); } catch (_) {}
 }
 
@@ -72,7 +72,7 @@ function toWav16k(inputFile) {
   });
   if (ff.status === 0 && fs.existsSync(tmpWav)) return { wav: tmpWav, cleanup: true };
   if (ext === '.wav') return { wav: inputFile, cleanup: false };
-  throw new Error('音频格式转换失败：请提供 .wav/.m4a/.mp3 文件，或安装 ffmpeg 支持视频音轨提取');
+  throw new Error('Audio format conversion failed: please provide .wav/.m4a/.mp3 files or install ffmpeg to support video track extraction');
 }
 
 /** 先听出是什么语言：中文需要单独加提示词，否则模型容易写成繁体、不加标点 */
@@ -84,8 +84,8 @@ function detectLanguage(wav) {
 
 async function pickAudioFile() {
   const file = await sdk.request('file', {
-    title: '选择要转写的音频文件或视频文件',
-    filters: [{ name: '音频或视频', extensions: ['wav', 'm4a', 'mp3', 'aac', 'flac', 'aiff', 'aif', 'caf', 'ogg', 'mp4', 'm4v', 'mov'] }]
+    title: 'Select an audio or video file to rewrite',
+    filters: [{ name: 'Audio or Video', extensions: ['wav', 'm4a', 'mp3', 'aac', 'flac', 'aiff', 'aif', 'caf', 'ogg', 'mp4', 'm4v', 'mov'] }]
   });
   return file || '';
 }
@@ -97,14 +97,14 @@ sdk.main(async () => {
   if (cmd === 'change-model') return changeModel();
   if (cmd === 'default-model') {
     fs.rmSync(modelDir(), { recursive: true, force: true });
-    console.log('✓ 已恢复成内置模型');
+    console.log('* Resumed to built-in models');
     return;
   }
 
   if (cmd === 'open-output') {
     const dir = outDir();
     await sdk.request('openPath', { path: dir });
-    console.log('已打开转写结果目录：' + dir);
+    console.log('Synchronising \"%s\":' + dir);
     return;
   }
 
@@ -116,7 +116,7 @@ sdk.main(async () => {
   if (cmd === 'demo-sample') {
     inputFile = SAMPLE;
     lang = 'en';
-    console.log('正在使用内置示例音频（jfk.wav）测试 Whisper.cpp 离线转写…');
+    console.log('Testing Whisper.cpp offline with built-in example audio (jfk.wasv)...');
   } else {
     inputFile = await pickAudioFile();
     if (!inputFile) return sdk.cancelled();
@@ -125,8 +125,8 @@ sdk.main(async () => {
     else { lang = 'auto'; formatFlag = '-otxt'; extOut = '.txt'; }
   }
 
-  console.log('输入文件：' + inputFile);
-  console.log('语音模型：' + path.basename(MODEL) + '（完全离线，无需联网）');
+  console.log('Enter a file:' + inputFile);
+  console.log('Voice model:' + path.basename(MODEL) + '(total offline, no need to network)');
 
   const conv = toWav16k(inputFile);
   const baseName = path.basename(inputFile, path.extname(inputFile)) + '-' + Date.now();
@@ -135,14 +135,14 @@ sdk.main(async () => {
   try {
     if (lang === 'auto') lang = detectLanguage(conv.wav);
     const args = ['-np', '-m', MODEL, '-f', conv.wav, '-l', lang, formatFlag, '-of', outPrefix];
-    if (lang === 'zh') args.push('--prompt', '以下是普通话的句子，包含标点符号。');
-    console.log('开始离线转写…');
+    if (lang === 'zh') args.push('--prompt', 'The following are the sentences in Mandarin containing the punctuations.');
+    console.log('Start transliterating offline...');
     console.log('────────────────────────────────────────────────────');
     await sdk.run(BIN, args);
     const outFile = outPrefix + extOut;
     if (fs.existsSync(outFile)) {
       console.log('────────────────────────────────────────────────────');
-      console.log('✓ 转写结果已保存：' + outFile);
+      console.log('* Transliterated results saved:' + outFile);
     }
   } finally {
     if (conv.cleanup) {

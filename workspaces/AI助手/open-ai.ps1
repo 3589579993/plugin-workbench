@@ -47,7 +47,7 @@ $NodeDownload = 'https://nodejs.org/en/download'
 # 拿不到可靠直链的就留空，改为打开官方下载页，不编造地址。
 $Models = [ordered]@{
   claude = @{
-    Label        = 'Claude（Anthropic）'
+    Label        = 'Claude (Anthropic)'
     Cli          = @('claude')
     CliPkg       = '@anthropic-ai/claude-code'
     AppMatch     = 'Claude'
@@ -57,7 +57,7 @@ $Models = [ordered]@{
     DownloadUrl  = 'https://claude.ai/download'
   }
   deepseek = @{
-    Label        = 'DeepSeek（深度求索）'
+    Label        = 'DeepSeek'
     Cli          = @('deepseek')
     CliPkg       = $null
     AppMatch     = 'DeepSeek'
@@ -67,7 +67,7 @@ $Models = [ordered]@{
     DownloadUrl  = 'https://www.deepseek.com/'
   }
   gemini = @{
-    Label        = 'Gemini（Google）'
+    Label        = 'Gemini (Google)'
     Cli          = @('gemini')
     CliPkg       = '@google/gemini-cli'
     AppMatch     = 'Gemini'
@@ -77,17 +77,17 @@ $Models = [ordered]@{
     DownloadUrl  = 'https://github.com/google-gemini/gemini-cli'
   }
   doubao = @{
-    Label        = '豆包（字节跳动）'
+    Label        = 'Doubao (ByteDance)'
     Cli          = @('doubao')
     CliPkg       = $null
-    AppMatch     = '豆包|Doubao'
+    AppMatch     = '\u8c46\u5305|Doubao'
     InstallerUrl = $null
     InstallerFile = $null
     Url          = 'https://www.doubao.com/chat/'
     DownloadUrl  = 'https://www.doubao.com/download'
   }
   chatgpt = @{
-    Label        = 'ChatGPT（OpenAI，本机用 Codex）'
+    Label        = 'ChatGPT (OpenAI)'
     Cli          = @('codex', 'chatgpt')
     CliPkg       = '@openai/codex'
     AppMatch     = 'ChatGPT|Codex'
@@ -97,10 +97,10 @@ $Models = [ordered]@{
     DownloadUrl  = 'https://openai.com/chatgpt/download/'
   }
   qwen = @{
-    Label        = '通义千问（阿里）'
+    Label        = 'Qwen (Alibaba)'
     Cli          = @('qwen')
     CliPkg       = '@qwen-code/qwen-code'
-    AppMatch     = '通义|千问|Qwen'
+    AppMatch     = '\u901a\u4e49|\u5343\u95ee|Qwen'
     InstallerUrl = $null
     InstallerFile = $null
     Url          = 'https://tongyi.aliyun.com/qianwen/'
@@ -159,7 +159,7 @@ function Show-InstallDialog($m, $options, [string]$detail) {
   Add-Type -AssemblyName System.Drawing
 
   $form = New-Object System.Windows.Forms.Form
-  $form.Text = 'AI 助手 · ' + $m.Label
+  $form.Text = 'AI Assistant... ' + $m.Label
   $form.ClientSize = New-Object System.Drawing.Size(620, 360)
   $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
   $form.MaximizeBox = $false
@@ -169,7 +169,7 @@ function Show-InstallDialog($m, $options, [string]$detail) {
   $form.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 9)
 
   $title = New-Object System.Windows.Forms.Label
-  $title.Text = '没有在本机找到 ' + $m.Label
+  $title.Text = 'Not found on this machine. ' + $m.Label
   $title.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 11, [System.Drawing.FontStyle]::Bold)
   $title.SetBounds(20, 18, 580, 28)
   $form.Controls.Add($title)
@@ -213,23 +213,23 @@ function Show-InstallDialog($m, $options, [string]$detail) {
 
 function Build-Detail($m, [bool]$hasInstaller, [bool]$hasNpm) {
   $lines = New-Object System.Collections.Generic.List[string]
-  $lines.Add('这台电脑上还没有找到 ' + $m.Label + '。')
+  $lines.Add('We haven''t found it on this computer yet. ' + $m.Label + '。')
   $lines.Add('')
   if ($hasInstaller) {
-    $lines.Add('「自动下载并安装」：从官方地址把安装包下载到「下载」文件夹，并启动安装程序。')
-    $lines.Add('安装完成后回到工作台，再点一次这个按钮就会直接打开它。')
+    $lines.Add('"Auto Download and Install": Download the installation package from the official address to the "Down" folder and start the installation program.')
+    $lines.Add('Once the installation is complete, back to the workstation, and this button is called again, it opens directly.')
   } else {
-    $lines.Add('「打开官方下载页」：用浏览器打开官方页面，按页面提示把 ' + $m.Label + ' 装到电脑上。')
+    $lines.Add('Open the Official Download Page: Open the Official Page with a Browser and use the Page Tip ' + $m.Label + ' Put it on the computer.')
   }
   if ($m.CliPkg -and $hasNpm) {
     $lines.Add('')
-    $lines.Add('「安装命令行版」：用 npm 安装 ' + $m.CliPkg + '，适合喜欢在终端里用的人。')
+    $lines.Add('Install command line: install with npm ' + $m.CliPkg + 'It''s for people who like to use it in the terminal.')
   } elseif ($m.CliPkg) {
     $lines.Add('')
-    $lines.Add('（本机没有 npm；需要命令行版的话，会先带你下载 Node.js。）')
+    $lines.Add('(There is no npm on this machine; if you need a command line, you will be downloaded from Node.js)')
   }
   $lines.Add('')
-  $lines.Add('网页版：' + $m.Url)
+  $lines.Add('Web version:' + $m.Url)
   return ($lines -join "`r`n")
 }
 
@@ -242,8 +242,8 @@ function Save-Installer($m) {
   $tmp = $out + '.part'
   if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
 
-  Write-Line ('  下载地址：' + $m.InstallerUrl)
-  Write-Line ('  保存到：' + $out)
+  Write-Line ('  Organisation:' + $m.InstallerUrl)
+  Write-Line ('  Save to:' + $out)
 
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $req = [Net.HttpWebRequest]::Create([string]$m.InstallerUrl)
@@ -270,9 +270,9 @@ function Save-Installer($m) {
           $last = $now
           if ($total -gt 0) {
             $pct = [Math]::Floor($done * 100 / $total)
-            [Console]::Out.Write(("`r  已下载 {0:N1} MB / {1:N1} MB（{2}%）" -f ($done / 1MB), ($total / 1MB), $pct))
+            [Console]::Out.Write(("`r  Downloaded {0:N1} MB / {1:N1} MB ({2}%)" -f ($done / 1MB), ($total / 1MB), $pct))
           } else {
-            [Console]::Out.Write(("`r  已下载 {0:N1} MB" -f ($done / 1MB)))
+            [Console]::Out.Write(("`r  Downloaded {0:N1} MB" -f ($done / 1MB)))
           }
         }
       }
@@ -286,13 +286,13 @@ function Save-Installer($m) {
 
   [Console]::Out.WriteLine('')
   if ($total -gt 0 -and $done -ne $total) {
-    throw ('下载不完整：' + $done + '/' + $total + ' 字节')
+    throw ('Download incomplete:' + $done + '/' + $total + ' Bytes')
   }
   if ((Get-Item -LiteralPath $tmp).Length -lt 1MB) {
-    throw '下载下来的文件太小，可能不是安装包'
+    throw 'The downloads are too small. Maybe they''re not installed.'
   }
   Move-Item -LiteralPath $tmp -Destination $out -Force
-  Write-Line ('  ✓ 下载完成：' + $out)
+  Write-Line ('  Download completed:' + $out)
   return $out
 }
 
@@ -301,48 +301,48 @@ function Show-Signature([string]$file) {
     $sig = Get-AuthenticodeSignature -FilePath $file
     $subject = ''
     if ($sig.SignerCertificate) { $subject = $sig.SignerCertificate.Subject }
-    Write-Line ('  数字签名：' + $sig.Status + $(if ($subject) { ' / ' + $subject } else { '' }))
+    Write-Line ('  Digital signature:' + $sig.Status + $(if ($subject) { ' / ' + $subject } else { '' }))
   } catch { }
 }
 
 function Install-Cli($m, $npm) {
   if (-not $npm) {
-    Write-Line ('  本机没有 npm，先打开 Node.js 下载页：' + $NodeDownload)
+    Write-Line ('  Nopm is not available. Open Node.js download page first:' + $NodeDownload)
     Open-Url $NodeDownload
     return
   }
-  $line = 'chcp 65001 >nul & npm install -g ' + $m.CliPkg + ' && echo. && echo 安装完成，请回到工作台再点一次 ' + $m.Label + '。'
-  Write-Line ('  正在新窗口安装：npm install -g ' + $m.CliPkg)
-  Write-Line '  安装完成后回到工作台，再点一次这个按钮即可。'
+  $line = 'chcp 65001 >nul & npm install -g ' + $m.CliPkg + ' & Echo. & & echo installed. Please return to the workstation for another call ' + $m.Label + '。'
+  Write-Line ('  Installing new window: npm install-g ' + $m.CliPkg)
+  Write-Line '  Once the installation is complete, back to the workstation, and just click this button again.'
   Start-Process -FilePath 'cmd.exe' -ArgumentList '/k', $line | Out-Null
 }
 
 function Invoke-Install($m) {
   if (-not $m.InstallerUrl) {
-    Write-Line ('  这个模型没有可自动下载的官方安装包，改为打开下载页：' + $m.DownloadUrl)
+    Write-Line ('  This model does not have an official installation package that can be downloaded automatically. Instead, it opens the download page:' + $m.DownloadUrl)
     Open-Url $m.DownloadUrl
     return
   }
-  Write-Line '  正在从官方地址下载安装包…'
+  Write-Line '  Downloading installation package from official address...'
   try {
     $file = Save-Installer $m
     Show-Signature $file
-    Write-Line '  正在启动安装程序…'
+    Write-Line '  Launching installation program...'
     Start-Process -FilePath $file | Out-Null
-    Write-Line '  安装程序已启动。按提示完成后，回到工作台再点一次即可直接打开。'
+    Write-Line '  The installation program has been started. Once you have completed the reminder, you can open it directly when you return to the workstation again.'
   } catch {
-    Write-Line ('  ✗ 自动下载失败：' + $_.Exception.Message)
-    Write-Line ('  改为打开官方下载页：' + $m.DownloadUrl)
+    Write-Line ('  Autodown failed:' + $_.Exception.Message)
+    Write-Line ('  Replaced by opening the official download page:' + $m.DownloadUrl)
     Open-Url $m.DownloadUrl
   }
 }
 
 function Get-StateText($m) {
   $app = Find-DesktopApp $m
-  if ($app) { return '桌面版：' + $app.Name }
+  if ($app) { return 'Desktop:' + $app.Name }
   $cli = Find-Cli $m
-  if ($cli) { return '命令行版：' + $cli.Source }
-  return '未安装'
+  if ($cli) { return 'Command line:' + $cli.Source }
+  return 'Not installed'
 }
 
 # ── 入口 ────────────────────────────────────────────────────────
@@ -362,8 +362,8 @@ if ($key -eq 'list') {
 
 $m = $Models[$key]
 if (-not $m) {
-  [Console]::Error.WriteLine('未知的模型：' + $Model)
-  [Console]::Error.WriteLine('可用：' + (($Models.Keys) -join ', '))
+  [Console]::Error.WriteLine('Unknown model: ' + $Model)
+  [Console]::Error.WriteLine('Available:' + (($Models.Keys) -join ', '))
   exit 1
 }
 
@@ -377,80 +377,80 @@ if (-not $Missing) {
 }
 
 if ($app) {
-  Write-Line ('  本机已安装桌面版：' + $app.Name + '（' + $app.AppID + '）')
+  Write-Line ('  Desktop version installed on this machine:' + $app.Name + '（' + $app.AppID + '）')
   if ($DryRun) {
-    Write-Line '  将直接打开这个桌面版。'
-    Write-Line '（dry-run：没有真的启动）'
+    Write-Line '  Opens the desktop version directly.'
+    Write-Line '(dry-run: No real start)'
     exit 0
   }
   Start-DesktopApp $app
-  Write-Line '  已打开。'
+  Write-Line '  Open.'
   exit 0
 }
 
 if ($cli) {
-  Write-Line ('  本机已安装命令行版：' + $cli.Source)
+  Write-Line ('  This machine has installed command lines:' + $cli.Source)
   if ($DryRun) {
-    Write-Line '  将在新窗口启动命令行版。'
-    Write-Line '（dry-run：没有真的启动）'
+    Write-Line '  Starts the command line in the new window.'
+    Write-Line '(dry-run: No real start)'
     exit 0
   }
-  Write-Line '  正在新窗口启动…'
+  Write-Line '  Starting with new window...'
   Start-Cli $cli
   exit 0
 }
 
-Write-Line ('  本机未安装 ' + $m.Label + $(if ($Missing) { '（模拟）' } else { '' }) + '。')
+Write-Line ('  This machine is not installed ' + $m.Label + $(if ($Missing) { '(simulation)' } else { '' }) + '。')
 
 $npm = Get-Npm
 $hasNpm = [bool]$npm
 
 $options = New-Object System.Collections.Generic.List[object]
 if ($m.InstallerUrl) {
-  $options.Add(@{ Key = 'install'; Text = '自动下载并安装'; Primary = $true })
+  $options.Add(@{ Key = 'install'; Text = 'Download and install automatically'; Primary = $true })
 } else {
-  $options.Add(@{ Key = 'page'; Text = '打开官方下载页'; Primary = $true })
+  $options.Add(@{ Key = 'page'; Text = 'Open the official download page'; Primary = $true })
 }
 if ($m.InstallerUrl) {
-  $options.Add(@{ Key = 'page'; Text = '打开官方下载页'; Primary = $false })
+  $options.Add(@{ Key = 'page'; Text = 'Open the official download page'; Primary = $false })
 }
 if ($m.CliPkg) {
-  $options.Add(@{ Key = 'cli'; Text = '安装命令行版'; Primary = $false })
+  $options.Add(@{ Key = 'cli'; Text = 'Install the CLI'; Primary = $false })
 }
-$options.Add(@{ Key = 'web'; Text = '先用网页版'; Primary = $false })
-$options.Add(@{ Key = 'cancel'; Text = '取消'; Primary = $false })
+$options.Add(@{ Key = 'web'; Text = 'Use the web page first.'; Primary = $false })
+$options.Add(@{ Key = 'cancel'; Text = 'Cancel'; Primary = $false })
 
 $detail = Build-Detail $m ([bool]$m.InstallerUrl) $hasNpm
 
 if ($DryRun) {
-  Write-Line '  可选择：'
+  Write-Line '  Options:'
   foreach ($opt in $options) { Write-Line ('    · ' + $opt.Text) }
   if ($Choice) {
     $chosen = ([string]$Choice).ToLowerInvariant()
     $plan = switch ($chosen) {
       'install' {
-        if ($m.InstallerUrl) { '自动下载并安装：' + $m.InstallerUrl }
-        else { '打开官方下载页：' + $m.DownloadUrl }
+        if ($m.InstallerUrl) { 'Download and install automatically: ' + $m.InstallerUrl }
+        else { 'Open the official download page: ' + $m.DownloadUrl }
       }
-      'page' { '打开官方下载页：' + $m.DownloadUrl }
+      'page' { 'Open the official download page: ' + $m.DownloadUrl }
       'cli' {
-        if (-not $m.CliPkg) { '这个模型没有命令行版' }
-        elseif ($hasNpm) { '安装命令行版：npm install -g ' + $m.CliPkg }
-        else { '打开 Node.js 下载页：' + $NodeDownload }
+        if (-not $m.CliPkg) { 'This model has no command line.' }
+        elseif ($hasNpm) { 'Install command line: npm install-g ' + $m.CliPkg }
+        else { 'Open Node.js download page:' + $NodeDownload }
       }
-      'web' { '打开网页版：' + $m.Url }
-      default { '取消' }
+      'web' { 'Open the web app: ' + $m.Url }
+      default { 'Cancel' }
     }
-    Write-Line ('  已选择：' + $plan)
+    Write-Line ('  Selected: ' + $plan)
   }
   if ($m.InstallerUrl) {
-    Write-Line ('  自动下载：' + $m.InstallerUrl)
-    Write-Line ('  保存到：' + (Join-Path (Join-Path $env:USERPROFILE 'Downloads') $m.InstallerFile))
+    Write-Line ('  Automatic download:' + $m.InstallerUrl)
+    Write-Line ('  Save to:' + (Join-Path (Join-Path $env:USERPROFILE 'Downloads') $m.InstallerFile))
   }
-  Write-Line ('  官方下载页：' + $m.DownloadUrl)
-  Write-Line ('  网页版：' + $m.Url)
-  Write-Line ('  命令行版：' + $(if ($m.CliPkg) { $m.CliPkg } else { '（无）' }) + '   npm：' + $(if ($hasNpm) { '可用' } else { '未安装' }))
-  Write-Line '（dry-run：没有真的弹窗、下载或启动）'
+  Write-Line ('  Official download page:' + $m.DownloadUrl)
+  Write-Line ('  Web version:' + $m.Url)
+  Write-Line ('  Command line:' + $(if ($m.CliPkg) { $m.CliPkg } else { '(none)' }) + '   npm：' + $(if ($hasNpm) { 'Available' } else { 'Not installed' }))
+  Write-Line '(dry-run: No real window pops, downloads or starts)'
   exit 0
 }
 
@@ -466,18 +466,18 @@ switch ($action) {
     Invoke-Install $m
   }
   'page' {
-    Write-Line ('  打开官方下载页：' + $m.DownloadUrl)
+    Write-Line ('  Open the official download page: ' + $m.DownloadUrl)
     Open-Url $m.DownloadUrl
   }
   'cli' {
     Install-Cli $m $npm
   }
   'web' {
-    Write-Line ('  打开网页版：' + $m.Url)
+    Write-Line ('  Open the web app: ' + $m.Url)
     Open-Url $m.Url
   }
   default {
-    Write-Line '  已取消。'
+    Write-Line '  Cancelled.'
   }
 }
 

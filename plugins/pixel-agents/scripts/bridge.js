@@ -17,11 +17,11 @@ const TOOLS = [
   [/search_web|web_search|webview|browser|fetch/i, tool('WebSearch')],
   [/grep|search|find|list_dir|glob/i, tool('Grep')],
   [/read|view/i, tool('Read')],
-  [/exec|shell|command|terminal|bash/i, tool('Bash', { command: '命令' })]
+  [/exec|shell|command|terminal|bash/i, tool('Bash', { command: 'Command' })]
 ];
 function mapTool(name) {
   for (const [re, t] of TOOLS) if (re.test(name || '')) return t;
-  return tool('工具');
+  return tool('Tools');
 }
 
 // 每个 reduce：读一行记录，返回新的活动状态（null = 空闲；undefined = 这行不影响状态）
@@ -262,18 +262,18 @@ function start({ home, url, tokenFile, log }) {
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
           signal: AbortSignal.timeout(3000)
         });
-        if (!res.ok) throw new Error('办公室没有接受事件：' + res.status);
+        if (!res.ok) throw new Error('The Office did not accept the incident:' + res.status);
       }
     }
     have.clear(); for (const [k, v] of next) have.set(k, v);
     const names = [...new Set([...want.keys()].map(k => k.split(':')[0]))].join('、');
-    if (names !== shown) { shown = names; log(names ? '已连上：' + names : '还没有 AI 工具在运行，打开后小人会自动出现'); }
+    if (names !== shown) { shown = names; log(names ? 'Connected:' + names : 'No AI tool running yet, and when open, the little one will appear automatically.'); }
   }
 
   let lastErr = '';
   async function loop() {
     try { await step(); lastErr = ''; }
-    catch (e) { if (e.message !== lastErr) { lastErr = e.message; log('连接 AI 工具时出错，稍后重试：' + e.message); } }
+    catch (e) { if (e.message !== lastErr) { lastErr = e.message; log('Error connecting to AI tool, try again later:' + e.message); } }
     if (!stopped) timer = setTimeout(loop, 1500);
   }
   loop();

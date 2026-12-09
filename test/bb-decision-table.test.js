@@ -29,14 +29,14 @@ function check(id, name, fn) {
 /* ═══════════════════════════════════════════════════════════════════
    因果图 1：动作执行决策（wb:run）
 
-      C1 命令非空 ─────────────┬──► E1 「缺少命令」
+      C1 命令非空 ─────────────┬──► E1 「does not specify a command」
                                │
-      C2 去空格后非空 ─────────┼──► E2 「没有声明命令」
+      C2 去空格后非空 ─────────┼──► E2 「does not declare a command」
                                │
       C3 声明了 cwd  ──┐       │
                        ├─AND──►│
       C4 cwd 存在 ─────┘       │
-          （C3 为假时 C4 无关）├──► E3 「工作目录不存在」
+          （C3 为假时 C4 无关）├──► E3 「Working directory does not exist」
                                │
                                ├──► E4 以「工作区包目录」启动
                                └──► E5 以「声明目录」启动
@@ -49,15 +49,15 @@ function check(id, name, fn) {
 
 /* 决策表 1：5 条规则 */
 const DT_RUN = [
-  { rule: 'R1', C1: 'N', C2: '-', C3: '-', C4: '-', act: 'A1 拒绝：缺少命令',
+  { rule: 'R1', C1: 'N', C2: '-', C3: '-', C4: '-', act: 'A1 拒绝：does not specify a command',
     spec: { command: undefined } },
-  { rule: 'R2', C1: 'Y', C2: 'N', C3: '-', C4: '-', act: 'A2 拒绝：没有声明命令',
+  { rule: 'R2', C1: 'Y', C2: 'N', C3: '-', C4: '-', act: 'A2 拒绝：does not declare a command',
     spec: { command: '   ' } },
   { rule: 'R3', C1: 'Y', C2: 'Y', C3: 'N', C4: '-', act: 'A4 以工作区包目录启动',
     spec: { command: 'echo 1' } },
   { rule: 'R4', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'Y', act: 'A3 以声明目录启动',
     spec: { command: 'echo 1', cwd: 'ABS_OK' } },
-  { rule: 'R5', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'N', act: 'A5 拒绝：工作目录不存在',
+  { rule: 'R5', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'N', act: 'A5 拒绝：Working directory does not exist',
     spec: { command: 'echo 1', cwd: 'no-such-dir-xyz' } }
 ];
 
@@ -116,10 +116,10 @@ const DT_INSTALL = [
     check(r.rule, r.act, function () {
       if (r.rule === 'R1') {
         assert.strictEqual(res.ok, false);
-        assert.strictEqual(res.error, '缺少命令');
+        assert.strictEqual(res.error, 'This action does not specify a command.');
       } else if (r.rule === 'R2') {
         assert.strictEqual(res.ok, false);
-        assert.ok(/没有声明命令/.test(res.error), '实际：' + res.error);
+        assert.ok(/does not declare a command/.test(res.error), '实际：' + res.error);
       } else if (r.rule === 'R3') {
         assert.strictEqual(res.ok, true);
         assert.strictEqual(app.lastChild().options.cwd, pkgDir);
@@ -128,7 +128,7 @@ const DT_INSTALL = [
         assert.strictEqual(app.lastChild().options.cwd, absCwd);
       } else if (r.rule === 'R5') {
         assert.strictEqual(res.ok, false);
-        assert.ok(/工作目录不存在/.test(res.error), '实际：' + res.error);
+        assert.ok(/Working directory does not exist/.test(res.error), '实际：' + res.error);
       }
       if (r.rule === 'R1' || r.rule === 'R2' || r.rule === 'R5') {
         assert.strictEqual(spawned, 0, '拒绝时不应启动进程');
@@ -141,10 +141,10 @@ const DT_INSTALL = [
   /* 补充：因果图里被合并的等价情形 */
   console.log('');
   const extra = [
-    { id: 'C1-a', command: null, msg: '缺少命令' },
-    { id: 'C1-b', command: '', msg: '缺少命令' },
-    { id: 'C2-a', command: ' ', msg: '没有声明命令' },
-    { id: 'C2-b', command: '\t\n  ', msg: '没有声明命令' }
+    { id: 'C1-a', command: null, msg: 'does not specify a command' },
+    { id: 'C1-b', command: '', msg: 'does not specify a command' },
+    { id: 'C2-a', command: ' ', msg: 'does not declare a command' },
+    { id: 'C2-b', command: '\t\n  ', msg: 'does not declare a command' }
   ];
   for (const e of extra) {
     const before = app.state.children.length;
@@ -182,7 +182,7 @@ const DT_INSTALL = [
   const s1 = await app.invoke('wb:installPackage', badDir);
   check('S1', 'E1 清单非法 → 返回错误且不安装', function () {
     assert.strictEqual(s1.ok, false);
-    assert.ok(/actions/.test(s1.error), '实际：' + s1.error);
+    assert.ok(/action|actions/i.test(s1.error), '实际：' + s1.error);
     assert.strictEqual(fs.existsSync(path.join(app.userData, 'workspaces', 'bad-src')), false);
   });
 

@@ -3,14 +3,14 @@
 . "$PSScriptRoot\proc-lib.ps1"
 
 Invoke-Main {
-    $port = Ask-Port '要释放哪个端口？（会结束正在监听它的进程）'
+    $port = Ask-Port 'Which port is to be released?)'
     if ($null -eq $port) { Exit-Cancelled }
 
-    Write-Section "结束占用端口 $port 的进程"
+    Write-Section "End of port occupancy $port Process"
     $ids = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
              Select-Object -ExpandProperty OwningProcess -Unique)
     if ($ids.Count -eq 0) {
-        Write-Ok "端口 $port 当前没有进程在监听，无需结束"
+        Write-Ok "Port $port There's no listening process, no need to end it."
         return
     }
 
@@ -19,7 +19,7 @@ Invoke-Main {
     $infos = @($ids | ForEach-Object { Get-ProcInfo $_ $table } | Where-Object { $_ })
 
     $infos | ForEach-Object {
-        [pscustomobject]@{ PID = $_.Id; 进程 = $_.Name; 程序路径 = $_.Path; 命令行 = (Limit-Text $_.CommandLine 120) }
+        [pscustomobject]@{ PID = $_.Id; Process = $_.Name; Executable = $_.Path; CommandLine = (Limit-Text $_.CommandLine 120) }
     } | Write-Table
     Write-Host ''
 
@@ -27,7 +27,7 @@ Invoke-Main {
     foreach ($i in $infos) {
         $reason = Get-ProtectReason $i $ancestors
         if ($reason) {
-            Write-Fail "不能结束 $($i.Name)（PID $($i.Id)）：$reason"
+            Write-Fail "It can't end. $($i.Name)（PID $($i.Id)）：$reason"
             if ($i.Id -eq 4) { Write-HttpSysHint $port }
         } else {
             $targets += $i
@@ -35,13 +35,13 @@ Invoke-Main {
     }
     if ($targets.Count -eq 0) {
         Write-Host ''
-        Write-Host '没有可以结束的进程。'
+        Write-Host 'There is no process that can be concluded.'
         exit 1
     }
 
     $list = ($targets | ForEach-Object { Format-ProcForConfirm $_ }) -join "`n`n"
-    $msg = "将结束以下 $($targets.Count) 个正在监听端口 $port 的进程：`n`n$list`n`n这些程序里未保存的数据会丢失。确定要结束吗？"
-    if (-not (Ask-YesNo "结束占用端口 $port 的进程" $msg)) { Exit-Cancelled }
+    $msg = "will end with $($targets.Count) One is listening to the port. $port Process:`n`n$list`n`nUnsaved data in these programs will be lost. Are you sure you want to end it?"
+    if (-not (Ask-YesNo "End of port occupancy $port Process" $msg)) { Exit-Cancelled }
 
     $okCount = Stop-ProcList $targets
 
@@ -51,10 +51,10 @@ Invoke-Main {
                Select-Object -ExpandProperty OwningProcess -Unique)
     Write-Host ''
     if ($still.Count -eq 0) {
-        Write-Ok "端口 $port 已释放"
+        Write-Ok "Port $port Released"
     } else {
         $names = ($still | ForEach-Object { "$(Get-ProcName $_)（PID $_）" }) -join '、'
-        Write-Warn "端口 $port 仍被占用（进程可能自动重启了）：$names"
+        Write-Warn "Port $port Still occupied (procedure may be automatically restarted):$names"
         exit 1
     }
     if ($okCount -lt $targets.Count) { exit 1 }

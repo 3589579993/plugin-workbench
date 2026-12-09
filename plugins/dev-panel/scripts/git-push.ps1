@@ -7,45 +7,45 @@ Invoke-Main {
     Assert-GitRepo
 
     $b = Get-GitBranch
-    if (-not $b) { Exit-Fail '当前处于「分离头指针」状态，不在任何分支上，无法推送' '' '先在终端里切换到一个分支，例如 git switch main' }
+    if (-not $b) { Exit-Fail 'Currently in the "separate head" state, not on any branch, not to be pushed.' '' 'Switch to a branch first in the terminal, for example, git switchmain' }
 
     $up = Get-GitUpstream
     if (-not $up) {
         $remotes = @(Git-Lines @('remote') | Where-Object { $_ })
         if ($remotes.Count -eq 0) {
-            Exit-Fail '还没有配置远端仓库，不知道推送到哪里' '' '在终端执行  git remote add origin <仓库地址>  后再试'
+            Exit-Fail 'There''s no remote warehouse yet. I don''t know where to send it.' '' 'Try again after the terminal executes the git remote add origin < warehouse address>'
         }
         $remote = if ($remotes -contains 'origin') { 'origin' } else { $remotes[0] }
-        Write-Warn "分支「$b」还没有上游分支（应该是第一次推送）"
-        Write-Host "  对应的命令是：git push -u $remote $b"
-        $msg = "分支「$b」还没有推送过。`n`n是否推送到 $remote/$b，并把它设为上游分支？`n（相当于执行 git push -u $remote $b）"
-        if (-not (Ask-YesNo '第一次推送' $msg)) { Exit-Cancelled }
+        Write-Warn "Branch$b* There's no upper branch yet *)"
+        Write-Host "  The corresponding order is: git push-u $remote $b"
+        $msg = "Branch$bI don't know.`n`nWhether or not to send $remote/$bAnd set it up as a upstream branch?`n(corresponds to the execution of git push-u) $remote $b）"
+        if (-not (Ask-YesNo 'First push.' $msg)) { Exit-Cancelled }
         Write-Section "git push -u $remote $b"
         $code = Git-Run @('push', '-u', $remote, $b)
-        if ($code -ne 0) { Exit-Fail '推送失败' '' '检查网络、仓库地址和登录凭据；看上面 git 的输出' }
-        Write-Ok "已推送到 $remote/$b"
+        if ($code -ne 0) { Exit-Fail 'Failed to push' '' 'Check the network, warehouse address and login; look at the output of the git above' }
+        Write-Ok "Sent $remote/$b"
         return
     }
 
     $commits = @(Git-Lines @('log', '@{u}..', '--oneline') | Where-Object { $_ })
     if ($commits.Count -eq 0) {
-        Write-Ok "没有需要推送的提交（已经和 $up 一致）"
+        Write-Ok "No submissions to be forwarded (summated and closed) $up Unanimously)"
         $changes = Get-GitChanges
-        if ($changes.Count -gt 0) { Write-Host "有 $($changes.Count) 个文件的改动还没有提交，先点「提交所有改动」。" }
+        if ($changes.Count -gt 0) { Write-Host "Yes. $($changes.Count) Changes to a document have not yet been submitted, with the words “submitting all changes”." }
         return
     }
 
-    Write-Section "将推送到 $up 的提交（$($commits.Count) 个）"
+    Write-Section "♪ And push to ♪ $up the submission of the ($($commits.Count) (numbers)"
     $commits | ForEach-Object { Write-Host "  $_" }
 
     $list = ($commits | Select-Object -First 10) -join "`n"
-    if ($commits.Count -gt 10) { $list += "`n… 共 $($commits.Count) 个提交" }
-    if (-not (Ask-YesNo '确认推送' "将把以下 $($commits.Count) 个提交推送到 $up：`n`n$list`n`n确定推送吗？")) { Exit-Cancelled }
+    if ($commits.Count -gt 10) { $list += "`nTotal $($commits.Count) Submit" }
+    if (-not (Ask-YesNo 'Confirm the push-off.' "The following will be provided $($commits.Count) One submission to be delivered $up：`n`n$list`n`nAre you sure?")) { Exit-Cancelled }
 
     Write-Section 'git push'
     $code = Git-Run @('push')
     if ($code -ne 0) {
-        Exit-Fail '推送失败' '' '如果提示 rejected / non-fast-forward，说明远端有你本地没有的新提交，先点「拉取最新」；否则检查网络和登录凭据'
+        Exit-Fail 'Failed to push' '' 'If hinted / non-last-forward indicates that the remote has new submissions that you do not have locally, then "pull the latest" before "check the network and login."'
     }
-    Write-Ok "已推送 $($commits.Count) 个提交到 $up"
+    Write-Ok "Organisation $($commits.Count) Submit to $up"
 }

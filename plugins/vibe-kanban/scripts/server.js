@@ -20,15 +20,15 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Vibe Kanban 服务已在运行：' + URL);
+    console.log('[OK] Vibe Kanban service is already running:' + URL);
     return;
   }
 
-  console.log('正在启动 Vibe Kanban 多 Agent 调度看板…');
+  console.log('Launching Vibe Kanban More Agent Scheduler...');
   const executable = await sdk.unpackMacArm64Executable(ARCHIVE);
   const child = spawn(executable, [], {
     env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', BACKEND_PORT: String(PORT) },
@@ -40,8 +40,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('服务启动失败：' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('服务进程异常退出（' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -51,12 +51,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 45; i++) {
     if (await ping()) {
-      console.log('[OK] Vibe Kanban 已就绪：' + URL);
-      console.log('提示：点击「🌐 内嵌打开多 Agent 看板」即可使用；点「■ 停止」关闭服务。');
+      console.log('[OK] Vibe Kanban ready:' + URL);
+      console.log('Nintendo: Click on \"Photo Embedded Opens More Agent Viewers \" to use; dot \"    Stop\" closes the service.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('服务进程提前退出'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('Vibe Kanban 启动超时，请检查端口 ' + PORT);
+  throw new Error('Vibe Kanban start timeout, check port ' + PORT);
 });

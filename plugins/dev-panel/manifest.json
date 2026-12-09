@@ -1,8 +1,8 @@
 {
   "id": "dev-panel",
-  "name": "开发者面板",
+  "name": "Developer Panel",
   "icon": "🧑‍💻",
-  "description": "记住当前项目，把 git status / pull / commit / push、npm install / test / dev、打开编辑器和终端变成按钮",
+  "description": "Choose a project folder and run Git and npm commands, or open your editor and terminal.",
   "version": "0.2.1",
   "permissions": [
     "exec"
@@ -10,7 +10,7 @@
   "actions": [
     {
       "id": "pick-project",
-      "title": "选择项目文件夹",
+      "title": "Select Item Folder",
       "icon": "📁",
       "script": "scripts/actions.js",
       "args": [
@@ -19,7 +19,7 @@
     },
     {
       "id": "overview",
-      "title": "项目概况",
+      "title": "Project overview",
       "icon": "ℹ️",
       "script": "scripts/actions.js",
       "args": [
@@ -28,7 +28,7 @@
     },
     {
       "id": "git-status",
-      "title": "Git 状态",
+      "title": "Git Status",
       "icon": "📊",
       "script": "scripts/actions.js",
       "args": [
@@ -37,7 +37,7 @@
     },
     {
       "id": "git-pull",
-      "title": "拉取最新",
+      "title": "Get the latest.",
       "icon": "⬇️",
       "script": "scripts/actions.js",
       "args": [
@@ -46,7 +46,7 @@
     },
     {
       "id": "git-log",
-      "title": "最近提交",
+      "title": "Latest report submitted",
       "icon": "🕘",
       "script": "scripts/actions.js",
       "args": [
@@ -55,7 +55,7 @@
     },
     {
       "id": "git-commit",
-      "title": "提交所有改动",
+      "title": "Submit all changes",
       "icon": "✅",
       "script": "scripts/actions.js",
       "args": [
@@ -64,7 +64,7 @@
     },
     {
       "id": "git-push",
-      "title": "推送",
+      "title": "Push",
       "icon": "⬆️",
       "script": "scripts/actions.js",
       "args": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "install-deps",
-      "title": "安装依赖",
+      "title": "Install Dependencies",
       "icon": "📦",
       "script": "scripts/actions.js",
       "args": [
@@ -82,7 +82,7 @@
     },
     {
       "id": "run-tests",
-      "title": "运行测试",
+      "title": "Run Test",
       "icon": "🧪",
       "script": "scripts/actions.js",
       "args": [
@@ -91,7 +91,7 @@
     },
     {
       "id": "dev-server",
-      "title": "启动开发服务器",
+      "title": "Start development server",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/actions.js",
@@ -101,7 +101,7 @@
     },
     {
       "id": "open-vscode",
-      "title": "用 VS Code 打开",
+      "title": "Open with VS Code",
       "icon": "🧑‍💻",
       "script": "scripts/actions.js",
       "args": [
@@ -110,7 +110,7 @@
     },
     {
       "id": "open-explorer",
-      "title": "在文件管理器打开",
+      "title": "Open in file manager",
       "icon": "📂",
       "script": "scripts/actions.js",
       "args": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "open-terminal",
-      "title": "在终端打开",
+      "title": "Open in terminal",
       "icon": "⌨️",
       "script": "scripts/actions.js",
       "args": [

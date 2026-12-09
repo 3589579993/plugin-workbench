@@ -164,7 +164,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   const stopAgain = await app.invoke('wb:stop', r2.runId);
   check('I-15', '重复停止已结束的动作 → 返回错误而非抛异常', function () {
     assert.strictEqual(stopAgain.ok, false);
-    assert.ok(/已经结束/.test(stopAgain.error), '实际：' + stopAgain.error);
+    assert.ok(/execution is over/i.test(stopAgain.error), '实际：' + stopAgain.error);
   });
 
   console.log('\n═══ 四、校验先于副作用：坏工作目录不产生任何进程 ═══\n');
@@ -176,7 +176,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.strictEqual(r3.ok, false);
     assert.strictEqual(app.state.children.length, childBefore, '不应启动进程');
     assert.strictEqual(app.eventsOf('started').length, 0, '不应发 started 事件');
-    assert.ok(/工作目录不存在/.test(r3.error), '实际：' + r3.error);
+    assert.ok(/Working directory does not exist/.test(r3.error), '实际：' + r3.error);
   });
 
   console.log('\n═══ 五、安装 / 卸载 往返 ═══\n');
@@ -204,7 +204,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   check('I-19a', '删除弹窗显示工作区名称，取消后文件和列表项仍在', function () {
     const prompt = app.state.dialog.lastMessageBox;
     assert.ok(prompt.message.includes('往返包'));
-    assert.deepStrictEqual(prompt.buttons, ['取消', '删除']);
+    assert.deepStrictEqual(prompt.buttons, ['Cancel', 'Delete']);
     assert.strictEqual(prompt.defaultId, 0);
     assert.strictEqual(prompt.cancelId, 0);
     assert.strictEqual(canceled.canceled, true);

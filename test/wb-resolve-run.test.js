@@ -49,7 +49,7 @@ let pass = 0, fail = 0;
    S10 source = 'cwd'                                         (59)
    D5  if (cwd && !exists(cwd))                               (62)
         └ 原子条件 a(cwd 非空) / b(!exists)
-   S11 return 错误：工作目录不存在                              (63)
+   S11 return 错误：Working directory does not exist                              (63)
    S12 return { ok:true, cwd, source }                        (66)
    isAbsolutePath: S13 (29)  D6 = 三个或条件 a/b/c (30)  S14
    ═══════════════════════════════════════════════════════════════════ */
@@ -59,17 +59,17 @@ const CASES = [
   /* ── 基本路径 P1：D1 为真 ───────────────────────────────── */
   { id: 'WB01', path: 'P1', desc: 'command 为空串 → D1 真，立即返回错误',
     input: { command: '', pkgDir: PKG },
-    expect: { ok: false, error: /这个动作没有声明命令/ },
+    expect: { ok: false, error: /This action does not declare a command/ },
     covers: { D1: 'T' } },
 
   { id: 'WB02', path: 'P1', desc: 'command 全是空格 → trim 后为空，D1 真',
     input: { command: '   ', pkgDir: PKG },
-    expect: { ok: false, error: /这个动作没有声明命令/ },
+    expect: { ok: false, error: /This action does not declare a command/ },
     covers: { D1: 'T' } },
 
   { id: 'WB03', path: 'P1', desc: 'opts 完全不传（S1 的 o || {} 取默认值）',
     input: null,
-    expect: { ok: false, error: /这个动作没有声明命令/ },
+    expect: { ok: false, error: /This action does not declare a command/ },
     covers: { D1: 'T', T1: 'T' } },
 
   /* ── 基本路径 P2：D1 假、D2 假、D5 假 ───────────────────── */
@@ -83,7 +83,7 @@ const CASES = [
   { id: 'WB05', path: 'P3', desc: '未声明 cwd，但包目录不存在 → 报错',
     input: { command: 'echo hi', pkgDir: 'C:\\gone' },
     exists: false,
-    expect: { ok: false, error: /工作目录不存在：C:\\gone/ },
+    expect: { ok: false, error: /Working directory does not exist: C:\\gone/ },
     covers: { D1: 'F', D2: 'F', D5: 'T', D5a: 'T', D5b: 'T' } },
 
   /* ── 基本路径 P4：D1 假、D2 真、D3 真 ───────────────────── */
@@ -112,7 +112,7 @@ const CASES = [
   { id: 'WB09', path: 'P7', desc: '声明了 cwd 但拼出来的目录不存在 → 报错',
     input: { command: 'echo hi', cwd: 'missing', pkgDir: PKG },
     exists: false,
-    expect: { ok: false, error: /工作目录不存在：C:\\pkg\\missing/ },
+    expect: { ok: false, error: /Working directory does not exist: C:\\pkg\\missing/ },
     covers: { D2: 'T', D3: 'F', D4: 'T', D5: 'T', D5a: 'T', D5b: 'T' } },
 
   /* ── 条件覆盖 / 条件组合覆盖 专项 ───────────────────────── */
@@ -131,7 +131,7 @@ const CASES = [
   { id: 'WB12', path: '发现', desc: 'cwd="/tools" 被当成 Unix 绝对路径（前导斜杠剥离分支不可达）',
     input: { command: 'echo hi', cwd: '/tools', pkgDir: PKG },
     exists: [PKG + '\\tools'],
-    expect: { ok: false, error: /工作目录不存在：\/tools/ },
+    expect: { ok: false, error: /Working directory does not exist: \/tools/ },
     covers: { D2: 'T', D3: 'T', D6: 'T', D6c: 'T', D5: 'T', D5a: 'T', D5b: 'T' } },
 
   { id: 'WB17', path: '条件', desc: 'D5 原子 a 取假：既没有包目录也没声明 cwd → cwd 为 undefined，直接放行',

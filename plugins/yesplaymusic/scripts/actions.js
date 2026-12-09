@@ -10,31 +10,31 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'launch';
 
   if (cmd === 'info') {
-    console.log('🎵 YesPlayMusic v3.1.1（macOS arm64 原生内置版）');
+    console.log('AniPlayMusic v3.1.1 (macos anrm64 original)');
     console.log('GitHub：https://github.com/qier222/YesPlayMusic');
-    console.log('本地应用包：' + APP_BUNDLE);
-    console.log('状态：' + (fs.existsSync(APP_BUNDLE) ? '✓ 已就绪，点击「启动 YesPlayMusic 播放器」即可听歌' : '✗ 缺少应用包'));
+    console.log('Local application package:' + APP_BUNDLE);
+    console.log('Status:' + (fs.existsSync(APP_BUNDLE) ? '* Ready, click on \"Initiating the YesPlayMusic Player\" to listen to songs' : 'Missing application packages'));
     return;
   }
 
   if (cmd === 'reveal') {
     await sdk.request('openPath', { path: path.dirname(APP_BUNDLE) });
-    console.log('已在访达中打开：' + path.dirname(APP_BUNDLE));
+    console.log('_Other Organiser:' + path.dirname(APP_BUNDLE));
     return;
   }
 
   if (!fs.existsSync(APP_BUNDLE)) {
-    throw new Error('未找到内置 YesPlayMusic.app：' + APP_BUNDLE);
+    throw new Error('No internal YesPlayMusic.app:' + APP_BUNDLE);
   }
   if (process.platform !== 'darwin') {
-    throw new Error('当前内置应用包为 macOS arm64 版本，非 macOS 系统请前往 GitHub 下载对应版本');
+    throw new Error('The current built-in application package is a MacOS arm64 version, and the non-macos system is available to download the corresponding version to GitHub');
   }
 
-  console.log('正在启动 YesPlayMusic v3.1.1…');
+  console.log('Starting YesPlayMusic v3.1.1...');
   spawnSync('xattr', ['-cr', APP_BUNDLE], { stdio: 'ignore' });
   const r = spawnSync('open', ['-a', APP_BUNDLE], { encoding: 'utf8' });
   if (r.status !== 0) {
-    throw new Error('启动失败：' + (r.stderr || r.stdout || '未知错误'));
+    throw new Error('_Other Organiser:' + (r.stderr || r.stdout || 'Unknown error'));
   }
-  console.log('[OK] YesPlayMusic 已启动！');
+  console.log('[OK] YesPlayMusic activated!');
 });

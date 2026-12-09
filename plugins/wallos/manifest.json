@@ -1,8 +1,8 @@
 {
   "id": "wallos",
-  "name": "Wallos 订阅账单管家",
+  "name": "Wallos subscribe to bill housekeepers",
   "icon": "💳",
-  "description": "开源个人订阅与自动续费管家：统一管理视频会员、AI 订阅、云盘与服务器账单，内置 PHP + SQLite 运行时开箱即用",
+  "description": "Open source personal subscriptions and automatic fee renewals: centrally manage video members, AI subscriptions, clouds and server billings, with built-in PHP + SQLite open when running",
   "version": "5.13.1",
   "permissions": [
     "exec"
@@ -14,7 +14,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Wallos 本地服务",
+      "title": "Start Wallos Local Service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -22,21 +22,21 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开 Wallos 界面",
+      "title": "Inline Wallos interface",
       "icon": "🌐",
       "command": "http://127.0.0.1:18320",
       "web": "http://127.0.0.1:18320"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开",
+      "title": "Open in System Browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": ["open-browser"]
     },
     {
       "id": "open-data",
-      "title": "打开本地账单数据目录",
+      "title": "Open local bill data directory",
       "icon": "📂",
       "script": "scripts/server.js",
       "args": ["open-data"]

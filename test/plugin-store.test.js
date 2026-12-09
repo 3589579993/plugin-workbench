@@ -78,7 +78,7 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
     platform: 'darwin'
   });
 
-  const pixelRes = filterStoreItems(items, { query: '像素 办公室' });
+  const pixelRes = filterStoreItems(items, { query: 'pixel office' });
   assert.ok(pixelRes.some(x => x.id === 'pixel-agents'));
   assert.ok(pixelRes.some(x => x.id === 'star-office-ui'));
 

@@ -28,7 +28,7 @@ function ensureConfig() {
 
 function readConfig(cfg) {
   try { return JSON.parse(fs.readFileSync(cfg, 'utf8')); }
-  catch (e) { throw new Error('config.json 格式有误，请检查：' + e.message); }
+  catch (e) { throw new Error('The config.json format is wrong. Check:' + e.message); }
 }
 
 /** 只判断有没有填，绝不打印 Key 本身 */
@@ -38,7 +38,7 @@ function hasKey(conf) {
     || ['deepseek', 'qianfan', 'minimax', 'zhipu_ai', 'ark', 'moonshot', 'dashscope', 'claude', 'open_ai', 'gemini', 'cowagent', 'linkai', 'custom', 'modelscope', 'mimo'].some(n => filled(n + '_api_key'));
 }
 
-const KEY_TIP = '还没有填写模型 API Key，暂时不能对话：启动后点「🌐 内嵌打开 CowAgent 控制台」，在模型设置里填写即可。';
+const KEY_TIP = 'The model API Key is not yet completed, but cannot be discussed for the time being: the startup post-point, \"CowAgent Console \" , can be filled in in the model settings.';
 
 function ping() {
   return new Promise((resolve) => {
@@ -54,43 +54,43 @@ sdk.main(async () => {
 
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
 
   if (cmd === 'open-config') {
     await sdk.request('openPath', { path: dataDir });
-    console.log('已打开 CowAgent 配置目录：' + cfg);
+    console.log('CowAgent Configuration Directory opened:' + cfg);
     return;
   }
 
   const conf = readConfig(cfg);
 
   if (cmd === 'check-env') {
-    const modes = { 'read-only': '只读', 'workspace-write': '仅可写自己的工作区', 'full-access': '完全访问（能改动整台电脑，接入聊天渠道前建议收紧）' };
-    console.log('💬 CowAgent 微信联动助手 · 状态检查');
-    console.log('Apple Silicon Python 3.13：' + (sdk.findBundledPython() ? '✓ 已就绪' : '✗ 未找到'));
-    console.log('服务：' + (await ping() ? '✓ 运行中 ' + URL : '未启动'));
-    console.log('模型：' + (conf.model || '未设置'));
-    console.log('API Key：' + (hasKey(conf) ? '✓ 已填写' : '✗ 未填写'));
-    console.log('渠道：' + (conf.channel_type || 'web'));
-    console.log('权限：' + (modes[conf.agent_permission_mode] || modes['full-access']));
-    console.log('配置文件：' + cfg);
-    if (!hasKey(conf)) console.log('提示：' + KEY_TIP);
+    const modes = { 'read-only': 'Read-only', 'workspace-write': 'Only write your workspace.', 'full-access': 'Full access (can modify the entire computer and suggest tightening before accessing the chat channel)' };
+    console.log('CowAgent Micro-Consistence Assistant . Status check');
+    console.log('Apple Silicon Python 3.13：' + (sdk.findBundledPython() ? '~ Ready.' : 'Xinjiang not found'));
+    console.log('Services:' + (await ping() ? '* Running ' + URL : 'Not started'));
+    console.log('Model:' + (conf.model || 'Not set'));
+    console.log('API Key：' + (hasKey(conf) ? '* Completed' : 'Not completed'));
+    console.log('Channels:' + (conf.channel_type || 'web'));
+    console.log('Permissions:' + (modes[conf.agent_permission_mode] || modes['full-access']));
+    console.log('Profile:' + cfg);
+    if (!hasKey(conf)) console.log('Hint:' + KEY_TIP);
     return;
   }
 
   if (await ping()) {
-    console.log('[OK] CowAgent 已在运行：' + URL);
+    console.log('[OK] CowAgent is running:' + URL);
     return;
   }
 
   const python = sdk.findBundledPython();
-  if (!python) throw new Error('需要 Apple Silicon macOS 和 arm64 版 Python 3.13');
+  if (!python) throw new Error('Need Apple Silicon macos and anrm64 Python 3.13');
   const packages = await sdk.unpackBundledPython(
     path.join(__dirname, '..', 'runtime', RUNTIME), sdk.dataFile(RUNTIME)
   );
-  console.log('正在启动 CowAgent（配置文件：' + cfg + '）…');
+  console.log('Starting CowAgent (config file):' + cfg + '）…');
 
   const child = spawn(python, ['-S', path.join(APP_DIR, 'app.py')], {
     cwd: APP_DIR,
@@ -103,8 +103,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('服务启动失败：' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('服务进程异常退出（' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -114,12 +114,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 400; i++) {
     if (await ping()) {
-      console.log('[OK] CowAgent 已就绪：' + URL);
-      console.log(hasKey(conf) ? '提示：点击「🌐 内嵌打开 CowAgent 控制台」即可对话；点「■ 停止」关闭服务。' : '提示：' + KEY_TIP);
+      console.log('[OK] CowAgent is ready:' + URL);
+      console.log(hasKey(conf) ? 'Nintendo: Click \"CowAgent Console Opens Inline\" to talk; dot \"   Stop\" closes the service.' : 'Hint:' + KEY_TIP);
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('服务进程提前退出'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('CowAgent 启动超时，请检查端口 ' + PORT);
+  throw new Error('CowAgent starts timeout, check port ' + PORT);
 });

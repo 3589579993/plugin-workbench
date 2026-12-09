@@ -49,7 +49,7 @@ t('以 / 开头的写法按"绝对路径"处理（不拼包目录）——规则
 t('目录不存在 → 明确报错（而不是让命令在错误的目录里悄悄跑）', () => {
   const r = resolveRun({ command: 'dir', cwd: 'C:\\不存在的目录', pkgDir: PKG, exists });
   assert.strictEqual(r.ok, false);
-  assert.ok(/工作目录不存在/.test(r.error), r.error);
+  assert.ok(/Working directory does not exist/.test(r.error), r.error);
 });
 
 t('没写命令 → 报错', () => {

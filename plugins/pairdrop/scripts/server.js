@@ -43,16 +43,16 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] PairDrop 服务已在运行：' + URL);
+    console.log('[OK] PairDrop service is already running:' + URL);
     return;
   }
-  if (!fs.existsSync(ENTRY)) throw new Error('未找到 PairDrop 服务入口：' + ENTRY);
+  if (!fs.existsSync(ENTRY)) throw new Error('Could not close temporary folder: %s:' + ENTRY);
 
-  console.log('正在启动 PairDrop 局域网文件传输服务（复用工作台内置 Node）…');
+  console.log('Launching PairDrop LAN file transfer service (reuse workbench inside Node)...');
   linkModules();
   const child = spawn(process.execPath, [ENTRY], {
     cwd: APP_DIR,
@@ -65,8 +65,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('服务启动失败：' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('服务进程异常退出（' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -76,16 +76,16 @@ sdk.main(async () => {
 
   for (let i = 0; i < 35; i++) {
     if (await ping()) {
-      console.log('[OK] PairDrop 已就绪：' + URL);
+      console.log('[OK] PairDrop ready:' + URL);
       const ips = lanIps();
       if (ips.length) {
-        console.log('手机/其他设备同一 Wi-Fi 浏览器访问：' + ips.map(ip => `http://${ip}:${PORT}`).join(' 或 '));
+        console.log('The same Wi-Fi browser accesses mobile phones/other devices:' + ips.map(ip => `http://${ip}:${PORT}`).join(' or '));
       }
-      console.log('提示：点击「🌐 内嵌打开隔空投送界面」即可开始互传文件；点「■ 停止」关闭服务。');
+      console.log('Nintendo: Click the \"   \" embedded to open the air-disposal interface to start cross-transmitting files; dot \"   Stop\" off service.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('服务进程提前退出'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('PairDrop 启动超时，请检查端口 ' + PORT);
+  throw new Error('PairDrop start timeout, check port ' + PORT);
 });

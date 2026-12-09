@@ -2,15 +2,15 @@
   "id": "paradev-superset",
   "name": "Paradev (Superset ADE)",
   "icon": "🧩",
-  "description": "多 Git Worktree 并发终端 ADE：自动分配独立分支与目录同时运行多个 Claude Code / Codex / Gemini CLI 互不冲突，首次启动下载并校验官方 macOS arm64 应用",
+  "description": "Multiple Git Worktree distribution terminal ADE: Automatically allocate independent branches to running multiple Claude Code / Codex / Gemini CLI at the same time as directories, first starting downloads and validating official macos arm64 applications",
   "version": "2.0.15",
   "permissions": ["exec"],
   "storeId": "paradev-superset",
   "repo": "paradevai/paradev",
   "homepage": "https://github.com/paradevai/paradev",
   "actions": [
-    { "id": "launch", "title": "启动 Paradev (Superset ADE)", "icon": "🧩", "script": "scripts/actions.js", "args": ["launch"], "platforms": ["darwin"] },
-    { "id": "reveal", "title": "在访达中查看应用包", "icon": "📂", "script": "scripts/actions.js", "args": ["reveal"], "platforms": ["darwin"] },
-    { "id": "info", "title": "查看版本与状态", "icon": "ℹ️", "script": "scripts/actions.js", "args": ["info"] }
+    { "id": "launch", "title": "Start Paradev (Superset ADE)", "icon": "🧩", "script": "scripts/actions.js", "args": ["launch"], "platforms": ["darwin"] },
+    { "id": "reveal", "title": "View application packages during visits", "icon": "📂", "script": "scripts/actions.js", "args": ["reveal"], "platforms": ["darwin"] },
+    { "id": "info", "title": "View Version & State", "icon": "ℹ️", "script": "scripts/actions.js", "args": ["info"] }
   ]
 }

@@ -30,17 +30,17 @@ Add-Type -AssemblyName System.Drawing
 # ── 输出格式 ───────────────────────────────────────────────────────
 function Write-Section([string]$Title) { Write-Host ''; Write-Host "== $Title ==" }
 function Write-Ok([string]$Text)       { Write-Host "[OK] $Text" }
-function Write-Warn([string]$Text)     { Write-Host "[警告] $Text" }
+function Write-Warn([string]$Text)     { Write-Host "[Warning] $Text" }
 <# Detail：原始错误信息；Hint：建议怎么办 #>
 function Write-Fail([string]$Text, [string]$Detail, [string]$Hint) {
-    Write-Host "[失败] $Text"
-    if ($Hint)   { Write-Host "  建议：$Hint" }
-    if ($Detail) { Write-Host "  详情：$Detail" }
+    Write-Host "[Failure] $Text"
+    if ($Hint)   { Write-Host "  Recommendations:$Hint" }
+    if ($Detail) { Write-Host "  Details:$Detail" }
 }
-function Write-Conclusion([string]$Text) { Write-Host "结论：$Text" }
+function Write-Conclusion([string]$Text) { Write-Host "Conclusions:$Text" }
 
 <# 用户取消：输出「（已取消）」并以 0 退出 #>
-function Exit-Cancelled { Write-Host '（已取消）'; exit 0 }
+function Exit-Cancelled { Write-Host '(Cancelled)'; exit 0 }
 
 <# 失败：输出 [失败] 行并以 1 退出 #>
 function Exit-Fail([string]$Text, [string]$Detail, [string]$Hint) { Write-Fail $Text $Detail $Hint; exit 1 }
@@ -76,11 +76,11 @@ function Invoke-Main([scriptblock]$Body) {
         exit 0
     } catch {
         $msg = $_.Exception.Message
-        Write-Host '[失败] 脚本运行时出现意外错误，动作没有完成。'
-        Write-Host "  详情：$msg"
+        Write-Host '[failed] An unexpected error occurred while the script was running, the action was not completed.'
+        Write-Host "  Details:$msg"
         if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) {
             $file = Split-Path -Leaf $_.InvocationInfo.ScriptName
-            Write-Host "  位置：$file 第 $($_.InvocationInfo.ScriptLineNumber) 行"
+            Write-Host "  Organisation:$file Rule $($_.InvocationInfo.ScriptLineNumber) Okay."
         }
         exit 1
     }
@@ -148,7 +148,7 @@ function New-TopOwner {
 }
 
 <# 输入框：返回输入的文字；点取消/关闭返回 $null #>
-function Ask-Text([string]$Prompt, [string]$Default = '', [string]$Title = '请输入') {
+function Ask-Text([string]$Prompt, [string]$Default = '', [string]$Title = 'Please enter') {
     $form = New-Object System.Windows.Forms.Form
     $form.Text = $Title
     $form.Font = $script:UiFont
@@ -172,13 +172,13 @@ function Ask-Text([string]$Prompt, [string]$Default = '', [string]$Title = '请�
     $box.Size = New-Size 412 26
 
     $ok = New-Object System.Windows.Forms.Button
-    $ok.Text = '确定'
+    $ok.Text = 'OK'
     $ok.DialogResult = [System.Windows.Forms.DialogResult]::OK
     $ok.Location = New-Point 252 116
     $ok.Size = New-Size 82 30
 
     $cancel = New-Object System.Windows.Forms.Button
-    $cancel.Text = '取消'
+    $cancel.Text = 'Cancel'
     $cancel.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
     $cancel.Location = New-Point 344 116
     $cancel.Size = New-Size 82 30
@@ -196,7 +196,7 @@ function Ask-Text([string]$Prompt, [string]$Default = '', [string]$Title = '请�
 }
 
 <# 输入一个整数，范围 [Min, Max]；输错就提示后重新输入；取消返回 $null #>
-function Ask-Int([string]$Prompt, [long]$Min, [long]$Max, [string]$Title = '请输入数字') {
+function Ask-Int([string]$Prompt, [long]$Min, [long]$Max, [string]$Title = 'Please enter a number.') {
     $default = ''
     while ($true) {
         $t = Ask-Text $Prompt $default $Title
@@ -206,8 +206,8 @@ function Ask-Int([string]$Prompt, [long]$Min, [long]$Max, [string]$Title = '请�
         if ($t -match '^\d+$' -and [long]::TryParse($t, [ref]$n) -and $n -ge $Min -and $n -le $Max) {
             return $n
         }
-        Write-Warn "输入无效：「$t」，需要 $Min–$Max 之间的整数，请重新输入"
-        Show-Message "「$t」不是有效的输入。`n`n请输入 $Min–$Max 之间的整数。" '输入无效' 'Warning'
+        Write-Warn "Invalid input:$t* Yes, I do * $Min–$Max Integer between %1 and %1"
+        Show-Message "「$t* Not a valid input.`n`nPlease enter $Min–$Max The integer between them." 'Input Invalid' 'Warning'
         $default = $t
     }
 }
@@ -227,7 +227,7 @@ function Ask-YesNo([string]$Title, [string]$Message) {
 }
 
 <# 提示框（只有「确定」）。Icon：Information / Warning / Error #>
-function Show-Message([string]$Message, [string]$Title = '提示', [string]$Icon = 'Information') {
+function Show-Message([string]$Message, [string]$Title = 'Hints', [string]$Icon = 'Information') {
     $owner = New-TopOwner
     try {
         [void][System.Windows.Forms.MessageBox]::Show($owner, $Message, $Title,
@@ -257,7 +257,7 @@ function Pick-Folder([string]$Prompt, [string]$Initial = '') {
 # ── 插件数据目录（插件需求文档 §2.7）──────────────────────────────
 <# %APPDATA%\可插件化工作台\plugin-data\<插件 id>\，不存在就创建 #>
 function Get-PluginDataDir([string]$PluginId) {
-    $dir = Join-Path $env:APPDATA ('可插件化工作台\plugin-data\' + $PluginId)
+    $dir = Join-Path $env:APPDATA ('Pluginable Workstation\plugin-data\' + $PluginId)
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     return $dir
 }

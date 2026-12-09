@@ -3,30 +3,30 @@
 . "$PSScriptRoot\proc-lib.ps1"
 
 Invoke-Main {
-    $n = Ask-Int "要结束哪个进程？`n`n请输入进程的 PID（可以在「开发相关进程」或任务管理器里看到）。" 0 2147483647 '输入 PID'
+    $n = Ask-Int "What process is to end?`n`nPlease enter the process PID (which can be seen in the `"development-related process`" or task manager)." 0 2147483647 'Enter PID'
     if ($null -eq $n) { Exit-Cancelled }
     $id = [int]$n
 
-    Write-Section "结束进程 PID $id"
+    Write-Section "End Process PID $id"
     $table = Get-ProcessTable
     $info = Get-ProcInfo $id $table
-    if (-not $info) { Exit-Fail "没有找到 PID 为 $id 的进程（可能已经退出，或者输错了）" }
+    if (-not $info) { Exit-Fail "No PID found for $id the process (may have been withdrawn, or lost wrong)" }
 
-    [pscustomobject]@{ PID = $info.Id; 进程 = $info.Name; 程序路径 = $info.Path; 命令行 = (Limit-Text $info.CommandLine 120) } | Write-Table
+    [pscustomobject]@{ PID = $info.Id; Process = $info.Name; Executable = $info.Path; CommandLine = (Limit-Text $info.CommandLine 120) } | Write-Table
     Write-Host ''
 
     $reason = Get-ProtectReason $info (Get-AncestorIds $table)
-    if ($reason) { Exit-Fail "不能结束 $($info.Name)（PID $id）：$reason" }
+    if ($reason) { Exit-Fail "It can't end. $($info.Name)（PID $id）：$reason" }
 
-    $msg = "将结束以下进程：`n`n$(Format-ProcForConfirm $info -WithCommandLine)`n`n这个程序里未保存的数据会丢失。确定要结束吗？"
-    if (-not (Ask-YesNo "结束进程 PID $id" $msg)) { Exit-Cancelled }
+    $msg = "The following process will be concluded:`n`n$(Format-ProcForConfirm $info -WithCommandLine)`n`nThe unsaved data in this program will be lost. Are you sure it's over?"
+    if (-not (Ask-YesNo "End Process PID $id" $msg)) { Exit-Cancelled }
 
     $okCount = Stop-ProcList @($info)
     if ($okCount -eq 0) { exit 1 }
 
     Start-Sleep -Milliseconds 500
     if (Get-Process -Id $id -ErrorAction SilentlyContinue) {
-        Write-Warn "进程 PID $id 似乎还在运行，请稍后用「开发相关进程」再确认一次"
+        Write-Warn "Process PID $id Looks like it's still running. Please confirm it later with `"development-related processes`"."
         exit 1
     }
 }

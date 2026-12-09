@@ -14,8 +14,8 @@ $env:NO_COLOR = '1'
 $env:FORCE_COLOR = '0'
 $env:npm_config_color = 'false'
 
-$script:GitHint  = '没有找到 git。请先安装 Git for Windows：https://git-scm.com/download/win ，安装后重启工作台。'
-$script:NodeHint = '没有找到 Node.js。请先安装：https://nodejs.org/zh-cn （建议 LTS 版本），安装后重启工作台。'
+$script:GitHint  = 'No gits were found. Please install Git for Windows: https://git-scm.com/download/win and reboot the workstation after installation.'
+$script:NodeHint = 'Node.js is not found. Please install: https://nodejs.org/zh-cn (suggested LTS version) and reboot the workstation after installation.'
 
 <# 读取保存的项目路径（不检查是否存在）；没有返回 $null #>
 function Get-SavedProject {
@@ -32,9 +32,9 @@ function Get-SavedProject {
 #>
 function Get-CurrentProject {
     $p = Get-SavedProject
-    if (-not $p) { Exit-Fail '还没有选择项目，请先点「选择项目文件夹」' }
-    if (-not (Test-Path -LiteralPath $p -PathType Container)) { Exit-Fail "项目文件夹不存在了：$p，请重新选择" }
-    Write-Host "项目：$p"
+    if (-not $p) { Exit-Fail 'Can not delete folder: %s: No such folder' }
+    if (-not (Test-Path -LiteralPath $p -PathType Container)) { Exit-Fail "Project folder does not exist:$pPlease re-select" }
+    Write-Host "Projects:$p"
     Set-Location -LiteralPath $p
     return $p
 }
@@ -65,7 +65,7 @@ function Test-GitRepo { return ((Test-HasGit) -and (Git-Value @('rev-parse', '--
 <# git 类动作的前置检查：装了 git、而且当前项目是 git 仓库 #>
 function Assert-GitRepo {
     Require-Git
-    if (-not (Test-GitRepo)) { Exit-Fail '当前项目不是 git 仓库' '' '可以在终端里执行 git init 初始化，或者重新选择项目文件夹' }
+    if (-not (Test-GitRepo)) { Exit-Fail 'The current item is not a git repository' '' 'You can start git init at the terminal or re-select the project folder' }
 }
 
 <# 当前分支名；分离头指针时返回 $null #>
@@ -88,12 +88,12 @@ function Format-GitChange([string]$Line) {
     $code = $Line.Substring(0, 2)
     $file = $Line.Substring(3)
     $kind = switch -regex ($code) {
-        '^\?\?' { '新文件'; break }
-        'U|AA|DD' { '冲突'; break }
-        'R' { '重命名'; break }
-        'A' { '新增'; break }
-        'D' { '删除'; break }
-        'M' { '修改'; break }
+        '^\?\?' { 'New Document'; break }
+        'U|AA|DD' { 'Conflict'; break }
+        'R' { 'Rename'; break }
+        'A' { 'Add'; break }
+        'D' { 'Delete'; break }
+        'M' { 'Modify'; break }
         default { $code.Trim() }
     }
     return "  [$kind] $file"
@@ -102,7 +102,7 @@ function Format-GitChange([string]$Line) {
 <# 打印改动列表（最多 Max 条） #>
 function Write-GitChanges($Changes, [int]$Max = 30) {
     $Changes | Select-Object -First $Max | ForEach-Object { Write-Host (Format-GitChange $_) }
-    if ($Changes.Count -gt $Max) { Write-Host "  … 共 $($Changes.Count) 个文件，只显示前 $Max 个" }
+    if ($Changes.Count -gt $Max) { Write-Host "  Total $($Changes.Count) File, show only the front $Max One." }
 }
 
 # ── Node / 包管理器 ───────────────────────────────────────────────
@@ -112,7 +112,7 @@ function Read-PackageJson {
     $t = Read-TextFile $f
     if ($null -eq $t) { return $null }
     try { return ($t | ConvertFrom-Json) }
-    catch { Write-Warn 'package.json 格式有误，无法读取' ; Write-Host "  详情：$($_.Exception.Message)"; return $null }
+    catch { Write-Warn 'Pickage.json formatted wrong and could not read' ; Write-Host "  Details:$($_.Exception.Message)"; return $null }
 }
 
 <# package.json 里的 scripts，返回 [名称, 命令] 对象数组 #>
@@ -128,19 +128,19 @@ function Test-PackageScript($Pkg, [string]$Name) {
 <# 按锁文件识别包管理器：返回 @{ Name; Reason } #>
 function Get-PackageManager {
     $dir = (Get-Location).Path
-    if (Test-Path -LiteralPath (Join-Path $dir 'pnpm-lock.yaml')) { return @{ Name = 'pnpm'; Reason = '发现 pnpm-lock.yaml' } }
-    if (Test-Path -LiteralPath (Join-Path $dir 'yarn.lock'))      { return @{ Name = 'yarn'; Reason = '发现 yarn.lock' } }
-    if (Test-Path -LiteralPath (Join-Path $dir 'package-lock.json')) { return @{ Name = 'npm'; Reason = '发现 package-lock.json' } }
-    return @{ Name = 'npm'; Reason = '没有锁文件，默认使用 npm' }
+    if (Test-Path -LiteralPath (Join-Path $dir 'pnpm-lock.yaml')) { return @{ Name = 'pnpm'; Reason = 'pnpm-lock.yaml' } }
+    if (Test-Path -LiteralPath (Join-Path $dir 'yarn.lock'))      { return @{ Name = 'yarn'; Reason = 'I found yarn.lock' } }
+    if (Test-Path -LiteralPath (Join-Path $dir 'package-lock.json')) { return @{ Name = 'npm'; Reason = 'Pickage-lock.json found' } }
+    return @{ Name = 'npm'; Reason = 'No file locked, use npm by default' }
 }
 
 <# 检查 node 和包管理器是否已安装；返回可执行的命令名（如 npm.cmd） #>
 function Require-PackageManager([string]$Name) {
     [void](Require-Command node $script:NodeHint)
     $hint = switch ($Name) {
-        'pnpm'  { '没有找到 pnpm。可以在终端执行  npm install -g pnpm  安装（或 corepack enable），然后重启工作台。' }
-        'yarn'  { '没有找到 yarn。可以在终端执行  npm install -g yarn  安装（或 corepack enable），然后重启工作台。' }
-        default { '没有找到 npm。npm 随 Node.js 一起安装，请重新安装 Node.js：https://nodejs.org/zh-cn' }
+        'pnpm'  { 'pnpm was not found. You can install the npm install-g pnpm at the terminal (or corepack enable) and restart the workstation.' }
+        'yarn'  { 'Yarn was not found. You can install the npm install-g yarn at the terminal (or corepack energy) and then restart the workstation.' }
+        default { 'npm not found. npm installed with Node.js. Please re-insend Node.js: https://nodejs.org/zh-cn' }
     }
     # 优先用 .cmd：避免 npm.ps1 之类的脚本受执行策略影响
     $c = Get-Command "$Name.cmd" -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -152,7 +152,7 @@ function Require-PackageManager([string]$Name) {
 <# 需要 package.json 的动作：没有就说明并退出 1 #>
 function Require-PackageJson([string]$What) {
     if (-not (Test-Path -LiteralPath (Join-Path (Get-Location).Path 'package.json'))) {
-        Exit-Fail "项目里没有 package.json，这不是一个 Node.js 项目，无法$What" '' '如果项目在子文件夹里，请用「选择项目文件夹」重新选到含 package.json 的那一层'
+        Exit-Fail "There's no package.json, it's not a Node.js project.$What" '' 'If the item is in the subfolder, re-select the layer containing the package. json using the Select Item Folder'
     }
     $pkg = Read-PackageJson
     if (-not $pkg) { exit 1 }

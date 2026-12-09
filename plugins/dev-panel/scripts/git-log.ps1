@@ -6,10 +6,10 @@ Invoke-Main {
     [void](Get-CurrentProject)
     Assert-GitRepo
     if (-not (Git-Value @('rev-parse', '--verify', '-q', 'HEAD'))) {
-        Write-Ok '这个仓库还没有任何提交'
+        Write-Ok 'This warehouse hasn''t been submitted yet.'
         return
     }
-    Write-Section '最近 15 次提交'
+    Write-Section 'Latest 15 submissions'
     $code = Git-Run @('log', '--oneline', '--graph', '--decorate', '-15')
-    if ($code -ne 0) { Exit-Fail 'git log 执行失败' }
+    if ($code -ne 0) { Exit-Fail 'git log execution failed' }
 }

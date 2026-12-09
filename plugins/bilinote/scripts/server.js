@@ -50,25 +50,25 @@ sdk.main(async () => {
 
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (cmd === 'open-config') {
     await sdk.request('openPath', { path: dir });
-    console.log('已打开 BiliNote 配置与数据目录：' + dir);
+    console.log('Opened BiliNote configuration and data directory:' + dir);
     return;
   }
   if (await ping()) {
-    console.log('[OK] BiliNote 服务已在运行：' + URL);
+    console.log('[OK] BiliNote service is already running:' + URL);
     return;
   }
   const python = sdk.findBundledPython();
-  if (!python) throw new Error('需要 Apple Silicon macOS 和 arm64 版 Python 3.13');
+  if (!python) throw new Error('Need Apple Silicon macos and anrm64 Python 3.13');
   const packages = await sdk.unpackBundledPython(
     path.join(__dirname, '..', 'runtime', RUNTIME), sdk.dataFile(RUNTIME)
   );
 
-  console.log('正在启动 BiliNote 视频转图文笔记后端服务…（首次启动要加载大量依赖，可能需要 1–3 分钟）');
+  console.log('Starting BiliNote Video Simplified Noteback Service... (The first launch will take 1 to 3 minutes to load a large dependency)');
   const child = spawn(python, ['-S', '-m', 'uvicorn', 'wb_main:app', '--app-dir', BACKEND, '--host', '127.0.0.1', '--port', String(PORT)], {
     cwd: dir,
     env: {
@@ -86,8 +86,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('服务启动失败：' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('服务进程异常退出（' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -97,12 +97,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 1000; i++) {
     if (await ping()) {
-      console.log('[OK] BiliNote 后端已就绪：' + URL);
-      console.log('提示：点击「🌐 内嵌打开 BiliNote」，先在设置里填模型 API Key，再粘贴视频链接生成笔记；点「■ 停止」关闭。');
+      console.log('[OK] BiliNote backend ready:' + URL);
+      console.log('Nintendo: Click \" BiliNote \" to load the model API Key in the settings and paste video links to generate notes; dot \"    Stop \" closes.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('服务进程提前退出'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('BiliNote 启动超时，请检查端口 ' + PORT);
+  throw new Error('BiliNote start timed out, check port ' + PORT);
 });

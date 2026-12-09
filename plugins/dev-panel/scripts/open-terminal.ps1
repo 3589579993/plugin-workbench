@@ -12,10 +12,10 @@ Invoke-Main {
     $wt = Get-Command wt -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($wt) {
         Start-Process -FilePath $wt.Source -ArgumentList "-d `"$arg`""
-        Write-Ok '已在 Windows Terminal 中打开'
+        Write-Ok 'Opened in Windows Terminal'
         return
     }
     Start-Process -FilePath 'cmd.exe' -ArgumentList "/k cd /d `"$arg`"" -WorkingDirectory $p
-    Write-Ok '已在命令提示符（cmd）中打开'
-    Write-Host '（安装 Windows Terminal 后会自动改用它：在 Microsoft Store 搜索 Windows Terminal）'
+    Write-Ok 'Opened in command prompt (cmd)'
+    Write-Host '(Windows Terminal is automatically replaced when installed: search Windows Terminal at Microsoft Street)'
 }

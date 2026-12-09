@@ -1,8 +1,8 @@
 {
   "id": "ezbookkeeping",
-  "name": "ezBookkeeping 账单导入记账",
+  "name": "ezBookkeeeping Import Bills",
   "icon": "🧾",
-  "description": "自托管个人记账面板，原生支持直接导入微信支付与支付宝 CSV 账单，内置 Go 单文件引擎与 Web UI 开箱即用",
+  "description": "Hosted personal ledger panel, native support for direct import of micro-mail payments and payment of CSV bills, built-in Go single file engine and Web UI open",
   "version": "2.2.0",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 ezBookkeeping 服务",
+      "title": "Start ezBookkeeeping service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -21,21 +21,21 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开记账面板",
+      "title": "Embedded open account panel",
       "icon": "🌐",
       "command": "http://127.0.0.1:18310",
       "web": "http://127.0.0.1:18310"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开",
+      "title": "Open in System Browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": ["open-browser"]
     },
     {
       "id": "open-data",
-      "title": "打开本地账本数据目录",
+      "title": "Open local account data directory",
       "icon": "📂",
       "script": "scripts/server.js",
       "args": ["open-data"]

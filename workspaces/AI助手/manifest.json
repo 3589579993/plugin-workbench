@@ -1,8 +1,8 @@
 {
   "id": "ai-assistant",
-  "name": "AI 助手",
+  "name": "AI Assistant",
   "icon": "🤖",
-  "description": "常用大模型一键直达：已装就打开；没装会帮你下载安装到电脑，或用网页版",
+  "description": "Large models are often loaded and open, and not loaded to download to a computer or to use web pages.",
   "version": "1.2.0",
   "permissions": ["exec"],
   "actions": [
@@ -14,7 +14,7 @@
     },
     {
       "id": "ai-deepseek",
-      "title": "DeepSeek 深度求索",
+      "title": "DeepSeek",
       "icon": "🐋",
       "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"open-ai.ps1\" deepseek"
     },
@@ -26,7 +26,7 @@
     },
     {
       "id": "ai-doubao",
-      "title": "豆包 Doubao",
+      "title": "Doubao.",
       "icon": "🫘",
       "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"open-ai.ps1\" doubao"
     },
@@ -38,7 +38,7 @@
     },
     {
       "id": "ai-qwen",
-      "title": "通义千问 Qwen",
+      "title": "Queen.",
       "icon": "☁",
       "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"open-ai.ps1\" qwen"
     }

@@ -160,7 +160,7 @@
 		try {
 			const parsedState = JSON.parse(serializedData);
 			if (!isObject(parsedState) || !isObject(parsedState.data)) {
-				throw new Error("存储结构无效");
+				throw new Error("Storage structure is invalid");
 			}
 
 			if (parsedState.schemaVersion === appConfig.storageVersion) {

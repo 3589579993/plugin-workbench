@@ -1,8 +1,8 @@
 {
   "id": "snowflakes-js",
-  "name": "Snowflakes 圣诞/冬日飘雪背景",
+  "name": "Snowflakes Christmas/winter snowfall background",
   "icon": "❄️",
-  "description": "内置官方构建的 snowflakes.min.js，支持静谧冬夜/圣诞暖红/松林初雪主题及雪花密度风速实时调节",
+  "description": "Built official snowflakes.min.js, supporting the silent winter nights/Christmas warm red/sine flair theme and snowflake density wind speed real time regulation",
   "version": "6.1.0",
   "permissions": [
     "exec"
@@ -16,7 +16,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Snowflakes 圣诞/冬日飘雪背景 本地预览服务",
+      "title": "Start Snowflakes Christmas/winter snowfall background local preview service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -26,7 +26,7 @@
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

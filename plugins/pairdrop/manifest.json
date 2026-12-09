@@ -2,15 +2,15 @@
   "id": "pairdrop",
   "name": "PairDrop",
   "icon": "📡",
-  "description": "局域网跨设备（iOS/Android/Mac/Win）隔空投送文件，支持配对码与扫码互联、原图无损不压缩，内置 Node 服务开箱即用",
+  "description": "LAN trans-equipment (iOS/Android/Mac/Win) air-separated delivery of files supporting match-to-scan interconnection, original image undamaged and uncompressed, built-in Node service open",
   "version": "1.11.2",
   "permissions": ["exec"],
   "storeId": "pairdrop",
   "repo": "schlagmichdoch/PairDrop",
   "homepage": "https://github.com/schlagmichdoch/PairDrop",
   "actions": [
-    { "id": "start", "title": "启动 PairDrop 本地传输服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
-    { "id": "open-ui", "title": "内嵌打开隔空投送界面", "icon": "🌐", "command": "http://127.0.0.1:18380", "web": "http://127.0.0.1:18380" },
-    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "start", "title": "Start the PairDrop local transfer service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Embedded to open the air-separation interface", "icon": "🌐", "command": "http://127.0.0.1:18380", "web": "http://127.0.0.1:18380" },
+    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

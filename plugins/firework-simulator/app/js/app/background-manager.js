@@ -42,7 +42,7 @@
 			return fetch(resolvedUrl.href, { cache: "no-store" }).then((response) => {
 				const contentType = response.headers.get("content-type") || "";
 				if (!response.ok || !contentType.startsWith("image/")) {
-					throw new Error("背景图片加载失败");
+					throw new Error("Failed to load background picture");
 				}
 			});
 		}
@@ -50,7 +50,7 @@
 		return new Promise((resolve, reject) => {
 			const image = new Image();
 			image.onload = () => resolve();
-			image.onerror = () => reject(new Error("背景图片加载失败"));
+			image.onerror = () => reject(new Error("Failed to load background picture"));
 			image.src = resolvedUrl.href;
 		});
 	}
@@ -70,7 +70,7 @@
 			container.style.backgroundPosition = "";
 			container.style.backgroundRepeat = "";
 			container.style.backgroundSize = "";
-			setStatus("未设置自定义背景", "idle");
+			setStatus("No custom background set", "idle");
 			return {
 				mode: "none",
 				value: "",
@@ -97,7 +97,7 @@
 			}
 
 			const currentRequestId = ++requestId;
-			setStatus("正在加载背景", "loading");
+			setStatus("Loading background", "loading");
 
 			try {
 				await preloadImage(backgroundDefinition.preloadUrl);
@@ -108,14 +108,14 @@
 				const validationNode = document.createElement("div");
 				validationNode.style.backgroundImage = backgroundDefinition.cssValue;
 				if (!validationNode.style.backgroundImage) {
-					throw new Error("背景样式无效");
+					throw new Error("Background Style Invalid");
 				}
 
 				container.style.backgroundImage = backgroundDefinition.cssValue;
 				container.style.backgroundPosition = "center";
 				container.style.backgroundRepeat = "no-repeat";
 				container.style.backgroundSize = "cover";
-				setStatus("自定义背景已应用", "success");
+				setStatus("Custom background applied", "success");
 
 				return {
 					ok: true,
@@ -129,7 +129,7 @@
 					return { ok: false, cancelled: true };
 				}
 
-				setStatus("背景加载失败，请检查地址或样式", "error");
+				setStatus("Background loading failed, check address or style", "error");
 				return {
 					ok: false,
 					error,

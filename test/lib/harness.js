@@ -79,6 +79,8 @@ function boot(opts) {
 
   const fakeElectron = {
     app: {
+      commandLine: { appendSwitch() {} },
+      getName: () => 'Plugin Workbench',
       getPath: function (name) {
         if (name === 'userData') return state.userData;
         return path.join(state.userData, name || 'tmp');

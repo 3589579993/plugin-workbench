@@ -9,10 +9,19 @@ const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
 const { randomUUID } = require('node:crypto');
+
+app.commandLine.appendSwitch('lang', 'en-US');
+const appData = app.getPath('appData');
+const defaultProfile = path.join(appData, app.getName());
+const previousProfile = path.join(appData, '\u53ef\u63d2\u4ef6\u5316\u5de5\u4f5c\u53f0');
+if (app.getPath('userData') === defaultProfile && !fs.existsSync(defaultProfile) && fs.existsSync(previousProfile)) {
+  app.setPath('userData', previousProfile);
+}
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
 const { createNotifier } = require('./lib/notify');
 const { createBackground } = require('./lib/background');
+const { refreshBundledEnglish } = require('./lib/bundled-english');
 const { resolveRun } = require('./lib/resolve-run');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
@@ -103,15 +112,15 @@ function copyPackageInto(srcDir, wsId) {
 
 // ── 清单校验与读取 ──────────────────────────────────────────────
 function validateManifest(m) {
-  if (!m || typeof m !== 'object') throw new Error('manifest.json 不是一个对象');
-  if (!m.name || typeof m.name !== 'string') throw new Error('缺少 name（工作区名称）');
+  if (!m || typeof m !== 'object') throw new Error('manifest.json must contain an object.');
+  if (!m.name || typeof m.name !== 'string') throw new Error('Missing name (workspace name)');
   const uiEntry = typeof m.ui === 'string' ? m.ui : m.ui?.entry;
   if (!Array.isArray(m.actions) || (!m.actions.length && !(typeof uiEntry === 'string' && uiEntry.trim()))) {
-    throw new Error('工作区至少需要一个动作或自定义界面。');
+    throw new Error('The workspace requires at least one action or custom interface.');
   }
   m.actions.forEach((a, i) => {
-    if (!a || typeof a !== 'object') throw new Error(`第 ${i + 1} 个动作格式错误`);
-    if (!a.title) throw new Error(`第 ${i + 1} 个动作缺少 title（按钮名）`);
+    if (!a || typeof a !== 'object') throw new Error(`Action ${i + 1} must be an object.`);
+    if (!a.title) throw new Error(`Action ${i + 1} is missing a title.`);
     validateAction(a, i);
   });
   if (!m.icon) m.icon = '📦';
@@ -131,7 +140,7 @@ function validateManifest(m) {
 /** 读取一个工作区包目录（要求里面有 manifest.json） */
 function readPackage(dir) {
   const file = path.join(dir, 'manifest.json');
-  if (!fs.existsSync(file)) return { ok: false, error: '这个文件夹里没有 manifest.json' };
+  if (!fs.existsSync(file)) return { ok: false, error: 'This folder does not contain manifest.json.' };
   try {
     const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');   // 容忍记事本存出的 BOM
     const m = validateManifest(JSON.parse(raw));
@@ -152,7 +161,7 @@ function scanDir(dir) {
     try { if (!fs.statSync(sub).isDirectory()) continue; } catch (e) { continue; }
     const r = readPackage(sub);
     if (r.ok) out.push({ ...r.manifest, dir: sub, builtin: false });
-    else console.warn('[工作区包读取失败]', sub, r.error);
+    else console.warn('[Could not read workspace package]', sub, r.error);
   }
   return out;
 }
@@ -170,7 +179,7 @@ function saveStore() {
   try {
     fs.mkdirSync(path.dirname(storePath()), { recursive: true });
     fs.writeFileSync(storePath(), JSON.stringify(installed, null, 2), 'utf8');
-  } catch (e) { console.warn('保存导入记录失败', e.message); }
+  } catch (e) { console.warn('Failed to save import record', e.message); }
 }
 
 /** 扫描工作区文件夹，并兼容旧版记录的外部工作区。 */
@@ -245,6 +254,7 @@ function initializeWorkspaces() {
     seeded = new Set(fs.existsSync(marker) ? DEFAULT_SIDEBAR_PLUGIN_IDS : []);
   }
 
+  refreshBundledEnglish(__dirname, root, scanDir(root));
   const installedById = new Map(allWorkspaces().map(w => [w.id, w]));
   for (const id of DEFAULT_SIDEBAR_PLUGIN_IDS) {
     const current = installedById.get(id);
@@ -257,7 +267,7 @@ function initializeWorkspaces() {
         try {
           replacePackage(localDir, current.dir, path.basename(current.dir), id);
         } catch (e) {
-          console.warn('[工作区内置更新失败]', id, e.message);
+          console.warn('[Built-in workspace update failed]', id, e.message);
         }
       }
       continue;
@@ -274,13 +284,13 @@ function initializeWorkspaces() {
       installedById.set(id, res.workspace);
       seeded.add(id);
     } else {
-      console.warn('[默认工作区安装失败]', id, res.error);
+      console.warn('[Default workspace installation failed]', id, res.error);
     }
   }
   try {
     fs.writeFileSync(seededFile, JSON.stringify([...seeded], null, 2), 'utf8');
   } catch (e) {
-    console.warn('保存工作区安装记录失败', e.message);
+    console.warn('Failed to save workspace installation records', e.message);
   }
   fs.writeFileSync(marker, '');
 }
@@ -336,7 +346,7 @@ function runAction(spec) {
   child.stderr.on('data', d => send({ type: 'output', runId, stream: 'stderr', text: d.toString('utf8') }));
 
   child.on('error', err => {
-    send({ type: 'output', runId, stream: 'stderr', text: '启动失败：' + err.message + '\n' });
+    send({ type: 'output', runId, stream: 'stderr', text: 'Could not start the command: ' + err.message + '\n' });
   });
 
   child.on('exit', (code, signal) => {
@@ -387,13 +397,13 @@ const background = createBackground({
 function runScript(ws, action, uid) {
   if (!action.available) return { ok: false, error: action.unavailableReason };
   if ([...runs.values()].some(run => run.workspaceId === ws.id && run.actionId === uid)) {
-    return { ok: false, error: '此动作已在运行' };
+    return { ok: false, error: 'This action is already running' };
   }
   const runId = 'run-' + randomUUID();
   const cwd = action.cwd ? path.resolve(ws.dir, action.cwd.replace(/[\\/]/g, path.sep)) : ws.dir;
   let child;
   try {
-    if (!fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) return { ok: false, error: '工作目录不存在：' + cwd };
+    if (!fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) return { ok: false, error: 'Working directory does not exist: ' + cwd };
     const entry = updatedWordScript(ws, action) || scriptPath(ws.dir, action.script);
     child = spawn(process.execPath, [entry, ...(action.args || [])], {
       cwd, detached: process.platform !== 'win32', windowsHide: true,
@@ -415,7 +425,7 @@ function runScript(ws, action, uid) {
     child[stream].setEncoding('utf8');
     child[stream].on('data', text => send({ ...meta, type: 'output', stream, text }));
   }
-  child.on('error', error => send({ ...meta, type: 'output', stream: 'stderr', text: '启动失败：' + error.message + '\n' }));
+  child.on('error', error => send({ ...meta, type: 'output', stream: 'stderr', text: 'Could not start the action: ' + error.message + '\n' }));
   child.on('close', (code, signal) => {
     runs.delete(runId);
     send({ ...meta, type: 'exit', code, signal, stopped: rec.stopped, duration: ((Date.now() - rec.startedAt) / 1000).toFixed(1) });
@@ -425,9 +435,9 @@ function runScript(ws, action, uid) {
 
 function stopRun(runId) {
   const rec = runs.get(runId);
-  if (!rec) return { ok: false, error: '这条执行已经结束' };
+  if (!rec) return { ok: false, error: 'This execution is over.' };
   rec.stopped = true;
-  send({ type: 'output', runId, workspaceId: rec.workspaceId, actionId: rec.actionId, stream: 'stderr', text: '（用户请求停止，正在结束进程…）\n' });
+  send({ type: 'output', runId, workspaceId: rec.workspaceId, actionId: rec.actionId, stream: 'stderr', text: '(Stop requested. Closing the process…)\n' });
   killTree(rec.pid);
   return { ok: true };
 }
@@ -438,7 +448,7 @@ function createWindow() {
     width: 1240, height: 800, minWidth: 900, minHeight: 600,
     backgroundColor: '#F9F8F6',
     frame: false,             // 无边框：标题栏与窗口按钮由界面自绘（像 VS Code）
-    title: '可插件化工作台',
+    title: 'Plugin Workbench',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,   // 界面与后台隔离
@@ -487,19 +497,19 @@ ipcMain.handle('wb:createWorkspace', (e, spec) => {
   const rawUrl = String(s.url == null ? '' : s.url).trim();
   const icon = String(s.icon == null ? '' : s.icon).trim().slice(0, 8) || '🌐';
 
-  if (!name) return { ok: false, error: '请填写页面名称' };
-  if (name.length > 40) return { ok: false, error: '页面名称最多 40 个字' };
+  if (!name) return { ok: false, error: 'Enter a page name.' };
+  if (name.length > 40) return { ok: false, error: 'The page name must be 40 characters or fewer.' };
   if (/[\\/:*?"<>|\u0000-\u001f]/.test(name)) {
-    return { ok: false, error: '页面名称不能包含 \\ / : * ? " < > |' };
+    return { ok: false, error: 'Page name cannot contain \\ / : * ? " < > |' };
   }
 
   let parsed;
   try { parsed = new URL(rawUrl); }
-  catch (err) { return { ok: false, error: '网址格式不正确，请填写完整网址' }; }
+  catch (err) { return { ok: false, error: 'Enter a valid web address.' }; }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return { ok: false, error: '只支持 http/https 网址' };
+    return { ok: false, error: 'Only HTTP and HTTPS addresses are supported.' };
   }
-  if (parsed.href.length > 2000) return { ok: false, error: '网址太长' };
+  if (parsed.href.length > 2000) return { ok: false, error: 'The web address is too long.' };
 
   const id = 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
   const dir = path.join(MANAGED_DIR(), id);
@@ -507,13 +517,13 @@ ipcMain.handle('wb:createWorkspace', (e, spec) => {
     id: id,
     name: name,
     icon: icon,
-    description: '应用门户：' + parsed.hostname,
+    description: 'App portal: ' + parsed.hostname,
     version: '1.0.0',
     permissions: ['exec'],
     actions: [
       {
         id: 'open',
-        title: '打开 ' + name,
+        title: 'Open ' + name,
         icon: '🌐',
         command: 'start "" "' + parsed.href + '"'
       }
@@ -525,16 +535,16 @@ ipcMain.handle('wb:createWorkspace', (e, spec) => {
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
     return { ok: true, workspace: { id: id, name: name, icon: icon, dir: dir } };
   } catch (err) {
-    return { ok: false, error: '创建失败：' + err.message };
+    return { ok: false, error: 'Could not create the app portal: ' + err.message };
   }
 });
 
 ipcMain.handle('wb:run', (e, spec) => {
-  if (!spec) return { ok: false, error: '缺少命令' };
+  if (!spec) return { ok: false, error: 'This action does not specify a command.' };
   const ws = allWorkspaces().find(w => w.id === spec.workspaceId);
   const action = ws?.actions.find((a, i) => actionId(ws, a, i) === spec.actionId);
   if (action?.script) return runScript(ws, resolveAction(action), spec.actionId);
-  if (!spec.command) return { ok: false, error: '缺少命令' };
+  if (!spec.command) return { ok: false, error: 'This action does not specify a command.' };
   return runAction(spec);
 });
 
@@ -545,7 +555,7 @@ ipcMain.handle('wb:stop', (e, runId) => stopRun(runId));
  *  下面这几个处理器保留着，供将来做"拖拽安装 / .wsp 一键导入"时直接复用。 */
 ipcMain.handle('wb:pickPackage', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: '选择工作区包文件夹（含 manifest.json）· 导入后会复制进软件目录',
+    title: 'Select a workspace folder containing manifest.json',
     properties: ['openDirectory']
   });
   if (r.canceled || !r.filePaths.length) return { ok: false, canceled: true };
@@ -566,10 +576,10 @@ ipcMain.handle('wb:installPackage', (e, dir) => {
   // 同名已安装 → 询问是否覆盖
   if (fs.existsSync(target)) {
     const btn = dialog.showMessageBoxSync(win, {
-      type: 'warning', buttons: ['覆盖安装', '取消'], defaultId: 0, cancelId: 1,
-      title: '已存在同名工作区',
-      message: `已经安装过「${pkg.manifest.name}」，是否覆盖安装？`,
-      detail: '覆盖会替换软件目录里已复制的那一份文件。'
+      type: 'warning', buttons: ['Replace', 'Cancel'], defaultId: 0, cancelId: 1,
+      title: 'Workspace already installed',
+      message: `Replace the installed copy of ${pkg.manifest.name}?`,
+      detail: 'This replaces the files in the installed workspace folder.'
     });
     if (btn !== 0) return { ok: false, canceled: true };
   }
@@ -577,7 +587,7 @@ ipcMain.handle('wb:installPackage', (e, dir) => {
   try {
     const dest = copyPackageInto(dir, wsId);      // ← 复制进软件目录
     const re = readPackage(dest);
-    if (!re.ok) return { ok: false, error: '复制后校验失败：' + re.error };
+    if (!re.ok) return { ok: false, error: 'Could not read the installed workspace: ' + re.error };
 
     // 清掉同 id 的旧记录，再登记新目录
     installed = installed.filter(p => {
@@ -589,26 +599,26 @@ ipcMain.handle('wb:installPackage', (e, dir) => {
     saveStore();
     return { ok: true, manifest: re.manifest, dir: dest, copiedTo: dest };
   } catch (err) {
-    return { ok: false, error: '复制失败：' + err.message };
+    return { ok: false, error: 'Workspace operation failed: ' + err.message };
   }
 });
 
 /** 卸载：移除记录，并删掉**已复制进软件目录**的那份文件（不碰用户原始文件夹） */
 ipcMain.handle('wb:uninstall', (e, dir) => {
   const workspace = allWorkspaces().find(w => w.dir === dir);
-  if (!workspace) return { ok: false, error: '找不到该工作区' };
+  if (!workspace) return { ok: false, error: 'No workspace found' };
 
   const target = path.resolve(workspace.dir);
   const managed = path.resolve(MANAGED_DIR());
   const inWorkspaceFolder = path.dirname(target) === managed;
   const confirm = dialog.showMessageBoxSync(win, {
     type: 'warning',
-    title: '删除工作区',
-    message: '确定删除「' + workspace.name + '」吗？',
+    title: 'Remove Workspace',
+    message: 'Remove ' + workspace.name + '?',
     detail: inWorkspaceFolder
-      ? '此操作会永久删除工作区文件夹里的这个工作区包。'
-      : '此操作会移除旧版导入记录，原始工作区文件仍保留在原位置。',
-    buttons: ['取消', '删除'],
+      ? 'This operation permanently removes this workspace package from the workspace folder.'
+      : 'This removes the import record. The original workspace files stay in place.',
+    buttons: ['Cancel', 'Delete'],
     defaultId: 0,
     cancelId: 0,
     noLink: true
@@ -622,7 +632,7 @@ ipcMain.handle('wb:uninstall', (e, dir) => {
       deleted = true;
     }
   } catch (err) {
-    return { ok: false, error: '删除工作区失败：' + err.message };
+    return { ok: false, error: 'Workspace operation failed: ' + err.message };
   }
   installed = installed.filter(d => d !== workspace.dir);
   saveStore();
@@ -632,9 +642,9 @@ ipcMain.handle('wb:uninstall', (e, dir) => {
 /** 导出一个工作区包（在用户选的目录里写 manifest.json） */
 ipcMain.handle('wb:exportPackage', async (e, id) => {
   const w = allWorkspaces().find(x => x.id === id);
-  if (!w) return { ok: false, error: '找不到该工作区' };
+  if (!w) return { ok: false, error: 'No workspace found' };
   const r = await dialog.showOpenDialog(win, {
-    title: '选择导出位置（会在这里新建一个工作区文件夹）',
+    title: 'Choose where to create the exported workspace folder',
     properties: ['openDirectory', 'createDirectory']
   });
   if (r.canceled || !r.filePaths.length) return { ok: false, canceled: true };
@@ -666,9 +676,9 @@ ipcMain.handle('wb:openExternal', async (e, rawUrl) => {
   const raw = String(rawUrl == null ? '' : rawUrl).trim();
   let parsed;
   try { parsed = new URL(raw); }
-  catch (err) { return { ok: false, error: '网址格式不正确' }; }
+  catch (err) { return { ok: false, error: 'Enter a valid web address.' }; }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return { ok: false, error: '只支持 http/https 网址' };
+    return { ok: false, error: 'Only HTTP and HTTPS addresses are supported.' };
   }
   try {
     await shell.openExternal(parsed.href);
@@ -729,27 +739,27 @@ function spluginSupport(text, context) {
   if (request.intent === 'install-location') {
     return {
       action: 'answer',
-      message: '我会把插件文件下载到这台电脑上的 Workbench 工作区文件夹。装好后，插件会出现在左侧「工作区」。点左下角的工作区文件夹可以查看实际位置。'
+      message: 'Plugins are installed in your local workspace folder and appear in the sidebar. Use the workspace folder button to open their location.'
     };
   }
   if (!wordWorkspace) {
-    return { action: 'answer', message: '安装「Word 转 PDF」后，选好 DOCX 就会弹出保存窗口，可以选桌面或其他文件夹。' };
+    return { action: 'answer', message: 'Install Word to PDF and choose a DOCX file. The save dialog lets you select the Desktop or another folder.' };
   }
   if (request.preference) fs.writeFileSync(pdfPreferencePath(), request.preference, 'utf8');
-  const destination = pdfOutputPreference() === 'desktop' ? '桌面' : 'Word 原文件所在文件夹';
+  const destination = pdfOutputPreference() === 'desktop' ? 'Desktop' : 'the original document folder';
   return {
     action: 'answer',
     workspaceId: wordWorkspace.id,
-    message: (request.preference ? '我已把默认保存位置设为' : 'PDF 当前默认保存在') + destination +
-      '。打开「Word 转 PDF」选好文档后，会弹出保存窗口，你也可以在那里改位置或文件名。'
+    message: (request.preference ? 'PDF output will default to ' : 'PDF output currently defaults to ') + destination +
+      '. When a Word-to-PDF document is selected, the saving window will pop up and you can change your location or file name there.'
   };
 }
 
 ipcMain.handle('wb:spluginAsk', async (event, input) => {
-  if (!isSpluginWindow(event)) return { ok: false, error: '请从 Splugin 对话页发起请求。' };
+  if (!isSpluginWindow(event)) return { ok: false, error: 'Open Splugin to make a request.' };
   const request = typeof input?.text === 'string' ? input.text.trim() : '';
-  if (!request || request.length > 1000) return { ok: false, error: '请输入 1 到 1000 个字符。' };
-  if (spluginSearch) return { ok: false, error: '上一条消息仍在处理。' };
+  if (!request || request.length > 1000) return { ok: false, error: 'Please enter 1 to 1000 characters.' };
+  if (spluginSearch) return { ok: false, error: 'The last message is still being processed.' };
   const currentSearch = new AbortController();
   spluginSearch = currentSearch;
   try {
@@ -758,13 +768,13 @@ ipcMain.handle('wb:spluginAsk', async (event, input) => {
     const followup = isGitHubFollowup(request);
     const prior = followup ? previousSearch(input) : null;
     if (followup && !prior) {
-      return { ok: true, output: { action: 'clarify', question: '我可以查 GitHub 的开源仓库。你想找什么功能的插件？' } };
+      return { ok: true, output: { action: 'clarify', question: 'What should the plugin do? I can search GitHub for open-source options.' } };
     }
     const result = prior ? { ok: true, output: prior } : await splugin.ask(input);
     if (result.ok && result.output.action === 'clarify' && repeatsQuestion(result.output.question, input.context)) {
       return { ok: true, output: {
         action: 'answer',
-        message: '我还没能把刚才的补充转成可执行的插件操作。你可以说一下文件类型和想要的结果，或从左侧打开已经安装的插件。'
+        message: 'Describe the file type and the result you want, or open the installed plugin from the sidebar.'
       } };
     }
     if (!result.ok || result.output.action !== 'search') return result;
@@ -781,12 +791,12 @@ ipcMain.handle('wb:spluginAsk', async (event, input) => {
       github = found.repositories;
       githubError = found.error;
     }
-    catch (error) { githubError = error.message || 'GitHub 暂时无法连接。'; }
-    if (currentSearch.signal.aborted) return { ok: false, error: '已停止本次请求。' };
+    catch (error) { githubError = error.message || 'Could not reach GitHub.'; }
+    if (currentSearch.signal.aborted) return { ok: false, error: 'Search cancelled.' };
     return { ...result, matches: [...matches.values()].slice(0, 4), github, githubError, githubOnly: followup };
   } catch (error) {
     console.error('[Splugin]', error);
-    return { ok: false, error: '我没能完成这一步，请重试。' };
+    return { ok: false, error: 'Could not complete the search. Try again.' };
   } finally {
     if (spluginSearch === currentSearch) spluginSearch = null;
   }
@@ -798,7 +808,7 @@ ipcMain.handle('wb:spluginStop', event => {
 
 for (const [channel, action] of [['wb:spluginGitHubInspect', gitHub.inspect], ['wb:spluginGitHubInstall', gitHub.install]]) {
   ipcMain.handle(channel, async (event, argument) => {
-    if (!isSpluginWindow(event)) return { ok: false, error: '请从 Splugin 对话页发起请求。' };
+    if (!isSpluginWindow(event)) return { ok: false, error: 'Open Splugin to make a request.' };
     try { return { ok: true, value: await action(argument) }; }
     catch (error) { return { ok: false, error: error.message }; }
   });
@@ -815,7 +825,7 @@ ipcMain.handle('wb:storeInstall', (e, itemId) => {
   const check = readPackage(res.workspace.dir);
   if (!check.ok) {
     try { fs.rmSync(res.workspace.dir, { recursive: true, force: true }); } catch (_) {}
-    return { ok: false, error: '安装后校验失败：' + check.error };
+    return { ok: false, error: 'Could not read the installed plugin: ' + check.error };
   }
   return { ...res, manifest: check.manifest };
 });
@@ -900,7 +910,7 @@ app.whenReady().then(() => {
   registerWorkspaceProtocol();
   loadStore();
   try { initializeWorkspaces(); }
-  catch (err) { console.warn('初始化工作区文件夹失败', err.message); }
+  catch (err) { console.warn('Failed to initialize workspace folder', err.message); }
   createWindow();
   setTimeout(background.tick, 10e3).unref();
   setInterval(background.tick, 5 * 60e3).unref();

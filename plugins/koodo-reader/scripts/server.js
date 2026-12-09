@@ -27,14 +27,14 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Koodo Reader 本地服务已在运行：' + URL);
+    console.log('[OK] Kudo Reader local service is already running:' + URL);
     return;
   }
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('未找到 Koodo Reader 本地构建产物：' + DIST);
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('No local construction product found for Kudo Reader:' + DIST);
 
   const server = http.createServer((req, res) => {
     const u = (req.url || '/').split('?')[0];
@@ -49,8 +49,8 @@ sdk.main(async () => {
   });
 
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(PORT, '127.0.0.1', resolve); });
-  console.log('[OK] Koodo Reader 本地电子书阅读器已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开本地书架阅读器」拖入本地 EPUB/PDF 即可阅读；点「■ 停止」关闭。');
+  console.log('[OK] Kudo Reader local e-book reader ready:' + URL);
+  console.log('Nintendo: Click \"Pop-in-the-local bookcase reader \" to drag into the local EPUB/PDF to read; point \"    Stop \" closes.');
 
   const quit = () => { server.close(); process.exit(process.exitCode || 0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

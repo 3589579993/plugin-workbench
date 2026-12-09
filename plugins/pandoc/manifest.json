@@ -1,18 +1,18 @@
 {
   "id": "pandoc",
-  "name": "Pandoc 万能文档转换",
+  "name": "Pandoc almighty document conversion",
   "icon": "🔄",
-  "description": "学术与工程界通用文档格式万能转换器（Markdown ↔ Word .docx / HTML / EPUB / LaTeX），内置原生 Pandoc 3.14 引擎开箱即用",
+  "description": "Apocalyptic and engineering world-wide document formats (Markdown    Word.docx / HTML / EPUB / LaTeX), built-in Pandoc 3.14 engine opener",
   "version": "3.14",
   "permissions": ["exec"],
   "storeId": "pandoc",
   "repo": "jgm/pandoc",
   "homepage": "https://github.com/jgm/pandoc",
   "actions": [
-    { "id": "md-to-docx", "title": "Markdown 转 Word (.docx)", "icon": "📝", "script": "scripts/actions.js", "args": ["md-to-docx"], "platforms": ["darwin"] },
-    { "id": "docx-to-md", "title": "Word (.docx) 转 Markdown", "icon": "📄", "script": "scripts/actions.js", "args": ["docx-to-md"], "platforms": ["darwin"] },
-    { "id": "md-to-html", "title": "Markdown 转独立网页 (.html)", "icon": "🌐", "script": "scripts/actions.js", "args": ["md-to-html"], "platforms": ["darwin"] },
-    { "id": "md-to-epub", "title": "Markdown 转电子书 (.epub)", "icon": "📚", "script": "scripts/actions.js", "args": ["md-to-epub"], "platforms": ["darwin"] },
-    { "id": "open-out", "title": "打开转换输出目录", "icon": "📂", "script": "scripts/actions.js", "args": ["open-out"] }
+    { "id": "md-to-docx", "title": "Markdown Turn Word (.docx)", "icon": "📝", "script": "scripts/actions.js", "args": ["md-to-docx"], "platforms": ["darwin"] },
+    { "id": "docx-to-md", "title": "Word (.docx) to Markdown", "icon": "📄", "script": "scripts/actions.js", "args": ["docx-to-md"], "platforms": ["darwin"] },
+    { "id": "md-to-html", "title": "Markdown to stand-alone web page (.html)", "icon": "🌐", "script": "scripts/actions.js", "args": ["md-to-html"], "platforms": ["darwin"] },
+    { "id": "md-to-epub", "title": "Markdown E-book (.epub)", "icon": "📚", "script": "scripts/actions.js", "args": ["md-to-epub"], "platforms": ["darwin"] },
+    { "id": "open-out", "title": "Open the conversion output directory", "icon": "📂", "script": "scripts/actions.js", "args": ["open-out"] }
   ]
 }

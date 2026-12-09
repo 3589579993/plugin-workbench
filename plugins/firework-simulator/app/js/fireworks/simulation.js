@@ -638,7 +638,7 @@ class Shell {
 				createBurst(this.starCount / 2, starFactory);
 			}
 		} else {
-			throw new Error(`无效的烟花颜色配置: ${this.color}`);
+			throw new Error(`Invalid fireworks colour configuration: ${this.color}`);
 		}
 
 		if (wordBurstTracker.shouldCreateBurst(this)) {

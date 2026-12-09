@@ -2,12 +2,12 @@
 . "$PSScriptRoot\common.ps1"
 
 Invoke-Main {
-    Write-Section '本机 IPv4 地址'
+    Write-Section 'IPv4 address'
     $addrs = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object {
         $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*'
     })
     if ($addrs.Count -eq 0) {
-        Exit-Fail '没有找到可用的 IPv4 地址：电脑可能没有连接网络' '' '检查网线是否插好、Wi-Fi 是否已连接'
+        Exit-Fail 'No available IPv4 address found: the computer may not be connected to the network' '' 'Check if the network is plugged in and Wi-Fi connected'
     }
 
     $adapters = @{}
@@ -21,29 +21,29 @@ Invoke-Main {
     $rows = foreach ($a in $addrs) {
         $ad = $adapters[[int]$a.InterfaceIndex]
         $desc = if ($ad) { [string]$ad.InterfaceDescription } else { '' }
-        $kind = '物理网卡'
-        if ("$($a.InterfaceAlias) $desc" -match $virtualPattern) { $kind = '虚拟网卡' }
+        $kind = 'Physical adapter'
+        if ("$($a.InterfaceAlias) $desc" -match $virtualPattern) { $kind = 'Virtual adapter' }
         [pscustomobject]@{
-            网卡     = $a.InterfaceAlias
-            IP地址   = $a.IPAddress
-            前缀长度 = $a.PrefixLength
-            类型     = $kind
-            默认网关 = $(if ($gwIndex.ContainsKey([int]$a.InterfaceIndex)) { '有（上网用的就是它）' } else { '' })
-            说明     = $desc
+            Adapter     = $a.InterfaceAlias
+            IPAddress   = $a.IPAddress
+            PrefixLength = $a.PrefixLength
+            Type     = $kind
+            DefaultGateway = $(if ($gwIndex.ContainsKey([int]$a.InterfaceIndex)) { 'Yes' } else { '' })
+            Description     = $desc
         }
     }
-    $rows = @($rows | Sort-Object @{ Expression = { $_.默认网关 -ne '' }; Descending = $true }, 类型)
+    $rows = @($rows | Sort-Object @{ Expression = { $_.DefaultGateway -ne '' }; Descending = $true }, Type)
     $rows | Write-Table
 
-    $main = $rows | Where-Object { $_.默认网关 } | Select-Object -First 1
-    if (-not $main) { $main = $rows | Where-Object { $_.类型 -eq '物理网卡' } | Select-Object -First 1 }
+    $main = $rows | Where-Object { $_.DefaultGateway } | Select-Object -First 1
+    if (-not $main) { $main = $rows | Where-Object { $_.Type -eq 'Physical adapter' } | Select-Object -First 1 }
     if (-not $main) { $main = $rows[0] }
 
     Write-Host ''
-    Write-Host "局域网其他设备（手机、同事电脑）可通过 http://$($main.IP地址):<端口> 访问你的开发服务器，"
-    Write-Host "例如 Vite 默认端口：http://$($main.IP地址):5173"
-    Write-Host '注意：'
-    Write-Host '  · 开发服务器要监听所有网卡，而不只是 localhost（Vite 加 --host，webpack-dev-server 设 host: 0.0.0.0）'
-    Write-Host '  · 第一次访问时 Windows 防火墙可能弹窗询问，选择允许「专用网络」'
-    Write-Host '  · 两台设备必须连在同一个局域网 / Wi-Fi 下'
+    Write-Host "Other devices on this network can reach your development server at http://$($main.IPAddress):<port>."
+    Write-Host "For example, Vite default port: http://$($main.IPAddress):5173"
+    Write-Host 'Note:'
+    Write-Host '  • Develop servers to listen to all web cards and not just localhost (Vite plus --host, webpack-dev-server)'
+    Write-Host '  • Windows firewalls may pop windows for questioning on first visit, opting to allow "special network"'
+    Write-Host '  • Two devices must be connected to the same local area network / Wi-Fi'
 }

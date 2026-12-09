@@ -29,21 +29,21 @@ sdk.main(async () => {
 
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
 
   if (await ping()) {
-    console.log('[OK] Pixel Agents 服务已在运行：' + URL);
-    console.log('请直接点击「🌐 内嵌打开像素办公室」查看。');
+    console.log('[OK] PixelAgents service is already running:' + URL);
+    console.log('Please click on the \"Pixels Office\" to see it.');
     return;
   }
 
   if (!fs.existsSync(CLI_JS)) {
-    throw new Error('未找到内置 Pixel Agents 服务文件：' + CLI_JS);
+    throw new Error('No built-in Pixel Agents service file found:' + CLI_JS);
   }
 
-  console.log('正在启动 Pixel Agents 像素办公室服务（复用工作台内置 Node）…');
+  console.log('Starting PixelAgents Pixel Office Service (Reuse Workbench Inside Node)...');
 
   // 办公室软件自带 Claude Code 连接（会扫 ~/.claude）。给它一个插件专用的主目录，
   // 让它看不到、也改不到 Claude Code；小人全部由 bridge.js 按其他工具的活动来放。
@@ -98,13 +98,13 @@ sdk.main(async () => {
   let ready = false;
   for (let i = 0; i < 40; i++) {
     if (await ping()) { ready = true; break; }
-    if (exited) throw new Error('服务刚启动就退出了，请点“查看原因”看具体报错');
+    if (exited) throw new Error('The service is out of service as soon as it starts. Please check the reasons for the error.');
     await new Promise(r => setTimeout(r, 300));
   }
-  if (!ready) throw new Error('Pixel Agents 启动超时，请检查端口 ' + PORT + ' 是否被占用');
+  if (!ready) throw new Error('PixelAgents start timed out, check port ' + PORT + ' Whether or not occupied');
 
-  console.log('[OK] Pixel Agents 像素办公室已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开像素办公室」即可在工作台内观看；点本卡片「■ 停止」关闭服务。');
+  console.log('[OK] Pixel Agents Office ready:' + URL);
+  console.log('Nintendo: Click on the \"Pixels Office in the   \" to be seen on the workbench; click this card \"   Stop\" off.');
 
   const stopBridge = bridge.start({
     home: os.homedir(), url: URL, tokenFile: path.join(conf, 'server.json'), log: m => console.log(m)

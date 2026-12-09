@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<title>烟花模拟器</title>
+		<title>Fireworks Simulator</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -43,8 +43,8 @@
 		<!-- App -->
 		<div class="container">
 			<div class="loading-init">
-				<div class="loading-init__header">加载中</div>
-				<div class="loading-init__status">正在装配烟花</div>
+				<div class="loading-init__header">Loading</div>
+				<div class="loading-init__status">We're putting in fireworks.</div>
 			</div>
 			<div class="stage-container remove">
 				<div class="canvas-container">
@@ -52,17 +52,17 @@
 					<canvas id="main-canvas"> </canvas>
 				</div>
 				<div class="controls">
-					<button class="btn pause-btn" type="button" aria-label="暂停或继续">
+					<button class="btn pause-btn" type="button" aria-label="Suspension or continuation">
 						<svg fill="white" width="24" height="24" aria-hidden="true">
 							<use href="#icon-pause" xlink:href="#icon-pause"></use>
 						</svg>
 					</button>
-					<button class="btn sound-btn" type="button" aria-label="切换声音">
+					<button class="btn sound-btn" type="button" aria-label="Toggle sound">
 						<svg fill="white" width="24" height="24" aria-hidden="true">
 							<use href="#icon-sound-off" xlink:href="#icon-sound-off"></use>
 						</svg>
 					</button>
-					<button class="btn settings-btn" type="button" aria-label="打开设置">
+					<button class="btn settings-btn" type="button" aria-label="Open Settings">
 						<svg fill="white" width="24" height="24" aria-hidden="true">
 							<use href="#icon-settings" xlink:href="#icon-settings"></use>
 						</svg>
@@ -70,73 +70,73 @@
 				</div>
 				<div class="menu hide">
 					<div class="menu__inner-wrap">
-						<button class="btn btn--bright close-menu-btn" type="button" aria-label="关闭设置">
+						<button class="btn btn--bright close-menu-btn" type="button" aria-label="Close Settings">
 							<svg fill="white" width="24" height="24" aria-hidden="true">
 								<use href="#icon-close" xlink:href="#icon-close"></use>
 							</svg>
 						</button>
-						<div class="menu__header">设置</div>
-						<div class="menu__subheader">若想了解更多信息 请点击任意标签</div>
+						<div class="menu__header">Settings</div>
+						<div class="menu__subheader">If you want more information, click on any label.</div>
 						<form>
 							<div class="form-option form-option--select">
-								<label class="shell-type-label"> 烟花类型 </label>
+								<label class="shell-type-label"> Fireworks Type </label>
 								<select class="shell-type"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="shell-size-label"> 烟花大小 </label>
+								<label class="shell-size-label"> Firework Size </label>
 								<select class="shell-size"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="quality-ui-label"> 画质 </label>
+								<label class="quality-ui-label"> Paint </label>
 								<select class="quality-ui"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="sky-lighting-label"> 照亮天空 </label>
+								<label class="sky-lighting-label"> Light the sky. </label>
 								<select class="sky-lighting"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="scaleFactor-label"> 缩放 </label>
+								<label class="scaleFactor-label"> Zoom </label>
 								<select class="scaleFactor"></select>
 							</div>
 							<div class="form-option form-option--stacked">
-								<label class="background-label"> 自定义背景 </label>
+								<label class="background-label"> Custom Background </label>
 								<div class="form-option__content">
-									<input class="background-input" type="text" placeholder="图片地址，或 linear-gradient(...)" autocomplete="off" spellcheck="false" />
+									<input class="background-input" type="text" placeholder="Picture address, or linear-gradient(...)" autocomplete="off" spellcheck="false" />
 									<div class="form-option__actions">
-										<button class="background-apply-btn" type="button">应用</button>
-										<button class="background-clear-btn" type="button">清除</button>
+										<button class="background-apply-btn" type="button">Apply</button>
+										<button class="background-clear-btn" type="button">Clear</button>
 									</div>
 									<div class="background-status" aria-live="polite"></div>
 								</div>
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="word-shell-label"> 文字烟花 </label>
+								<label class="word-shell-label"> Text fireworks </label>
 								<input class="word-shell" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="auto-launch-label"> 自动放烟花 </label>
+								<label class="auto-launch-label"> Automatically Fireworks </label>
 								<input class="auto-launch" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox form-option--finale-mode">
-								<label class="finale-mode-label"> 同时放更多的烟花 </label>
+								<label class="finale-mode-label"> More fireworks at the same time </label>
 								<input class="finale-mode" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="hide-controls-label"> 隐藏控制按钮 </label>
+								<label class="hide-controls-label"> Hide Control Buttons </label>
 								<input class="hide-controls" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox form-option--fullscreen">
-								<label class="fullscreen-label"> 全屏 </label>
+								<label class="fullscreen-label"> Full Screen </label>
 								<input class="fullscreen" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="long-exposure-label"> 保留烟花的火花 </label>
+								<label class="long-exposure-label"> Keep the fireworks. </label>
 								<input class="long-exposure" type="checkbox" />
 							</div>
 						</form>
 						<div class="credits">
 							<p class="copyright">
-								Copyright&nbsp;&copy;&nbsp;2021 - <span class="copyright-year"></span>&nbsp;<a target="_blank" href="https://www.nianbroken.top/">碎念_Nian</a><br />All&nbsp;Rights&nbsp;Reserved
+								Copyright&nbsp;&copy;&nbsp;2021 - <span class="copyright-year"></span>&nbsp;<a target="_blank" href="https://www.nianbroken.top/">Nian</a><br />All&nbsp;Rights&nbsp;Reserved
 							</p>
 						</div>
 					</div>
@@ -147,7 +147,7 @@
 				<div class="help-modal__dialog">
 					<div class="help-modal__header"></div>
 					<div class="help-modal__body"></div>
-					<button type="button" class="help-modal__close-btn">关闭</button>
+					<button type="button" class="help-modal__close-btn">Close</button>
 				</div>
 			</div>
 		</div>

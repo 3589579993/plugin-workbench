@@ -47,11 +47,11 @@ t('list 能列出 6 个模型', function () {
 t('Claude 未安装时提供“自动下载并安装”和官方直链', function () {
   const r = runPs(['claude', '-DryRun', '-Missing', '-Choice', 'install']);
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.indexOf('自动下载并安装') >= 0, r.stdout);
+  assert.ok(r.stdout.indexOf('Download and install automatically') >= 0, r.stdout);
   assert.ok(r.stdout.indexOf('Claude-Setup-x64.exe') >= 0, r.stdout);
   assert.ok(r.stdout.indexOf('https://storage.googleapis.com/') >= 0, r.stdout);
-  assert.ok(/已下载|自动下载并安装：/.test(r.stdout), r.stdout);
-  assert.ok(r.stdout.indexOf('打开官方下载页') >= 0, r.stdout);
+  assert.ok(/Download complete|Download and install automatically:/i.test(r.stdout), r.stdout);
+  assert.ok(r.stdout.indexOf('Open the official download page') >= 0, r.stdout);
   assert.ok(r.stdout.indexOf('https://claude.ai/download') >= 0, r.stdout);
   assert.ok(r.stdout.indexOf('https://claude.ai/new') >= 0, r.stdout);
 });
@@ -59,27 +59,27 @@ t('Claude 未安装时提供“自动下载并安装”和官方直链', functio
 t('Claude 选择“打开官方下载页”时计划正确', function () {
   const r = runPs(['claude', '-DryRun', '-Missing', '-Choice', 'page']);
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.indexOf('已选择：打开官方下载页：https://claude.ai/download') >= 0, r.stdout);
+  assert.ok(r.stdout.indexOf('Selected: Open the official download page: https://claude.ai/download') >= 0, r.stdout);
 });
 
 t('没有直链的模型（通义千问）改为打开官方下载页', function () {
   const r = runPs(['qwen', '-DryRun', '-Missing']);
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.indexOf('打开官方下载页') >= 0, r.stdout);
+  assert.ok(r.stdout.indexOf('Open the official download page') >= 0, r.stdout);
   assert.ok(r.stdout.indexOf('https://tongyi.aliyun.com/qianwen/') >= 0, r.stdout);
-  assert.ok(r.stdout.indexOf('安装命令行版') >= 0, r.stdout);
+  assert.ok(r.stdout.indexOf('Install the CLI') >= 0, r.stdout);
 });
 
 t('DeepSeek 未安装时可用网页版', function () {
   const r = runPs(['deepseek', '-DryRun', '-Missing', '-Choice', 'web']);
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.indexOf('已选择：打开网页版：https://chat.deepseek.com/') >= 0, r.stdout);
+  assert.ok(r.stdout.indexOf('Selected: Open the web app: https://chat.deepseek.com/') >= 0, r.stdout);
 });
 
 t('未知模型返回非 0 并提示可用模型', function () {
   const r = runPs(['not-a-model', '-DryRun']);
   assert.notStrictEqual(r.status, 0);
-  assert.ok(r.stderr.indexOf('未知的模型') >= 0, r.stderr);
+  assert.ok(r.stderr.indexOf('Unknown model') >= 0, r.stderr);
 });
 
 t('manifest 全部改用 PowerShell，不再调用 node', function () {

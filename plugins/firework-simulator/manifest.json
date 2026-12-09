@@ -1,8 +1,8 @@
 {
   "id": "firework-simulator",
-  "name": "Firework Simulator 新年烟花模拟器",
+  "name": "Firework Simulator New Year fireworks simulator",
   "icon": "🏮",
-  "description": "带夜空反光、金色拖尾火花与多种礼花弹形态的新年/春节专属烟花模拟器，内置全部音效与字体开箱即用",
+  "description": "New year/spring pyrotechnic simulators with night-space reflections, gold-coloured tailing sparks and multiple ceremonial bomb forms, with all sound and fonts built in and open to use",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Firework Simulator 本地服务",
+      "title": "Start Firework Simulator Local Service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -23,14 +23,14 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开新年烟花模拟器",
+      "title": "Embedding New Year fireworks emulator",
       "icon": "🌐",
       "command": "http://127.0.0.1:18403/",
       "web": "http://127.0.0.1:18403/"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

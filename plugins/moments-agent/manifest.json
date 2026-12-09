@@ -1,8 +1,8 @@
 {
   "id": "moments-agent",
-  "name": "朋友圈助手",
+  "name": "Moments Assistant",
   "icon": "📸",
-  "description": "导入 → 挑图 → 调色 → 排版 → 文案 → 导出，一条流程发一条像样的朋友圈；扫码从手机相册传图，AI 给建议，记住你的习惯",
+  "description": "Import                                  export, a process sends a decent circle of friends; sweeps from cell phone albums to transfer maps, AI gives advice and remembers your habits",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -13,70 +13,70 @@
   "actions": [
     {
       "id": "import-phone",
-      "title": "从手机导入",
+      "title": "Import from a mobile phone",
       "icon": "📱",
       "script": "scripts/main.js",
       "args": ["import-phone"]
     },
     {
       "id": "import-folder",
-      "title": "从文件夹导入",
+      "title": "Import from Folder",
       "icon": "📁",
       "script": "scripts/main.js",
       "args": ["import-folder"]
     },
     {
       "id": "pick-photos",
-      "title": "挑照片",
+      "title": "Pick a photo.",
       "icon": "✨",
       "script": "scripts/main.js",
       "args": ["pick-photos"]
     },
     {
       "id": "color-grade",
-      "title": "调色",
+      "title": "Palette",
       "icon": "🎨",
       "script": "scripts/main.js",
       "args": ["color-grade"]
     },
     {
       "id": "layout",
-      "title": "排版",
+      "title": "Layout",
       "icon": "🧩",
       "script": "scripts/main.js",
       "args": ["layout"]
     },
     {
       "id": "write-caption",
-      "title": "写文案",
+      "title": "Write a book.",
       "icon": "✍️",
       "script": "scripts/main.js",
       "args": ["write-caption"]
     },
     {
       "id": "export",
-      "title": "导出发布包",
+      "title": "Export the release package",
       "icon": "📦",
       "script": "scripts/main.js",
       "args": ["export"]
     },
     {
       "id": "preferences",
-      "title": "我的偏好",
+      "title": "My preference.",
       "icon": "🧠",
       "script": "scripts/main.js",
       "args": ["preferences"]
     },
     {
       "id": "ai-settings",
-      "title": "AI 设置",
+      "title": "AI Settings",
       "icon": "⚙️",
       "script": "scripts/main.js",
       "args": ["ai-settings"]
     },
     {
       "id": "engine",
-      "title": "启动引擎",
+      "title": "Start the engine.",
       "icon": "🔌",
       "mode": "service",
       "script": "scripts/main.js",
@@ -84,7 +84,7 @@
     },
     {
       "id": "engine-info",
-      "title": "查询引擎地址",
+      "title": "Query Engine Address",
       "icon": "🔎",
       "script": "scripts/main.js",
       "args": ["engine-info"]

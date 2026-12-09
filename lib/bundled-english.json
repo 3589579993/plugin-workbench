@@ -1,0 +1,330 @@
+{
+  "ai-town": {
+    "source": "plugins/ai-town",
+    "files": {
+      "app/index.html": "4908520aad7177b263876235b3275ccf205f15dd193d6bb43d052f3989e2d6de",
+      "manifest.json": "992e23a03e6804ab0676872f1105344f7320195ca0b41b1ee480a5c5cfbd781b",
+      "scripts/server.js": "f2dd903708144c58b4b277dc9070b93ea647af3979afc52487a7e07e822b0885"
+    }
+  },
+  "arwes-scifi": {
+    "source": "plugins/arwes-scifi",
+    "files": {
+      "manifest.json": "901be796e57b90980886f910ac432ce92194615f90e2728a7c1c8328e9d040aa",
+      "scripts/server.js": "18b1f9e2deb66c1fe01bfeaf98ec27832ae66c20150ea63f014335e280023e37",
+      "ui/index.html": "5243fb2a5fd3717acb75fddd2c5a58bc005fd7ae3caaa31c1788b590a2408b43"
+    }
+  },
+  "barehands-holo": {
+    "source": "plugins/barehands-holo",
+    "files": {
+      "manifest.json": "cda2a2e81f63efbfff52b2a7e0dd3c0de729383a0e96e480060f85c51476696e",
+      "scripts/server.js": "2decd18001274ac14db56935a3f32c14014a412a499df76b4629b478fd8f0616"
+    }
+  },
+  "bilinote": {
+    "source": "plugins/bilinote",
+    "files": {
+      "manifest.json": "15edbb17cda98a3b27710c7f24e6a5437c3aab28cb62c11bce343e11bb097d1c",
+      "scripts/server.js": "a36e71a54533cbb895132e3a8a1b8caa520c56b61c3cc5902688926b0f86fde0"
+    }
+  },
+  "canvas-confetti": {
+    "source": "plugins/canvas-confetti",
+    "files": {
+      "manifest.json": "33964994ad0a3465782cebb540b05ee361bc5464e4f61ca96480e08f8aaa999b",
+      "scripts/server.js": "a7812355ea6c2dad8c826d6cf16122dcd7e91ff32ed4d9647a199513272b1ddf",
+      "ui/index.html": "a023bb381c87d52aeea37ee803fcd9851493311934cc88b3ef49d856ffae8db2"
+    }
+  },
+  "changedetection": {
+    "source": "plugins/changedetection",
+    "files": {
+      "manifest.json": "529f6d7122df2d84679dd0a2fbef80a206b9dcab65555be850ed815fda569185",
+      "scripts/server.js": "1c9e87fb711de09566742cdd68a211eeaec1ac7cfe26de096b696545157f5793"
+    }
+  },
+  "city-roads": {
+    "source": "plugins/city-roads",
+    "files": {
+      "manifest.json": "f70399babad370a8856cd33648c2c43693295e0c86be4d35a60ab146e4b4c533",
+      "scripts/server.js": "f652b55b720510ab48e003ac17c3045751b6c474f5a7dfb764cf143abfc945f3"
+    }
+  },
+  "cowagent": {
+    "source": "plugins/cowagent",
+    "files": {
+      "manifest.json": "a1cf1fb89a56d51b4d3392b2841bbd7b1661503fbe538d54f7e462ddc732d0ca",
+      "scripts/server.js": "e90293228a2e2fc5a859caa2fa815497c59da7c33f0371d2397650acf806c635"
+    }
+  },
+  "czkawka": {
+    "source": "plugins/czkawka",
+    "files": {
+      "manifest.json": "3b71e77747368d1c787e94434d581f80adcfa0c7140d3a71bd940c38c8859008",
+      "scripts/actions.js": "435c477dac7e6b103906905a183b5c1b491f50bfb4e01bda5cc8a819d5dc3623"
+    }
+  },
+  "dev-panel": {
+    "source": "plugins/dev-panel",
+    "files": {
+      "manifest.json": "a7a8cfb8db21125754f6b12b54eb65c4c08cd4515468d33e91908d26fb1c16b3",
+      "scripts/actions.js": "179c37ff366233f2cff2178402fda3381cb9a25f6dde7521a244c2e56c790f93",
+      "scripts/common.ps1": "d31a0b74dee34b681afcf49b8a10a2747c136371c263e8162a9a93fba88a5803",
+      "scripts/dev-server.ps1": "2daec88bd2d16ee558795b294b3080d2c4079011318d6c7353983e72bfd9ce17",
+      "scripts/git-commit.ps1": "08aef20df0261c62aff13dd0ded3a500304a4cfd5f7ccc20df8488bae17fe31a",
+      "scripts/git-log.ps1": "59cd3379bee30172897e944b0c950f4596180601dfe34f49d07a181c7698a32f",
+      "scripts/git-pull.ps1": "f61728b8c0f9985c5a521f78ebb758ffb2fabf8211b1f0a0dd283a59659d8274",
+      "scripts/git-push.ps1": "ffd3753a525f07cc757e8428db03b71c1b4f30c95d6903760f18ebd7bd82f919",
+      "scripts/git-status.ps1": "01389d98dbc9695871d85ce7bb623b3d4c8b33deecebeddeb815488502f78768",
+      "scripts/install-deps.ps1": "a78c54f4f8dc2567b42db5998687cb97feeddd2ec7d8ffcf3264c253a262d1af",
+      "scripts/open-explorer.ps1": "02cb501bcf9789e60654c56f3a60f146384806dded89a76e1a40b3e2527f780c",
+      "scripts/open-terminal.ps1": "81a0d47d57e8c770dc44e1e369b7b4b05d8645c5ff03cf76a85a39482f50f562",
+      "scripts/open-vscode.ps1": "979ab214288f3c99f94db56b2495c27ca6bce83ffdb06cd7696c78c00a1d08e3",
+      "scripts/overview.ps1": "83d8219249a4651dda0707755fd9979150d0480a58d1c3110a2d8c06773ffcfd",
+      "scripts/pick-project.ps1": "c61cad9c8fb2a263f3374c1dea1d2bf88cf26644e6628249d4a396bd2a3771e1",
+      "scripts/project-lib.ps1": "3c53cbd756eb21789697e0144fcdb3eca466a485434de041fd3b27e4f2bb985d",
+      "scripts/run-tests.ps1": "7b1df97971bc5e994d283cff6378428dd0a63bc43389f9ef10ce5d78b46a2970"
+    }
+  },
+  "ez-tree": {
+    "source": "plugins/ez-tree",
+    "files": {
+      "manifest.json": "ac4d962e669d2fc06a624bf196a466c1dcde32c75212ce84b11c8ab893f8e29f",
+      "scripts/server.js": "f1154b531f6bd2c738ea7b08189ef2992783dce179d08f12e11aada637bc3f48"
+    }
+  },
+  "ezbookkeeping": {
+    "source": "plugins/ezbookkeeping",
+    "files": {
+      "manifest.json": "226b3481578440b2a9d4175d836ade97b23cd4630dfd5b45f0b989b0d6c5cdda",
+      "scripts/server.js": "63daee351af945d893ec6f5c217bc73bdbbe1b99317c440c9df5543d7ab5fe4e"
+    }
+  },
+  "firework-simulator": {
+    "source": "plugins/firework-simulator",
+    "files": {
+      "app/index.html": "869179df05c97e10a895076150629f4abd9fc7bdc61f3b1dcc2098d479413e06",
+      "app/js/app/background-manager.js": "2ab11e97336fd390e52463cddc52b4cad5b8af8619b05affcb02317075635d15",
+      "app/js/app/config.js": "898e1ae907e70f567f8d98577cfbe24a73869acc570b5d2ba99890740e29946e",
+      "app/js/app/store.js": "1d935746c6472626c79dc03b3bfd55f6f19d560d706a263badfdc346e5021fac",
+      "app/js/app/ui.js": "ac8d413765cfba28dcc15270c0aa6a9145ce358c11d826491a116a3b75d9a422",
+      "app/js/fireworks/audio.js": "037ba6817015b51730a29e286982c000641e427ddb25129050a7518d5cb617dd",
+      "app/js/fireworks/engine.js": "cf518341e6281eed52f5b02943e2c1a182ebd2d206b427c61bd7e6c623be1122",
+      "app/js/fireworks/runtime.js": "80587494b2f249a065b3ba011eea5134bf150c660e53da2a58727cde64d004ad",
+      "app/js/fireworks/simulation.js": "fb7659af0d13bff3259ebdd66a288270c86b3d200135f9af10ae5fbfc6a6d183",
+      "manifest.json": "cb99021d3061b41768962eee9a07ed645fe02f7ef23597d6171bb59e815acd05",
+      "scripts/server.js": "bd576cc67f86a1ad83a52c85bbc5171bcf5a4ebcd5e038ca7cdc078a8d1ee25f"
+    }
+  },
+  "glance": {
+    "source": "plugins/glance",
+    "files": {
+      "manifest.json": "ed55c3ba619023011b92576ec2fe51b9ca93fd4df8b16992216d26f529eb6883",
+      "scripts/server.js": "0bd23ea84124760965e71e0b2495f464c4bd171e18dbcf98e3eab4addb5ac00c"
+    }
+  },
+  "image-studio": {
+    "source": "plugins/image-studio",
+    "files": {
+      "manifest.json": "97c6701777c4abf37661ae47730902ee26a284e8e3a33bb4868ad935c0ac5357",
+      "ui/index.html": "fa376a37221fed75864c07de5b226921054d47c3b363d1eba080b604b8af199d"
+    }
+  },
+  "it-tools": {
+    "source": "plugins/it-tools",
+    "files": {
+      "manifest.json": "4e3e867d6ee843165ab6f2aba174fb17512807dc30fb576c2bf31c503acf82b7",
+      "scripts/server.js": "f4a80553f14ddff2884894a787200bfbaf27a8ec7dc0c4afe2e933a854139866"
+    }
+  },
+  "koi-no-yume": {
+    "source": "plugins/koi-no-yume",
+    "files": {
+      "manifest.json": "07af7b581842e1e122c2b844238aa3c444a508fbc4ae2cbd76dc2d282704e039",
+      "scripts/server.js": "7a70e4ce055bee509fd37e8d02f1a312d8d0d45525427b0e909639e48118fb11"
+    }
+  },
+  "koi-pond-garden": {
+    "source": "plugins/koi-pond-garden",
+    "files": {
+      "manifest.json": "fc3064a064aaed93b658602214b852ae6d0c7db16849fd37dfc43a8545ee2f6f",
+      "scripts/server.js": "32e1e9a2cece0c37bd13700b54a7620101091ab1a7308c5ebdc835a7f91af650"
+    }
+  },
+  "koodo-reader": {
+    "source": "plugins/koodo-reader",
+    "files": {
+      "manifest.json": "fbaa6795cf51ba471fa3397590403eb2e7189dcf5ccbfb386c933916bf5b11ed",
+      "scripts/server.js": "912f6ea04a333a2804d73e589f6ca387685ff6bb1468110ae866714602f21d5e"
+    }
+  },
+  "memos": {
+    "source": "plugins/memos",
+    "files": {
+      "manifest.json": "2553e47a1e7c21aa5f44cd12b002004fba442d594a7f720f1a64734648f4301a",
+      "scripts/server.js": "221e2a7db6a3fef71d4bd601f5f791402107c803985d0a31cb1c7c22e6324526"
+    }
+  },
+  "moments-agent": {
+    "source": "plugins/moments-agent",
+    "files": {
+      "manifest.json": "2088369dbfe966f32355a7c3de348277b0593c66f8cad86b8453499416b631b1",
+      "scripts/main.js": "4f8a6ee3109d2c1427cee0649b58a8fee5bad705bb0ad25503248e29fe662f30",
+      "ui/app.js": "b3f7781877594701c80684a338a2bdb9c82ec013195f7f7bb159f517a3131418",
+      "ui/imaging.js": "8f6603d5458ea625a88285a75ba45a132903d944e83ce3191e706804df4d0893",
+      "ui/index.html": "2bd62688b7c1831e205828cffa1a86d95bfd3355381b38c7e8af62e33dbb411e"
+    }
+  },
+  "newsnow": {
+    "source": "plugins/newsnow",
+    "files": {
+      "manifest.json": "e87ef467786d882d49ca9b5affb0d9608d2faf6683e9e81f287e840a532fa512",
+      "scripts/server.js": "afa74bc218106ab1b052c70135aa5f3f578bbda8dfb8b41b50432ccbaf271e6e"
+    }
+  },
+  "pairdrop": {
+    "source": "plugins/pairdrop",
+    "files": {
+      "manifest.json": "f672d22abd8f9063bb7d804e74def575547b5132d9092a0b4807a887e0f4fb55",
+      "scripts/server.js": "f4c669f63279d65ca86030f64176085ca9771a7fa0ea83fe2f3e2aaa4d3935db"
+    }
+  },
+  "pandoc": {
+    "source": "plugins/pandoc",
+    "files": {
+      "manifest.json": "10ec3935d73bb9f37994d7d39bb55e914d108ab5d5a3a3a7b135d397acbb26c7",
+      "scripts/actions.js": "a61cf28946e31be7b34cbad5247c11296420c636239a3cc5347ace8423225466"
+    }
+  },
+  "paradev-superset": {
+    "source": "plugins/paradev-superset",
+    "files": {
+      "manifest.json": "68f2f90e826fa205cc353fed16fbca5d81615957d3b70dd154c4eb2b52659a5c",
+      "scripts/actions.js": "8156c1c2d7083f43ec88431088a5b0d60ac4e434db256c0bad8186f429235109"
+    }
+  },
+  "pixel-agents": {
+    "source": "plugins/pixel-agents",
+    "files": {
+      "manifest.json": "d268978f33eb021720665f02d25af9f6af2b5965294d572e6d0df880c13e4bf1",
+      "scripts/bridge.js": "871656afc5e51790b3c83469b5fc5b9c636596df91f35000c34a1ea042f7d4cd",
+      "scripts/server.js": "62ec52a9e81a0f1cf189046c90e04eac3b58e5a7833f5014cfd750ed0f3aac34"
+    }
+  },
+  "port-process": {
+    "source": "plugins/port-process",
+    "files": {
+      "manifest.json": "8aa7785f23296367e3a41f62cf9f8ec498dc5769c0d4d130b4b0a565b33426dc",
+      "scripts/actions.js": "cf4c25f90a19f410df247a8b55944237120b01b829f92319bbbdfc13c70588fe",
+      "scripts/common-ports.ps1": "1c551e93f0f51578b7184c1f971508da1499ea550b9fdbc8bb567b5a02a91c44",
+      "scripts/common.ps1": "d31a0b74dee34b681afcf49b8a10a2747c136371c263e8162a9a93fba88a5803",
+      "scripts/dev-processes.ps1": "51bff952f2a66a6c08f402ff870a4d84c2eaf455bbd6bf96e4a9dbac8c84ecca",
+      "scripts/kill-by-pid.ps1": "87a2b8d7560c3134ab88827ad395dc33cf65327dd671207f85f08f459e88c53d",
+      "scripts/kill-by-port.ps1": "e327dfc4c8ff96a21ea2bce8978385a8a660236fa658c132f5c4d3377e982f36",
+      "scripts/local-ip.ps1": "91417bf626bc224d2701bf49e698bf18d45c8b696193bfb03caa17134e1a49d0",
+      "scripts/proc-lib.ps1": "a3fc636afaa29824b3dc33d2a3f23839b66ec5dec2f90f7dc7c4fa34f4988c3e",
+      "scripts/query-port.ps1": "f9879276f774336d016636afa14972af64bd4c7b7718d53da0d0ffa2a78d1399"
+    }
+  },
+  "pqina-flip": {
+    "source": "plugins/pqina-flip",
+    "files": {
+      "manifest.json": "2036f38ab23f3932a4bbf16f10dc30e3655322baeaba63faee88588dfcd57788",
+      "scripts/server.js": "bd8bdfaf9257aced1acb0920c920ac78b1e32178a577252de792642747cc569f",
+      "ui/index.html": "83f894bf585899d7f5f8a639561b04ac3a9b7e98d5219f328f23ee69eaf1e08f"
+    }
+  },
+  "shan-shui-inf": {
+    "source": "plugins/shan-shui-inf",
+    "files": {
+      "manifest.json": "7743e57c78492257b373d90f0333a34bfc11a19756e96c6f6d51bdac3c3cd43e",
+      "scripts/server.js": "d5d0f92de594a31b8bb54cfa1b3b692c776b3f8f3371699e816d41e4c1859912"
+    }
+  },
+  "singlefile": {
+    "source": "plugins/singlefile",
+    "files": {
+      "manifest.json": "16911864e36cd2360bad103dc331b1dd2c0ab15d158a7df6dcf7cffa0fe48f07",
+      "scripts/actions.js": "9b0a1043faff37e0d54cd4a8cc64869a4fca4f1be4cbc8dde62ec47b5450b90b"
+    }
+  },
+  "snowflakes-js": {
+    "source": "plugins/snowflakes-js",
+    "files": {
+      "manifest.json": "e9bd9e2bbed874a63ca6ba305600eedeb9af060a8f3e05f389b56b9eb18f0d5d",
+      "scripts/server.js": "19181502f29fbed89ff69174f311118a7deed9f5108bee51f411f27e66c8b74c",
+      "ui/index.html": "bdb5c69c56aeef7bfff89bb64f6fe8ea4700fa994f92ea4feaf6814c72c5ddf0"
+    }
+  },
+  "vibe-kanban": {
+    "source": "plugins/vibe-kanban",
+    "files": {
+      "manifest.json": "30f2e8a6b0231e9e9df89c319e2ea22149f54044b78ff7cf6f4a442680e7380d",
+      "scripts/server.js": "74373d60bcbf7d2380f3dc24107815dd9fe54fa153b9f15df29438870529038b"
+    }
+  },
+  "wallos": {
+    "source": "plugins/wallos",
+    "files": {
+      "manifest.json": "d4fa77711179a0a6d153cf980a72415c5899f35ad037f37bda440de225c83afe",
+      "scripts/server.js": "8b2f6961bd9b9d0af9c7ea3af909d0542c2bafbd6ef5eb65645bba214e774bfa"
+    }
+  },
+  "whisper-cpp": {
+    "source": "plugins/whisper-cpp",
+    "files": {
+      "manifest.json": "3115cedb69eaafed7b8c38ff1b1f53568da1de8629dcf9149ba487650854432e",
+      "scripts/actions.js": "e202f1dd2df7655e9a3e4f384237e04ca51fd95b7718609047a26e8cc3eceaa1"
+    }
+  },
+  "win98-css": {
+    "source": "plugins/win98-css",
+    "files": {
+      "manifest.json": "bf1c8664d6ef13e3ad2622c8b587f3eafa0208116e4294cd98f6490aeb864efe",
+      "scripts/server.js": "6ba3778123f90518c5ca7fc2cd46bfc74c55f518f2f003f75228a1be4fa1fdfc"
+    }
+  },
+  "yesplaymusic": {
+    "source": "plugins/yesplaymusic",
+    "files": {
+      "manifest.json": "b6e4824f6b69bc81b91add5a1a3485980019fa284bfb95127eb81d8d906dc468",
+      "scripts/actions.js": "96ca2827e16d28108e8f3abab5ca2d33103b36693e5ec4e6b967714267db4167"
+    }
+  },
+  "yt-dlp": {
+    "source": "plugins/yt-dlp",
+    "files": {
+      "manifest.json": "a2a6c5df6563c1114e4df2e4e5d2343efae5598b7216dd1530c9c3e7d2c7ed85",
+      "scripts/actions.js": "3fe3b8d396a9e4390331213e1081539599bdcaf5886a0923a03fc95965c32735"
+    }
+  },
+  "ai-assistant": {
+    "source": "workspaces/AI\u52a9\u624b",
+    "files": {
+      "manifest.json": "8272ba5117560e8ec52f30ffadd72f49e0aed3770613682a29a918387f4a83e6",
+      "open-ai.ps1": "a302d56e1f03127c74c8ec0d78fb21ce43b7e8f3f4020b9bd1cb060f3caf3b5e"
+    }
+  },
+  "custom-portal": {
+    "source": "workspaces/\u5e94\u7528\u95e8\u6237",
+    "files": {
+      "manifest.json": "d15c6e2a82558fe0a5927c73f7a560ea7d8fef945b605865d9f1c685e08b380b",
+      "ui/index.html": "626478221ff8dafe893b7638c0c8f4e8848581c299bffb7d6923a29783bd99c3"
+    }
+  },
+  "\u8def\u5f84\u793a\u4f8b": {
+    "source": "workspaces/\u8def\u5f84\u793a\u4f8b",
+    "files": {
+      "manifest.json": "5650ab9b9ed2acb13af5a3d73d568926808fde7b88e12971277f3c5ade1ef4ca",
+      "pick-folder.ps1": "443226108c40b98301e760b11138f6eeaff984ca451cbee6183d7b37f0467341"
+    }
+  },
+  "\u9713\u8679\u770b\u677f": {
+    "source": "workspaces/\u9713\u8679\u770b\u677f",
+    "files": {
+      "manifest.json": "4b0d2d078fd22dc5d457666205964b10dde2729e9b8abb5e0375f2ed0b1cca3e",
+      "ui/index.html": "f85a6e67b20da8917b57f93d2f9270a76aeced14e7467e5902b526c5d4bc25e8"
+    }
+  }
+}

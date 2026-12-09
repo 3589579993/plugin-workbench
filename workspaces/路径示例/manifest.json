@@ -1,10 +1,10 @@
 {
-  "name": "路径示例",
+  "name": "Path Examples",
   "icon": "🧭",
-  "description": "演示命令在哪个目录里跑；也演示「路径由脚本自己弹窗去问」的写法",
+  "description": "See where commands run, list package files, or browse a folder.",
   "actions": [
-    { "title": "我在哪个目录里跑", "icon": "📍", "command": "cd" },
-    { "title": "包里有哪些文件", "icon": "📦", "command": "dir /b" },
-    { "title": "选一个文件夹并列内容", "icon": "🗂️", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"pick-folder.ps1\"" }
+    { "id": "0-\u6211\u5728\u54ea\u4e2a\u76ee\u5f55\u91cc\u8dd1", "title": "Show working folder", "icon": "📍", "command": "cd" },
+    { "id": "1-\u5305\u91cc\u6709\u54ea\u4e9b\u6587\u4ef6", "title": "List package files", "icon": "📦", "command": "dir /b" },
+    { "id": "2-\u9009\u4e00\u4e2a\u6587\u4ef6\u5939\u5e76\u5217\u5185\u5bb9", "title": "Choose a folder and list its contents", "icon": "🗂️", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"pick-folder.ps1\"" }
   ]
 }

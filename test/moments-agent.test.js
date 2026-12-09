@@ -576,7 +576,7 @@ test('动作入口：步骤动作通过本机接口执行并原样输出进度�
   try {
     let r = await run('preferences', dir);
     assert.strictEqual(r.code, 1);
-    assert.match(r.out, /引擎没有运行/);
+    assert.match(r.out, /not running/i);
     fs.writeFileSync(path.join(dir, 'engine.json'), JSON.stringify({ port, token: e.token, pid: process.pid }));
     r = await run('preferences', dir);
     assert.strictEqual(r.code, 0, r.out);

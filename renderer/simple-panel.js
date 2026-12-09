@@ -1,90 +1,88 @@
-/**
- * 简洁窗口：把动作的运行过程翻译成普通人看得懂的一行行任务。
- * 上半部分是纯逻辑（可在 Node 里单测），下半部分 mount() 负责画界面。
- */
+/* Builds readable task summaries from action events. */
 (function (global) {
   'use strict';
 
   const MAX_LINES = 500;
-  const svc = (noun, open) => ({ kind: 'service', noun, next: open && { id: open, label: '打开界面' } });
+  const svc = (noun, open) => ({ kind: 'service', noun, next: open && { id: open, label: 'Open interface' } });
   const open = noun => ({ kind: 'open', noun });
   const doing = (verb, noun, extra) => ({ verb, noun, ...extra });
   const list = { expand: true };
-  const scanned = { expand: true, noteFrom: 'first' };   // 第一行就是结论，直接当说明显示
-  // 端口 / 网络类输出是给开发者看的制表行，这里换成人话；认不出的行原样保留
+  const scanned = { expand: true, noteFrom: 'first' };   // The first line is the conclusion.
+  // Format recognized tab-separated network output for the task panel.
   const portLine = l => {
     const c = l.split('\t');
     if (!/^\d+$/.test(c[0]) || c.length < 2) return l;
-    if (c[1] === '空闲') return '端口 ' + c[0] + '：空闲';
-    return '端口 ' + c[0] + '：' + (c[1] === 'LISTEN' ? '被 ' + c[3] + ' 占用' : c[3] + ' 正在连接') + '（' + c[2] + '）';
+    if (/^(?:available|free|\u7a7a\u95f2)$/i.test(c[1])) return 'Port ' + c[0] + ': Free';
+    const state = c[1] === 'LISTEN' ? 'in use by ' + (c[3] || 'an unknown process') : (c[3] || 'Unknown process') + ' is connected';
+    return 'Port ' + c[0] + ': ' + state + ' (' + c[2] + ')';
   };
   const ports = { expand: true, line: portLine };
-  const ip = { expand: true, line: l => { const c = l.split('\t'); return c.length > 1 ? c[0] + '：' + c[1] : l; } };
-  const procs = { expand: true, line: l => { const c = l.split('\t'); return c.length > 2 ? c[1] + '（PID ' + c[0] + '），占用内存 ' + c[2] : l; } };
+  const ip = { expand: true, line: l => { const c = l.split('\t'); return c.length > 1 ? c[0] + ': ' + c[1] : l; } };
+  const procs = { expand: true, line: l => { const c = l.split('\t'); return c.length > 2 ? c[1] + ' (PID ' + c[0] + '), memory: ' + c[2] : l; } };
 
-  /** 各插件的大白话文案。没收录的插件 / 动作自动用清单里的按钮名，见 copyOf()。 */
+  // Built-in action descriptions. External actions use their manifest titles.
   const COPY = {
     'ai-assistant': {
       'ai-claude': open('Claude'), 'ai-deepseek': open('DeepSeek'), 'ai-gemini': open('Gemini'),
-      'ai-doubao': open('豆包'), 'ai-chatgpt': open('ChatGPT'), 'ai-qwen': open('通义千问')
+      'ai-doubao': open('Doubao'), 'ai-chatgpt': open('ChatGPT'), 'ai-qwen': open('Qwen')
     },
     'custom-portal': {
-      'must-home': open('MUST 官网'), 'must-moodle': open('Moodle'), 'must-mail': open('MUST 邮箱'),
-      hint: doing('查看', '使用说明', list)
+      'must-home': open('MUST website'), 'must-moodle': open('Moodle'), 'must-mail': open('MUST email'),
+      hint: doing('View', 'Instructions', list)
     },
-    '路径示例': {
-      '0-我在哪个目录里跑': doing('查看', '所在文件夹'),
-      '1-包里有哪些文件': doing('查看', '包里的文件', list),
-      '2-选一个文件夹并列内容': doing('列出', '文件夹内容', list)
+    '\u8def\u5f84\u793a\u4f8b': {
+      '0-\u6211\u5728\u54ea\u4e2a\u76ee\u5f55\u91cc\u8dd1': doing('View', 'working folder'),
+      '1-\u5305\u91cc\u6709\u54ea\u4e9b\u6587\u4ef6': doing('View', 'package files', list),
+      '2-\u9009\u4e00\u4e2a\u6587\u4ef6\u5939\u5e76\u5217\u5185\u5bb9': doing('List', 'folder contents', list)
     },
-    '霓虹看板': { 'open-computer': open('计算机'), 'show-time': doing('查看', '时间') },
+    '\u9713\u8679\u770b\u677f': { 'open-computer': open('Computer'), 'show-time': doing('View', 'Time') },
     'dev-panel': {
-      'pick-project': doing('选择', '项目文件夹'), overview: doing('查看', '项目概况', list),
-      'git-status': doing('查看', '代码改动', list), 'git-pull': doing('拉取', '最新代码'),
-      'git-log': doing('查看', '最近提交', list), 'git-commit': doing('提交', '改动'),
-      'git-push': doing('推送', '代码'), 'install-deps': doing('安装', '依赖'),
-      'run-tests': doing('运行', '测试'), 'dev-server': svc('开发服务器'),
-      'open-vscode': open('VS Code'), 'open-explorer': open('项目文件夹'), 'open-terminal': open('系统终端')
+      'pick-project': doing('Select', 'Project Folder'), overview: doing('View', 'Project overview', list),
+      'git-status': doing('View', 'Code changes', list), 'git-pull': doing('Pull', 'latest changes'),
+      'git-log': doing('View', 'recent commits', list), 'git-commit': doing('Commit', 'Changes'),
+      'git-push': doing('Push', 'Code'), 'install-deps': doing('Install', 'dependencies'),
+      'run-tests': doing('Run', 'Test'), 'dev-server': svc('Dev server'),
+      'open-vscode': open('VS Code'), 'open-explorer': open('Project Folder'), 'open-terminal': open('System Terminal')
     },
     'port-process': {
-      'common-ports': doing('查看', '常用端口', ports), 'query-port': doing('查询', '端口', ports),
-      'kill-by-port': doing('释放', '端口'), 'dev-processes': doing('查看', '开发相关进程', procs),
-      'kill-by-pid': doing('结束', '进程'), 'local-ip': doing('查看', '本机 IP 地址', ip)
+      'common-ports': doing('View', 'common ports', ports), 'query-port': doing('Look up', 'Port', ports),
+      'kill-by-port': doing('Release', 'Port'), 'dev-processes': doing('View', 'development processes', procs),
+      'kill-by-pid': doing('End', 'Process'), 'local-ip': doing('View', 'IP address', ip)
     },
     'moments-agent': {
-      'import-phone': doing('从手机导入', '照片'), 'import-folder': doing('导入', '照片'),
-      'pick-photos': doing('挑选', '照片'), 'color-grade': doing('给照片', '调色'),
-      layout: doing('给照片', '排版'), 'write-caption': doing('写', '文案', list),
-      export: doing('导出', '发布包'), preferences: doing('查看', '我的偏好', list),
-      'ai-settings': doing('查看', 'AI 设置', list), engine: svc('朋友圈助手'),
-      'engine-info': { hidden: true }          // 界面自动发起的后台探测，用户不需要看到
+      'import-phone': doing('Import from phone', 'photos'), 'import-folder': doing('Import', 'photos'),
+      'pick-photos': doing('Select', 'photos'), 'color-grade': doing('Edit', 'photo colors'),
+      layout: doing('Edit', 'photo layout'), 'write-caption': doing('Write', 'caption', list),
+      export: doing('Export', 'Release package'), preferences: doing('View', 'preferences', list),
+      'ai-settings': doing('View', 'AI Settings', list), engine: svc('Moments Assistant'),
+      'engine-info': { hidden: true }          // The interface automatically initiates back-office detection, and the user does not need to see it.
     },
     czkawka: {
-      'pick-dir': doing('设置', '扫描文件夹'), dup: doing('扫描', '重复文件', scanned),
-      big: doing('查找', '超大文件', scanned), 'similar-img': doing('查找', '相似照片', scanned),
-      'empty-dirs': doing('查找', '空文件夹', scanned), 'empty-files': doing('查找', '空文件', scanned),
-      broken: doing('检测', '损坏文件', scanned), 'delete-dup': doing('清理', '重复文件', { noteFrom: 'last' }),
-      version: doing('查看', '清理工具状态', scanned)
+      'pick-dir': doing('Settings', 'Scan Folders'), dup: doing('Scan', 'duplicate files', scanned),
+      big: doing('Find', 'large files', scanned), 'similar-img': doing('Find', 'similar photos', scanned),
+      'empty-dirs': doing('Find', 'empty folders', scanned), 'empty-files': doing('Find', 'empty files', scanned),
+      broken: doing('Check', 'damaged files', scanned), 'delete-dup': doing('Clean up', 'duplicate files', { noteFrom: 'last' }),
+      version: doing('View', 'cleanup tool status', scanned)
     },
     'whisper-cpp': {
-      'transcribe-zh': doing('转写', '录音', { next: { id: 'open-output', label: '打开结果' } }),
-      'transcribe-srt': doing('生成', '字幕', { next: { id: 'open-output', label: '打开结果' } }),
-      'transcribe-auto': doing('转写', '录音', { next: { id: 'open-output', label: '打开结果' } }),
-      'demo-sample': doing('转写', '示例音频', { next: { id: 'open-output', label: '打开结果' } }),
-      'open-output': open('转写结果文件夹'), 'change-model': doing('更换', '语音模型', { noteFrom: 'last' }), 'default-model': doing('恢复', '内置模型')
+      'transcribe-zh': doing('Transcribe', 'audio', { next: { id: 'open-output', label: 'Open results' } }),
+      'transcribe-srt': doing('Generate', 'Subtitles', { next: { id: 'open-output', label: 'Open results' } }),
+      'transcribe-auto': doing('Transcribe', 'audio', { next: { id: 'open-output', label: 'Open results' } }),
+      'demo-sample': doing('Transcribe', 'sample audio', { next: { id: 'open-output', label: 'Open results' } }),
+      'open-output': open('transcript folder'), 'change-model': doing('Change', 'speech model', { noteFrom: 'last' }), 'default-model': doing('Restore', 'bundled model')
     },
     ezbookkeeping: {
-      start: svc('记账面板', 'open-ui'), 'open-ui': open('记账面板'),
-      'open-browser': open('记账面板'), 'open-data': open('账本文件夹')
+      start: svc('Accounting dashboard', 'open-ui'), 'open-ui': open('Accounting dashboard'),
+      'open-browser': open('Accounting dashboard'), 'open-data': open('ledger folder')
     },
     wallos: {
-      start: svc('订阅管家', 'open-ui'), 'open-ui': open('订阅管家'),
-      'open-browser': open('订阅管家'), 'open-data': open('账单文件夹')
+      start: svc('Subscription Manager', 'open-ui'), 'open-ui': open('Subscription Manager'),
+      'open-browser': open('Subscription Manager'), 'open-data': open('billing folder')
     },
     'pixel-agents': {
-      start: svc('像素办公室', 'open-ui'), 'open-ui': open('像素办公室'), 'open-browser': open('像素办公室')
+      start: svc('Pixel Office', 'open-ui'), 'open-ui': open('Pixel Office'), 'open-browser': open('Pixel Office')
     },
-    yesplaymusic: { launch: open('YesPlayMusic'), reveal: open('应用所在文件夹'), info: doing('查看', '版本说明', list) }
+    yesplaymusic: { launch: open('YesPlayMusic'), reveal: open('application folder'), info: doing('View', 'version details', list) }
   };
 
   function copyOf(uid, title, mode) {
@@ -93,25 +91,26 @@
     const hit = (Object.hasOwn(COPY, ws) && Object.hasOwn(COPY[ws], id)) ? COPY[ws][id] : null;
     if (hit) return hit;
     if (mode === 'service') return { kind: 'service', noun: title };
-    const m = /^打开\s*(.+)$/.exec(title || '');
-    return m ? open(m[1]) : { noun: title || '任务' };
+    const m = /^(?:Open\s+|\u6253\u5f00\s*)(.+)$/i.exec(title || '');
+    return m ? open(m[1]) : { noun: title || 'Task' };
   }
 
-  /** 去掉颜色代码、分隔线、引擎自述等对普通人没用的内容，留下能读的行 */
+  // Remove terminal control codes and noisy diagnostic lines.
   function cleanLines(text) {
     return String(text)
       .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/[⁦-⁩]/g, '')
       .split('\n').map(l => l.replace(/^.*\r(?=.)/, '').replace(/\s+$/, ''))
       .filter(l => l.trim() && !/^[-─=\s]{4,}$/.test(l) && !/^-{5,}/.test(l))
-      .filter(l => !/^(Results of searching|\(Before optimizations|Properly saved to file|whisper_|ggml_|提示：|↳)/.test(l.trim()))
-      .map(l => l.replace(/^\s*(\[OK\]|\[警告\]|✓|▸)\s*/, '').replace(/\t/g, '   '));
+      .filter(l => !/^(Results of searching|\(Before optimizations|Properly saved to file|whisper_|ggml_|\u63d0\u793a：|↳)/.test(l.trim()))
+      .map(l => l.replace(/^\s*(\[OK\]|\[\u8b66\u544a\]|✓|▸)\s*/, '').replace(/\t/g, '   '));
   }
 
-  const READY = /\[OK\]|引擎已经在运行|已就绪|已启动|https?:\/\/(localhost|127\.0\.0\.1)|listening on/i;
-  const CANCELLED = /^\s*[（(]?已取消/;
+  const FAILURE = /^\s*\[(?:FAIL|ERROR|\u5931\u8d25)\]\s*/i;
+  const READY = /\[OK\]|\u5f15\u64ce\u5df2\u7ecf\u5728\u8fd0\u884c|\u5df2\u5c31\u7eea|\u5df2\u542f\u52a8|https?:\/\/(localhost|127\.0\.0\.1)|listening on|service is ready|already running|service started/i;
+  const CANCELLED = /^\s*[\uff08(]?(?:Cancelled|Canceled|\u5df2\u53d6\u6d88)/i;
 
   function createModel() {
-    let tasks = [];          // 新的在前；每个动作只留最近一次
+    let tasks = [];          // New in front; only last action
     const byRun = new Map();
     let seq = 0;
 
@@ -121,7 +120,7 @@
     }
     function make(info, state) {
       return put({ key: 't' + (++seq), uid: info.uid, wsId: info.wsId, wsName: info.wsName || '',
-        copy: copyOf(info.uid, info.title, info.mode), title: info.title || '任务', state, text: '', failText: '',
+        copy: copyOf(info.uid, info.title, info.mode), title: info.title || 'Task', state, text: '', failText: '',
         ready: false, runId: null, expanded: null, webOnly: !!info.webOnly });
     }
     return {
@@ -153,13 +152,13 @@
       notice(text, ok) {
         put({ key: 't' + (++seq), uid: 'notice:' + text, notice: true, title: text.replace(/^[✓✗]\s*/, ''),
           state: ok ? 'done' : 'failed', text: '', wsId: null, copy: {} });
-        // 提示类只留最近 5 条，别把任务挤没了
+        // The tip class only leaves the nearest five. Don't crowd out the task.
         const keep = new Set(tasks.filter(t => t.notice).slice(0, 5));
         tasks = tasks.filter(t => !t.notice || keep.has(t));
       },
       toggle(key) { const t = tasks.find(x => x.key === key); if (t) t.expanded = !describe(t).expanded; },
       clear() { tasks = tasks.filter(t => t.state === 'running'); },
-      /** 当前插件的排在前面；同组里进行中的在最上面 */
+      /*:: The current plugin is in front; the same group is running at the top */
       visible(wsId) {
         const rank = t => (t.wsId === wsId || t.notice ? 0 : 2) + (t.state === 'running' ? 0 : 1);
         return tasks.filter(t => !t.copy.hidden).map((t, i) => [t, i])
@@ -172,44 +171,47 @@
         const running = n(t => t.state === 'running') - live;
         const failed = n(t => t.state === 'failed');
         const parts = [];
-        if (running) parts.push(running + ' 个进行中');
-        if (live) parts.push(live + ' 个服务正在运行');
-        if (failed) parts.push(failed + ' 个没完成');
-        return { text: parts.join('，') || (seen.length ? '全部任务已结束' : ''), running: running + live, failed, total: seen.length };
+        if (running) parts.push(running + ' running');
+        if (live) parts.push(live + (live === 1 ? ' service running' : ' services running'));
+        if (failed) parts.push(failed + ' failed');
+        return { text: parts.join(', ') || (seen.length ? 'All tasks finished' : ''), running: running + live, failed, total: seen.length };
       }
     };
   }
 
-  /** 一条任务 → 界面上要显示的标题、说明、结果与可用按钮 */
+  // Prepare the title, details, and controls for a task row.
   function describe(t) {
     if (t.notice) return { icon: t.state, title: t.title, note: '', lines: [], expanded: false };
     const { kind, verb, noun, next } = t.copy;
     const s = t.state;
     const lines = cleanLines(t.copy.line ? [...new Set(t.text.split('\n').map(t.copy.line))].join('\n') : t.text);
     const last = lines[lines.length - 1] || '';
+    const action = verb ? verb + ' ' + noun : noun;
     let title;
     if (kind === 'service') {
-      title = s === 'running' ? (t.ready ? noun + '正在运行' : '正在启动' + noun)
-        : s === 'failed' ? noun + '没能启动' : s === 'stopped' ? noun + '已关闭' : (READY.test(t.text) ? noun + '已在运行' : noun + '已结束');
+      if (s === 'running') title = t.ready ? noun + ' is running' : 'Starting ' + noun;
+      else if (s === 'failed') title = 'Could not start ' + noun;
+      else if (s === 'done' && READY.test(t.text)) title = noun + ' is running';
+      else title = noun + ' stopped';
     } else if (kind === 'open') {
-      title = s === 'running' ? '正在打开 ' + noun : s === 'failed' ? noun + ' 没能打开'
-        : s === 'done' ? noun + ' 已打开' : '已取消打开 ' + noun;
-    } else if (verb) {
-      title = (s === 'running' ? '正在' : s === 'failed' ? '没能' : s === 'done' ? '已' : '已取消') + verb + noun;
+      const labels = { running: 'Opening ', failed: 'Could not open ', done: 'Opened ', stopped: 'Stopped opening ', cancelled: 'Cancelled opening ' };
+      title = labels[s] + noun;
     } else {
-      title = { running: '正在进行：', failed: '没能完成：', done: '已完成：', stopped: '已停止：', cancelled: '已取消：' }[s] + noun;
+      const labels = { running: 'In progress: ', failed: 'Failed: ', done: 'Completed: ', stopped: 'Stopped: ', cancelled: 'Cancelled: ' };
+      title = labels[s] + action;
     }
-    if (s === 'stopped' && kind !== 'service') title = '已停止' + (kind === 'open' ? '打开 ' + noun : verb ? verb + noun : '：' + noun);
 
     let note;
-    const reason = t.failText || (lines.find(l => /^\s*\[失败\]/.test(l)) || '').replace(/^\s*\[失败\]\s*/, '');
-    if (s === 'running') note = kind === 'service' ? (t.ready ? '用完后点“停止”关闭' : '请稍等，准备好后会在这里告诉你') : '请稍等，完成后会在这里告诉你';
-    else if (s === 'failed') note = reason || '可以再试一次，或查看原因';
-    else if (s === 'stopped') note = '你停止了这个任务';
-    else if (s === 'cancelled') note = '你取消了这个任务';
-    else if (kind === 'open' || !lines.length) note = '已完成';
+    const reason = t.failText || (lines.find(l => FAILURE.test(l)) || '').replace(FAILURE, '');
+    if (s === 'running') note = kind === 'service'
+      ? (t.ready ? 'Select Stop to shut down the service.' : 'Waiting for the service to start…')
+      : 'Results will appear here.';
+    else if (s === 'failed') note = reason || 'Try again or view the error details.';
+    else if (s === 'stopped') note = 'You stopped this task.';
+    else if (s === 'cancelled') note = 'You cancelled this task.';
+    else if (kind === 'open' || !lines.length) note = 'Completed';
     else if (t.copy.noteFrom) note = t.copy.noteFrom === 'first' ? lines[0] : last;
-    else note = lines.length === 1 ? last : '共 ' + lines.length + ' 行结果';
+    else note = lines.length === 1 ? last : lines.length + ' lines of output';
 
     const showLines = s === 'done' && kind !== 'open' && lines.length > 1 ? (t.copy.noteFrom === 'first' ? lines.slice(1) : lines) : [];
     const expanded = showLines.length > 0 && (t.expanded === null ? !!t.copy.expand : t.expanded);
@@ -220,7 +222,7 @@
     };
   }
 
-  /* ───────────────────────── 界面 ───────────────────────── */
+  /* – ... — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — */
   const PATHS = {
     running: 'M8 2a6 6 0 1 1-6 6', done: 'M3.5 8.5l3 3 6-7', failed: 'M8 3.5v5.5M8 12.2v.1',
     stopped: 'M5 5h6v6H5z', cancelled: 'M5 5h6v6H5z', live: 'M8 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z'
@@ -234,7 +236,7 @@
     let view = 'simple', isOpen = true, timer = null, lastSig = '';
     const store = {
       get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch { /* 存储不可用时仅当前窗口有效 */ } }
+      set(k, v) { try { localStorage.setItem(k, v); } catch { /* The current window only works when storage is not available */ } }
     };
     const el = (tag, cls, text) => {
       const e = doc.createElement(tag);
@@ -267,13 +269,13 @@
       const wsId = deps.currentWsId();
       const sum = model.summary();
       $('panelSummary').textContent = sum.text;
-      $('barText').textContent = sum.text || '没有正在进行的任务';
+      $('barText').textContent = sum.text || 'No ongoing task';
       $('panelBar').dataset.state = sum.failed ? 'failed' : sum.running ? 'running' : 'idle';
       $('btnStopAll').classList.toggle('hidden', !sum.running && view === 'simple');
 
       const rows = model.visible(wsId).map(t => [t, describe(t)]);
       const sig = JSON.stringify([wsId, deps.hint(), rows.map(([t, d]) => [t.key, d])]);
-      if (sig === lastSig) return;       // 没变化就不重画，免得丢焦点和滚动位置
+      if (sig === lastSig) return;       // You don't rewrite until you change, so you don't lose focus and scrolling positions.
       lastSig = sig;
 
       const box = $('simpleList');
@@ -282,13 +284,13 @@
       box.textContent = '';
       if (!rows.length) {
         const e = el('div', 'sp-empty');
-        e.append(el('b', '', '还没有任务'), el('span', '', deps.hint()));
+        e.append(el('b', '', 'No tasks yet'), el('span', '', deps.hint()));
         box.appendChild(e);
       }
       let headed = false;
       for (const [t, d] of rows) {
         const other = !t.notice && t.wsId !== wsId;
-        if (other && !headed) { headed = true; box.appendChild(el('div', 'sp-group', wsId ? '其他插件' : '各插件的任务')); }
+        if (other && !headed) { headed = true; box.appendChild(el('div', 'sp-group', wsId ? 'Other Plugins' : 'Tasks for each plugin')); }
         const row = el('div', 'sp-row');
         row.dataset.uid = t.uid;
         row.dataset.state = t.state;
@@ -297,10 +299,10 @@
         const note = [other ? t.wsName : '', d.note].filter(Boolean).join(' · ');
         if (note) { const n = el('div', 'sp-note', note); n.title = note; txt.appendChild(n); }
         row.append(icon(d.icon), txt);
-        if (d.lines.length) row.appendChild(button(d.expanded ? '收起结果' : '查看结果', 'ghost', t.key + ':x', () => { model.toggle(t.key); render(); }));
-        if (d.canExplain) row.appendChild(button('查看原因', 'ghost', t.key + ':why', () => setView('terminal')));
-        if (d.canRetry) row.appendChild(button('再试一次', 'primary', t.key + ':retry', () => deps.run(t.wsId, t.uid)));
-        if (d.canStop) row.appendChild(button('停止', 'ghost', t.key + ':stop', () => deps.stop(t.runId)));
+        if (d.lines.length) row.appendChild(button(d.expanded ? 'Put the results away' : 'View Results', 'ghost', t.key + ':x', () => { model.toggle(t.key); render(); }));
+        if (d.canExplain) row.appendChild(button('View Reasons', 'ghost', t.key + ':why', () => setView('terminal')));
+        if (d.canRetry) row.appendChild(button('Try again.', 'primary', t.key + ':retry', () => deps.run(t.wsId, t.uid)));
+        if (d.canStop) row.appendChild(button('Stop', 'ghost', t.key + ':stop', () => deps.stop(t.runId)));
         if (d.next) row.appendChild(button(d.next.label, 'primary', t.key + ':next', () => deps.runSibling(t.wsId, d.next.id)));
         box.appendChild(row);
         if (d.expanded) box.appendChild(el('pre', 'sp-result', d.lines.join('\n')));

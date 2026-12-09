@@ -1,16 +1,16 @@
 {
   "id": "vibe-kanban",
-  "name": "Vibe Kanban 多 Agent 看板",
+  "name": "Vibe Kanban, Agent. Watch the board.",
   "icon": "📌",
-  "description": "像 Trello 看板一样管理多个并发 Coding Agent（Claude Code、Codex、Gemini CLI），任务流转与代码 Diff 一目了然，内置原生引擎开箱即用",
+  "description": "Like a trello viewing board, managing multiple co-distributions (Claude Code, Codex, Gemini CLI), task flow and code, Diff sees it, and the built-in primary engine is open.",
   "version": "0.1.48",
   "permissions": ["exec"],
   "storeId": "vibe-kanban",
   "repo": "BloopAI/vibe-kanban",
   "homepage": "https://github.com/BloopAI/vibe-kanban",
   "actions": [
-    { "id": "start", "title": "启动 Vibe Kanban 服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "内嵌打开多 Agent 看板", "icon": "🌐", "command": "http://127.0.0.1:18370", "web": "http://127.0.0.1:18370" },
-    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "start", "title": "Start Vibe Kanban service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
+    { "id": "open-ui", "title": "Embedded open many Agent viewers", "icon": "🌐", "command": "http://127.0.0.1:18370", "web": "http://127.0.0.1:18370" },
+    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

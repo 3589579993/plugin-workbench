@@ -8,7 +8,7 @@ const Imaging = (() => {
       img.crossOrigin = 'anonymous';           // 引擎返回 CORS 头，canvas 才能读像素
       img.decoding = 'async';
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('图片无法解码'));
+      img.onerror = () => reject(new Error('Image could not decode'));
       img.src = url;
     });
   }
@@ -29,7 +29,7 @@ const Imaging = (() => {
     g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
   }
   function toJpeg(canvas, q = 0.9) {
-    return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('JPEG 编码失败')), 'image/jpeg', q));
+    return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('JPEG encoding failed')), 'image/jpeg', q));
   }
 
   /** 预筛指标：清晰度（拉普拉斯方差）、过暗/过曝占比、平均亮度、64 位差值哈希 */
@@ -139,10 +139,10 @@ const Imaging = (() => {
     return tiles;
   }
   const TEMPLATES = {
-    grid2x2: { name: '田字格（4 张）', n: 4, cells: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]] },
-    bigLeft: { name: '左大右小（3 张）', n: 3, cells: [[0, 0, .62, 1], [.62, 0, .38, .5], [.62, .5, .38, .5]] },
-    strip3: { name: '三联竖条（3 张）', n: 3, cells: [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]] },
-    topBig: { name: '上大下三（4 张）', n: 4, cells: [[0, 0, 1, .6], [0, .6, 1 / 3, .4], [1 / 3, .6, 1 / 3, .4], [2 / 3, .6, 1 / 3, .4]] }
+    grid2x2: { name: 'Fonts (4 sheets)', n: 4, cells: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]] },
+    bigLeft: { name: 'Small Left Big Right (3 Sheets)', n: 3, cells: [[0, 0, .62, 1], [.62, 0, .38, .5], [.62, .5, .38, .5]] },
+    strip3: { name: 'Triple verticals (3 pieces)', n: 3, cells: [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]] },
+    topBig: { name: 'Top and Bottom 3 (4 pieces)', n: 4, cells: [[0, 0, 1, .6], [0, .6, 1 / 3, .4], [1 / 3, .6, 1 / 3, .4], [2 / 3, .6, 1 / 3, .4]] }
   };
   async function renderCollage(urls, template, params, size = 2048, gap = 8) {
     const t = TEMPLATES[template] || TEMPLATES.grid2x2;

@@ -9,7 +9,7 @@ window.mountSplugin = (openCandidate, openInstalled) => {
   const stop = document.getElementById('spluginStop');
   const reset = document.getElementById('spluginReset');
   const status = document.getElementById('spluginStatus');
-  const ready = '本地模型 · Qwen3-4B';
+  const ready = 'Local model · Qwen3-4B';
   let busy = false;
   let context = [];
   let lastSearch = null;
@@ -27,7 +27,7 @@ window.mountSplugin = (openCandidate, openInstalled) => {
     empty.classList.add('hidden');
     const row = element('article', 'splugin-message ' + role);
     const bubble = element('div', 'splugin-bubble', text);
-    row.append(element('div', 'splugin-author', role === 'user' ? '你' : 'Splugin'), bubble);
+    row.append(element('div', 'splugin-author', role === 'user' ? 'You' : 'Splugin'), bubble);
     messages.appendChild(row);
     scrollToLatest();
     return bubble;
@@ -38,15 +38,15 @@ window.mountSplugin = (openCandidate, openInstalled) => {
     const title = element('strong', '', repo.name + ' · ' + repo.license);
     const detail = element('p', 'splugin-repo-detail', repo.description);
     const controls = element('div', 'splugin-repo-controls');
-    const source = element('button', 'btn small', '查看仓库');
-    const inspect = element('button', 'btn small', '检查适配');
+    const source = element('button', 'btn small', 'View repository');
+    const inspect = element('button', 'btn small', 'Check compatibility');
     const state = element('div', 'splugin-repo-status');
     state.setAttribute('role', 'status');
     source.type = inspect.type = 'button';
     source.onclick = () => window.wb.openExternal(repo.url);
     inspect.onclick = async () => {
       inspect.disabled = true;
-      state.textContent = '我正在检查仓库的版本、许可证和入口…';
+      state.textContent = 'Checking the repository revision, license, and entry point…';
       try {
         const result = await window.wb.spluginGitHubInspect(repo.name);
         if (!result.ok) {
@@ -54,14 +54,14 @@ window.mountSplugin = (openCandidate, openInstalled) => {
           return;
         }
         const plan = result.value;
-        state.textContent = plan.explanation + ' 提交 ' + plan.revision.slice(0, 10) + ' · ' + plan.files + ' 个源文件。';
-        const install = element('button', 'btn small primary', '下载安装');
+        state.textContent = plan.explanation + ' · Commit ' + plan.revision.slice(0, 10) + ' · ' + plan.files + ' source files.';
+        const install = element('button', 'btn small primary', 'Download and install');
         install.type = 'button';
         controls.append(install);
         inspect.hidden = true;
         install.onclick = async () => {
           install.disabled = true;
-          state.textContent = '我正在下载固定版本、校验文件并安装工作区…';
+          state.textContent = 'Downloading the pinned revision, checking files, and installing the workspace…';
           try {
             const completed = await window.wb.spluginGitHubInstall(plan.token);
             if (!completed.ok) {
@@ -70,19 +70,19 @@ window.mountSplugin = (openCandidate, openInstalled) => {
               install.remove();
               return;
             }
-            state.textContent = '我已安装「' + completed.value.name + '」到工作区。';
-            install.textContent = '打开工作区';
+            state.textContent = 'Installed ' + completed.value.name + ' in Workbench.';
+            install.textContent = 'Open workspace';
             install.disabled = false;
             install.onclick = () => openInstalled(completed.value.id);
           } catch (_) {
-            state.textContent = '安装中断，请重新检查适配。';
+            state.textContent = 'Installation was interrupted. Check compatibility again.';
             inspect.hidden = false;
             install.remove();
           }
           scrollToLatest();
         };
       } catch (_) {
-        state.textContent = '我暂时无法检查这个仓库，请重试。';
+        state.textContent = 'Could not check this repository. Try again.';
       } finally {
         inspect.disabled = false;
         scrollToLatest();
@@ -100,7 +100,7 @@ window.mountSplugin = (openCandidate, openInstalled) => {
     if (output.action === 'answer') {
       const bubble = message('assistant', output.message);
       if (output.workspaceId) {
-        const button = element('button', 'splugin-match', '打开 Word 转 PDF');
+        const button = element('button', 'splugin-match', 'Open Word to PDF');
         button.type = 'button';
         button.onclick = () => openInstalled(output.workspaceId);
         bubble.append(button);
@@ -110,28 +110,28 @@ window.mountSplugin = (openCandidate, openInstalled) => {
     }
     if (output.action === 'clarify') {
       message('assistant', output.question);
-      context.push('Splugin：' + output.question);
+      context.push('Splugin: ' + output.question);
       return;
     }
 
     lastSearch = output;
     const bubble = message('assistant');
     bubble.append(element('p', '', githubOnly
-      ? '可以。我用刚才的需求在 GitHub 查找开源仓库。'
-      : '我整理了这些检索条件，并查询了商城和 GitHub。'));
+      ? 'Searching GitHub for open-source projects using your previous request.'
+      : 'I used these requirements to search the Plugin Store and GitHub.'));
     const keywords = element('div', 'splugin-keywords');
     for (const keyword of output.keywords) keywords.append(element('span', '', keyword));
     bubble.append(keywords);
     if (output.must_have.length) {
       const conditions = element('ul');
       for (const condition of output.must_have) conditions.append(element('li', '', condition));
-      bubble.append(element('h3', '', '必选条件'), conditions);
+      bubble.append(element('h3', '', 'Required features'), conditions);
     }
     if (!githubOnly && !matches.length) {
-      bubble.append(element('p', '', '商城中暂无匹配项。'));
+      bubble.append(element('p', '', 'No matches in the Plugin Store.'));
     }
     if (matches.length) {
-      bubble.append(element('h3', '', '商城候选'));
+      bubble.append(element('h3', '', 'Plugin Store matches'));
       for (const item of matches) {
         const button = element('button', 'splugin-match', item.name);
         button.type = 'button';
@@ -140,11 +140,11 @@ window.mountSplugin = (openCandidate, openInstalled) => {
         bubble.append(button);
       }
     }
-    bubble.append(element('h3', '', 'GitHub 开源候选'));
+    bubble.append(element('h3', '', 'Open-source GitHub matches'));
     if (githubError) bubble.append(element('p', '', github.length
-      ? '实时搜索未完成，下面是我已知且已适配的仓库。' + githubError
-      : '我暂时没能访问 GitHub。' + githubError));
-    if (!githubError && !github.length) bubble.append(element('p', '', '我没有找到许可证明确的匹配仓库。'));
+      ? 'Live search failed. Previously verified repositories are shown below. ' + githubError
+      : 'Could not reach GitHub. ' + githubError));
+    if (!githubError && !github.length) bubble.append(element('p', '', 'No matching repositories with a clear license were found.'));
     for (const repo of github) bubble.append(repositoryCard(repo));
     scrollToLatest();
   }
@@ -165,18 +165,18 @@ window.mountSplugin = (openCandidate, openInstalled) => {
     message('user', text);
     input.value = '';
     busy = true;
-    status.textContent = '正在理解需求并查找插件…';
+    status.textContent = 'Searching for plugins…';
     renderControls();
     try {
       const result = await window.wb.spluginAsk({ text, context: context.slice(-4), lastSearch });
       if (result.ok) {
-        context = [...context.slice(-3), '用户：' + text];
+        context = [...context.slice(-3), 'User: :' + text];
         renderReply(result);
       } else {
         message('error', result.error);
       }
     } catch (_) {
-      message('error', '无法连接本地模型，请重试。');
+      message('error', 'Could not connect to the local model. Try again.');
     } finally {
       busy = false;
       status.textContent = ready;
@@ -194,9 +194,9 @@ window.mountSplugin = (openCandidate, openInstalled) => {
   };
   stop.onclick = async () => {
     stop.disabled = true;
-    status.textContent = '正在停止…';
+    status.textContent = 'Stopping…';
     try { await window.wb.spluginStop(); }
-    catch (_) { status.textContent = '停止失败，可以重试。'; stop.disabled = false; }
+    catch (_) { status.textContent = 'Could not stop the search. Try again.'; stop.disabled = false; }
   };
   reset.onclick = () => {
     context = [];

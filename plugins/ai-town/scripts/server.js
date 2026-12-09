@@ -20,12 +20,12 @@ function probeLocalAgents() {
   try { ps = execSync('ps -axo comm=', { encoding: 'utf8', timeout: 1500 }); } catch (_) {}
   const low = ps.toLowerCase();
   return [
-    { id: 'claude', name: 'Claude', role: '架构师', spriteRow: 0, online: /claude/.test(low), thought: '正在审阅代码与上下文' },
-    { id: 'ollama', name: 'Ollama', role: '本地模型', spriteRow: 1, online: /ollama/.test(low), thought: '随时待命离线推理' },
-    { id: 'codex', name: 'Codex', role: '工程师', spriteRow: 2, online: /codex|node/.test(low), thought: '正在构建插件与跑测试' },
-    { id: 'gemini', name: 'Gemini', role: '研究员', spriteRow: 3, online: /gemini|electron/.test(low), thought: '分析工作台生态与方案' },
-    { id: 'whisper', name: 'Whisper', role: '速记员', spriteRow: 4, online: /whisper/.test(low), thought: '随时准备离线语音转写' },
-    { id: 'python', name: 'PyAgent', role: '自动化', spriteRow: 5, online: /python/.test(low), thought: '巡检网页监控与脚本任务' }
+    { id: 'claude', name: 'Claude', role: 'Architect', spriteRow: 0, online: /claude/.test(low), thought: 'Reading code and context' },
+    { id: 'ollama', name: 'Ollama', role: 'Local Model', spriteRow: 1, online: /ollama/.test(low), thought: 'Stand by to get off the line of reasoning.' },
+    { id: 'codex', name: 'Codex', role: 'Engineer', spriteRow: 2, online: /codex|node/.test(low), thought: 'Build plugins and running tests' },
+    { id: 'gemini', name: 'Gemini', role: 'Fellows', spriteRow: 3, online: /gemini|electron/.test(low), thought: 'Ecology and programme of the analytical desk' },
+    { id: 'whisper', name: 'Whisper', role: 'Stenographer.', spriteRow: 4, online: /whisper/.test(low), thought: 'Stand by for offline voice rewrite.' },
+    { id: 'python', name: 'PyAgent', role: 'Automation', spriteRow: 5, online: /python/.test(low), thought: 'Inspection web monitoring and scripting tasks' }
   ];
 }
 
@@ -41,11 +41,11 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] AI Town 像素小镇已在运行：' + URL);
+    console.log('[OK] AI Town Pixels Town is running:' + URL);
     return;
   }
 
@@ -71,8 +71,8 @@ sdk.main(async () => {
     server.listen(PORT, '127.0.0.1', resolve);
   });
 
-  console.log('[OK] AI Town 像素小镇已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开像素小镇」即可观看并互动；点「■ 停止」关闭服务。');
+  console.log('[OK] AI Town Pixel Town is ready:' + URL);
+  console.log('Nintendo: Click on \"Pixels town open in   \" to watch and interact; dot \"   stop\" off.');
 
   const quit = () => { server.close(); process.exit(process.exitCode || 0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

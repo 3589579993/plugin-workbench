@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Snowflakes 圣诞/冬日飘雪背景</title>
+<title>Snowflakes Christmas/winter snowfall background</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{min-height:100vh;background:linear-gradient(180deg,#0b192c 0%,#152c4a 55%,#1e3a5f 100%);color:#f0f9ff;
@@ -21,18 +21,18 @@
 </head>
 <body>
 <div class="panel">
-  <h1>❄️ Snowflakes 圣诞/冬日飘雪背景</h1>
-  <p>基于官方构建的 <code>snowflakes.min.js</code>，可实时调节雪花密度、风速与夜空配色</p>
+  <h1>Snowflakes Christmas/winter snowfall background</h1>
+  <p>Based on official structure <code>snowflakes.min.js</code>, real-time adjustable snowflake density, wind speed and night sky color</p>
   <div class="grid">
-    <label>雪花数量 <span id="vCount">75</span><input id="rCount" type="range" min="15" max="180" value="75"></label>
-    <label>下落速度 <span id="vSpeed">1.2</span><input id="rSpeed" type="range" min="0.4" max="3.0" step="0.2" value="1.2"></label>
-    <label>雪花尺寸 <span id="vSize">22</span><input id="rSize" type="range" min="10" max="42" value="22"></label>
+    <label>Snowflakes <span id="vCount">75</span><input id="rCount" type="range" min="15" max="180" value="75"></label>
+    <label>Deposition Speed <span id="vSpeed">1.2</span><input id="rSpeed" type="range" min="0.4" max="3.0" step="0.2" value="1.2"></label>
+    <label>Snowflake size <span id="vSize">22</span><input id="rSize" type="range" min="10" max="42" value="22"></label>
   </div>
   <div class="btns">
-    <button onclick="setTheme('linear-gradient(180deg,#0b192c,#1e3a5f)','#e0f2fe')">🌌 静谧冬夜</button>
-    <button onclick="setTheme('linear-gradient(180deg,#1f0d16,#4a1525)','#fde68a')">🎄 圣诞暖红</button>
-    <button onclick="setTheme('linear-gradient(180deg,#06241d,#0f4c3a)','#ecfdf5')">🌲 松林初雪</button>
-    <button onclick="toggleWind()">💨 切换微风</button>
+    <button onclick="setTheme('linear-gradient(180deg,#0b192c,#1e3a5f)','#e0f2fe')">♪ Quiet winter night ♪</button>
+    <button onclick="setTheme('linear-gradient(180deg,#1f0d16,#4a1525)','#fde68a')">♪ ♪ ♪ ♪ Christmas is warm and red ♪</button>
+    <button onclick="setTheme('linear-gradient(180deg,#06241d,#0f4c3a)','#ecfdf5')">♪ The first snow in the pine forest ♪</button>
+    <button onclick="toggleWind()">Xiaotun, switch the breeze.</button>
   </div>
 </div>
 <script src="snowflakes.min.js"></script>

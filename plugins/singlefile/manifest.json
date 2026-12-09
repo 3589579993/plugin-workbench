@@ -1,16 +1,16 @@
 {
   "id": "singlefile",
-  "name": "SingleFile 网页离线剪藏",
+  "name": "SingleFile Web Page Offline Scissors",
   "icon": "🗂️",
-  "description": "输入任意网页链接（公众号、攻略、文档、订单页），一键压缩打包成单个完整离线 HTML 文件永久归档，内置 single-file-cli 开箱即用",
+  "description": "Enter any web link (public number, outline, document, purchase order page), a key to wrap into a permanent archive of a single complete offline HTML file, and an internal single-file-cli open box.",
   "version": "2.0.0",
   "permissions": ["exec"],
   "storeId": "singlefile",
   "repo": "gildas-lormeau/SingleFile",
   "homepage": "https://github.com/gildas-lormeau/SingleFile",
   "actions": [
-    { "id": "clip-url", "title": "剪藏网页为离线 HTML", "icon": "🗂️", "script": "scripts/actions.js", "args": ["clip-url"] },
-    { "id": "open-dir", "title": "打开离线剪藏档案库", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"] },
-    { "id": "list-clips", "title": "查看已剪藏网页列表", "icon": "📋", "script": "scripts/actions.js", "args": ["list-clips"] }
+    { "id": "clip-url", "title": "Cutting Web Pages Offline HTML", "icon": "🗂️", "script": "scripts/actions.js", "args": ["clip-url"] },
+    { "id": "open-dir", "title": "Open the offline scissor archive.", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"] },
+    { "id": "list-clips", "title": "View the list of clipped pages", "icon": "📋", "script": "scripts/actions.js", "args": ["list-clips"] }
   ]
 }

@@ -4,14 +4,14 @@
 
 Invoke-Main {
     [void](Get-CurrentProject)
-    [void](Require-PackageJson '安装依赖')
+    [void](Require-PackageJson 'Install Dependencies')
     $pm = Get-PackageManager
     $exe = Require-PackageManager $pm.Name
-    Write-Host "包管理器：$($pm.Name)（$($pm.Reason)）"
+    Write-Host "Package Manager:$($pm.Name)（$($pm.Reason)）"
 
     Write-Section "$($pm.Name) install"
     $code = Invoke-Native { & $exe install }
     Write-Host ''
-    if ($code -ne 0) { Exit-Fail "依赖安装失败（退出码 $code）" '' '看上面的输出找原因；常见的是网络问题，可以换国内镜像，例如 npm config set registry https://registry.npmmirror.com' }
-    Write-Ok '依赖安装完成'
+    if ($code -ne 0) { Exit-Fail "Dependency installation failed (exit code $code)" '' 'Check the installation output for details.' }
+    Write-Ok 'Reliance on installation completed'
 }

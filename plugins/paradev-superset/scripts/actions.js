@@ -12,12 +12,12 @@ async function installApp(bundle) {
   const staging = await fs.promises.mkdtemp(path.join(path.dirname(bundle), '.download-'));
   try {
     const archive = path.join(staging, 'Paradev.zip');
-    console.log('正在下载 Paradev 官方应用包…');
+    console.log('Downloading Paradev official application package...');
     await sdk.run('/usr/bin/curl', ['--fail', '--location', '--retry', '2', '--retry-all-errors',
       '--connect-timeout', '20', '--max-time', '300', '--output', archive, RELEASE]);
     const hash = createHash('sha256');
     for await (const chunk of fs.createReadStream(archive)) hash.update(chunk);
-    if (hash.digest('hex') !== SHA256) throw new Error('Paradev 下载文件的 SHA-256 校验失败');
+    if (hash.digest('hex') !== SHA256) throw new Error('Paradev downloading SHA-256 failed to verify');
 
     await sdk.run('/usr/bin/ditto', ['-x', '-k', archive, staging]);
     const extracted = path.join(staging, 'Paradev.app');
@@ -34,19 +34,19 @@ sdk.main(async () => {
   const installed = fs.existsSync(bundle);
   if (cmd === 'info') {
     console.log('Paradev v' + VERSION + '（macOS Apple Silicon）');
-    console.log(installed ? '本地应用包：' + bundle : '首次启动时下载并验证官方应用包');
+    console.log(installed ? 'Local application package:' + bundle : 'Download and authenticate official application packages on first startup');
     return;
   }
   if (process.platform !== 'darwin' || process.arch !== 'arm64') {
-    throw new Error('此插件需要 Apple Silicon macOS');
+    throw new Error('This plugin needs Apple Silicon macos');
   }
   if (cmd === 'reveal') {
-    if (!installed) throw new Error('请先点击「启动 Paradev」下载官方应用包');
+    if (!installed) throw new Error('Please click on \"Start Paradev\" to download the official application package.');
     await sdk.run('/usr/bin/open', ['-R', bundle]);
     return;
   }
-  if (cmd !== 'launch') throw new Error('未知操作：' + cmd);
+  if (cmd !== 'launch') throw new Error('Unknown operation:' + cmd);
   if (!installed) await installApp(bundle);
   await sdk.run('/usr/bin/open', [bundle]);
-  console.log('已向 macOS 发送 Paradev 启动请求');
+  console.log('Sending Paradev startup request to macos');
 });

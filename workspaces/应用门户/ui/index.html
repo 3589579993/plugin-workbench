@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>应用门户</title>
+<title>App Portal</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -70,39 +70,39 @@
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>应用门户 <span style="font-weight:400;color:var(--muted);font-size:13px">自定义学校 / 企业入口</span></h1>
-    <p>澳科大同学可以直接用下面的示例；其他学校或企业填写名称和网址，创建后会出现在左侧列表里。</p>
+    <h1>App Portal <span style="font-weight:400;color:var(--muted);font-size:13px">Custom schools / enterprise entrances</span></h1>
+    <p>Open one of the MUST examples below, or add a site to the sidebar.</p>
   </div>
 
   <div class="example">
-    <div class="example-head"><b>🏫 澳科大学生示例</b><span>MUST 官网 / Moodle 登录 / 学生邮箱，点一下用浏览器打开</span></div>
+    <div class="example-head"><b>Macao University of Science and Technology</b><span>Open the university website, Moodle, or student email in your browser.</span></div>
     <div class="ex-grid">
-      <button class="ex-btn" type="button" data-action="must-home"><span class="eic">🏫</span><span class="etx">MUST 官网</span></button>
-      <button class="ex-btn" type="button" data-action="must-moodle"><span class="eic">🔑</span><span class="etx">Moodle 登录</span></button>
-      <button class="ex-btn" type="button" data-action="must-mail"><span class="eic">✉</span><span class="etx">MUST 邮箱</span></button>
+      <button class="ex-btn" type="button" data-action="must-home"><span class="eic">🏫</span><span class="etx">MUST Network of Officials</span></button>
+      <button class="ex-btn" type="button" data-action="must-moodle"><span class="eic">🔑</span><span class="etx">Modele Login</span></button>
+      <button class="ex-btn" type="button" data-action="must-mail"><span class="eic">✉</span><span class="etx">MUST Mailbox</span></button>
     </div>
   </div>
 
-  <div class="list-head" style="margin-top:0">创建自己的入口</div>
+  <div class="list-head" style="margin-top:0">Create your own portal</div>
   <form id="form">
     <div class="row">
-      <label>名称</label>
-      <input id="name" maxlength="40" placeholder="例如：Huawei 登录 / 我的学校" autocomplete="off">
+      <label>Name</label>
+      <input id="name" maxlength="40" placeholder="For example: Huawei login/ my school" autocomplete="off">
     </div>
     <div class="row">
-      <label>网址</label>
+      <label>Website</label>
       <input id="url" placeholder="https://moodle.example.edu" autocomplete="off" spellcheck="false">
     </div>
     <div class="row small">
-      <label>图标</label>
+      <label>Icon</label>
       <input id="icon" maxlength="4" value="🌐" autocomplete="off">
-      <button id="create" type="submit">创建新页面</button>
+      <button id="create" type="submit">Create a new page</button>
     </div>
     <div id="status" class="status"></div>
   </form>
 
-  <div class="list-head">我创建的页面 <span id="count"></span></div>
-  <div id="list" class="list"><div class="empty">还没有自定义页面，先在上方创建一个。</div></div>
+  <div class="list-head">Page I created <span id="count"></span></div>
+  <div id="list" class="list"><div class="empty">There is no custom page, first create it above.</div></div>
 </div>
 
 <script>
@@ -127,7 +127,7 @@
     $('count').textContent = mine.length ? '(' + mine.length + ')' : '';
     const list = $('list');
     if (!mine.length) {
-      list.innerHTML = '<div class="empty">还没有自定义页面，先在上方创建一个。</div>';
+      list.innerHTML = '<div class="empty">There is no custom page, first create it above.</div>';
       return;
     }
     list.innerHTML = '';
@@ -143,7 +143,7 @@
       info.className = 'info';
       const nm = document.createElement('div');
       nm.className = 'nm';
-      nm.textContent = w.name || '(未命名)';
+      nm.textContent = w.name || '(unnamed)';
       const ds = document.createElement('div');
       ds.className = 'ds';
       ds.textContent = w.description || '';
@@ -152,7 +152,7 @@
       const open = document.createElement('button');
       open.className = 'open';
       open.type = 'button';
-      open.textContent = '打开';
+      open.textContent = 'Open';
       open.onclick = () => post({ type: 'select-workspace', workspaceId: w.id });
 
       row.append(ic, info, open);
@@ -166,13 +166,13 @@
     let url = $('url').value.trim();
     const icon = $('icon').value.trim() || '🌐';
 
-    if (!name) { setStatus('请填写页面名称', false); return; }
-    if (!url) { setStatus('请填写网址', false); return; }
+    if (!name) { setStatus('Please fill in the page name', false); return; }
+    if (!url) { setStatus('Please fill out the website.', false); return; }
     if (!/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
-    if (!/^https?:\/\//i.test(url)) { setStatus('只支持 http/https 网址', false); return; }
+    if (!/^https?:\/\//i.test(url)) { setStatus('Only http/https web sites are supported', false); return; }
 
     $('create').disabled = true;
-    setStatus('正在创建…', true);
+    setStatus('Creating...', true);
     post({ type: 'create-workspace', name: name, url: url, icon: icon });
   });
 
@@ -200,11 +200,11 @@
     } else if (msg.type === 'create-result') {
       $('create').disabled = false;
       if (msg.ok && msg.workspace) {
-        setStatus('已创建：' + msg.workspace.name + '，左侧栏已出现新页面。', true);
+        setStatus('Created:' + msg.workspace.name + ', a new page appears in the left bar.', true);
         $('name').value = '';
         $('url').value = '';
       } else {
-        setStatus(msg.error || '创建失败', false);
+        setStatus(msg.error || 'Failed to create', false);
       }
     }
   });

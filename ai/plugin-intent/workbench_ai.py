@@ -14,12 +14,11 @@ MODEL_PATH = ROOT / "models" / "qwen3-4b"
 OLLAMA_MODEL = "qwen3:4b"
 SPLIT_SIZES = {"train": 80, "validation": 20, "test": 20}
 SYSTEM_PROMPT = (
-    "你是 Workbench 插件检索助手。只输出包含 action、keywords、must_have、question 的 JSON 对象。"
-    "需求足够明确时，action 为 search，keywords 是简短的检索词数组，优先使用英文技术词；"
-    "must_have 是用户明确提出的必要条件的中文数组，保留格式、数值、限制和禁止项；"
-    "可选偏好不属于必要条件，未提到的条件不要自行添加。此时 question 为 null。"
-    "若缺少关键信息或强制条件冲突，action 为 clarify，两个数组都为空，"
-    "question 是一句具体的中文澄清问题。不要指定仓库，也不要执行安装或其他操作。"
+    "You help users find Workbench plugins. Return a JSON object with action, keywords, must_have, and question. "
+    "For a clear request, use search with short keywords and explicit requirements. Set question to null. "
+    "Keep formats, numbers, limits, and exclusions. Treat optional preferences as optional. "
+    "If information is missing or requirements conflict, use clarify with empty arrays and one specific question. "
+    "Write every string value in English. Do not name repositories or perform actions."
 )
 OUTPUT_SCHEMA = {
     "type": "object",

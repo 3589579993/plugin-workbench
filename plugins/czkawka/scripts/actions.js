@@ -22,16 +22,16 @@ function saveDir(dir) {
 async function ensureDir() {
   let dir = readDir();
   if (dir) return dir;
-  dir = await sdk.request('folder', { title: '选择要扫描的文件夹' });
+  dir = await sdk.request('folder', { title: 'Select Folder to Scan' });
   if (!dir) { sdk.cancelled(); return ''; }
   saveDir(dir);
-  console.log('✓ 已记住扫描目录：' + dir);
+  console.log('*Remember scanned directory:' + dir);
   return dir;
 }
 
 function ensureBin() {
   if (!fs.existsSync(BIN)) {
-    throw new Error('未找到内置 czkawka_cli 引擎：' + BIN);
+    throw new Error('No built-in czkawka_cli engine found:' + BIN);
   }
   try { fs.chmodSync(BIN, 0o755); } catch (_) {}
 }
@@ -64,7 +64,7 @@ async function findDuplicates(dir) {
 
 const MAX_SHOWN = 100;
 function size(n) {
-  for (const unit of ['字节', 'KB', 'MB', 'GB']) {
+  for (const unit of ['Bytes', 'KB', 'MB', 'GB']) {
     if (n < 1000 || unit === 'GB') return (unit === '字节' ? n : n.toFixed(1)) + ' ' + unit;
     n /= 1000;
   }
@@ -75,7 +75,7 @@ function short(dir, file) {
   try { base = fs.realpathSync(dir); } catch (_) {}
   for (const root of [base, dir]) {
     const rel = path.relative(root, file);
-    if (!rel) return '（这个文件夹本身）';
+    if (!rel) return '(This folder itself)';
     if (rel.split(path.sep)[0] !== '..' && !path.isAbsolute(rel)) return rel;
   }
   return file;
@@ -83,17 +83,17 @@ function short(dir, file) {
 function show(headline, blocks) {
   console.log(headline);
   for (const b of blocks.slice(0, MAX_SHOWN)) console.log(b);
-  if (blocks.length > MAX_SHOWN) console.log('还有 ' + (blocks.length - MAX_SHOWN) + ' 项没有列出');
+  if (blocks.length > MAX_SHOWN) console.log('And... ' + (blocks.length - MAX_SHOWN) + ' Item not listed');
 }
 function showDuplicates(dir, groups) {
   const extra = groups.reduce((n, g) => n + g.length - 1, 0);
   const bytes = groups.reduce((n, g) => n + (g.length - 1) * g[0].size, 0);
-  show(extra ? '找到 ' + extra + ' 个重复文件，清理后可腾出 ' + size(bytes) : '没有发现重复文件',
-    groups.map((g, i) => '第 ' + (i + 1) + ' 组：' + g.length + ' 个文件相同，每个 ' + size(g[0].size) + '\n' +
+  show(extra ? 'Found it. ' + extra + ' A duplicate file, clean up and free. ' + size(bytes) : 'No duplicates found',
+    groups.map((g, i) => 'Rule ' + (i + 1) + ' Group:' + g.length + ' Each file is the same. ' + size(g[0].size) + '\n' +
       g.map(f => '  · ' + short(dir, f.path)).join('\n')));
   return extra;
 }
-const BROKEN = { Image: '图片打不开', Archive: '压缩包打不开', Audio: '音频打不开', PDF: 'PDF 打不开', Pdf: 'PDF 打不开', Video: '视频打不开' };
+const BROKEN = { Image: 'The picture won\'t open.', Archive: 'I can\'t open the compressor.', Audio: 'The audio won\'t turn on.', PDF: 'PDF can\'t open.', Pdf: 'PDF can\'t open.', Video: 'The video won\'t open.' };
 
 /** 文件和扫描时相比有没有变过（确认框可能开了很久） */
 function unchanged(f) {
@@ -106,16 +106,16 @@ sdk.main(async () => {
   ensureBin();
 
   if (cmd === 'pick-dir') {
-    const dir = await sdk.request('folder', { title: '选择 Czkawka 扫描目录' });
+    const dir = await sdk.request('folder', { title: 'Select Czkawka Scan Directory' });
     if (!dir) return sdk.cancelled();
     saveDir(dir);
-    console.log('✓ 已设置当前扫描目录：' + dir);
+    console.log('* Current scanned directory set up:' + dir);
     return;
   }
 
   if (cmd === 'version') {
-    console.log('清理工具版本：' + (/\d[\d.]*/.exec(sdk.capture(BIN, ['--version'])) || ['未知'])[0]);
-    console.log('当前扫描目录：' + (readDir() || '（尚未选择，请先点「选择扫描目录」）'));
+    console.log('Cleanup tool version:' + (/\d[\d.]*/.exec(sdk.capture(BIN, ['--version'])) || ['Unknown'])[0]);
+    console.log('Current scanned directory:' + (readDir() || '(No choice yet. Please click \"Scan Directory\" first)'));
     return;
   }
 
@@ -127,41 +127,41 @@ sdk.main(async () => {
     showDuplicates(dir, await findDuplicates(dir));
   } else if (cmd === 'big') {
     const list = await report('big', dir, ['-n', '30']);
-    show(list.length ? '最大的 ' + list.length + ' 个文件' : '没有找到文件', list.map(f => at(f) + '（' + size(f.size) + '）'));
+    show(list.length ? 'Largest ' + list.length + ' File' : 'File not found', list.map(f => at(f) + '（' + size(f.size) + '）'));
   } else if (cmd === 'similar-img') {
     const groups = await report('image', dir);
-    show(groups.length ? '找到 ' + groups.length + ' 组相似照片' : '没有发现相似照片',
-      groups.map((g, i) => '第 ' + (i + 1) + ' 组\n' + g.map(f => at(f) + '（' + f.width + '×' + f.height + '，' + size(f.size) + '）').join('\n')));
+    show(groups.length ? 'Found it. ' + groups.length + ' Group Similar Photos' : 'No similar photos found.',
+      groups.map((g, i) => 'Rule ' + (i + 1) + ' Group\n' + g.map(f => at(f) + '（' + f.width + '×' + f.height + '，' + size(f.size) + '）').join('\n')));
   } else if (cmd === 'empty-dirs') {
     const list = await report('empty-folders', dir);
-    show(list.length ? '找到 ' + list.length + ' 个空文件夹' : '没有发现空文件夹', list.map(at));
+    show(list.length ? 'Found it. ' + list.length + ' Cannot initialise Evolution\'s mail component.' : 'No empty folder found', list.map(at));
   } else if (cmd === 'empty-files') {
     const list = await report('empty-files', dir);
-    show(list.length ? '找到 ' + list.length + ' 个空文件' : '没有发现空文件', list.map(at));
+    show(list.length ? 'Found it. ' + list.length + ' An empty file' : 'No empty files found', list.map(at));
   } else if (cmd === 'broken') {
     const list = await report('broken', dir);
-    show(list.length ? '找到 ' + list.length + ' 个可能损坏的文件' : '没有发现损坏的文件',
-      list.map(f => at(f) + '（' + (Object.keys(f.errors || {}).map(k => BROKEN[k]).find(Boolean) || '文件打不开') + '）'));
+    show(list.length ? 'Found it. ' + list.length + ' A potentially damaged document.' : 'No damage found.',
+      list.map(f => at(f) + '（' + (Object.keys(f.errors || {}).map(k => BROKEN[k]).find(Boolean) || 'The file won\'t open.') + '）'));
   } else if (cmd === 'delete-dup') {
     const groups = await findDuplicates(dir);
     const total = showDuplicates(dir, groups);
     if (!total) return;
     const ok = await sdk.request('confirm', {
-      title: '确认清理重复文件',
-      message: '文件夹「' + dir + '」里有 ' + total + ' 个重复文件。每组保留最早的一份，其余移到废纸篓（可以恢复）。确认继续？'
+      title: 'Confirm clean-up duplicate files',
+      message: 'Folder' + dir + 'There\'s something in it. ' + total + ' A duplicate document. Each group retains the first one and the rest is moved to the scrap paper (recoverable). Confirming continuation?'
     });
     if (!ok) return sdk.cancelled();
     let moved = 0;
     for (const [keep, ...rest] of groups) {
       for (const f of rest) {
-        if (!unchanged(keep) || !unchanged(f)) { console.log('文件有变动，已跳过：' + f.path); continue; }
+        if (!unchanged(keep) || !unchanged(f)) { console.log('Changed file Skipped:' + f.path); continue; }
         try { await sdk.request('trash', { path: f.path }); moved++; }
-        catch (error) { console.log('没能移走：' + f.path + '（' + error.message + '）'); }
+        catch (error) { console.log('Unable to remove:' + f.path + '（' + error.message + '）'); }
       }
     }
-    if (moved < total) throw new Error('已移走 ' + moved + ' 个，还有 ' + (total - moved) + ' 个没能移到废纸篓');
-    console.log('✓ 已把 ' + moved + ' 个重复文件移到废纸篓，需要时可以恢复。');
+    if (moved < total) throw new Error('Moved ' + moved + ' One, and... ' + (total - moved) + ' One that didn\'t move to the scrap paper.');
+    console.log('♪ Already got it ♪ ' + moved + ' A duplicate file is moved to the scrap paper and can be restored if required.');
   } else {
-    throw new Error('未知操作：' + cmd);
+    throw new Error('Unknown operation:' + cmd);
   }
 });

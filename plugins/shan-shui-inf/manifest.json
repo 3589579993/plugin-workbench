@@ -1,8 +1,8 @@
 {
   "id": "shan-shui-inf",
-  "name": "Shan Shui 无限中国水墨山水长卷",
+  "name": "Shan Shui Infinity Chinese Ink Mountain Water Roll",
   "icon": "⛰️",
-  "description": "纯算法实时生成的永无止境中国水墨山水长卷，支持左右滚动探索远山松柏扁舟与一键导出 SVG 画卷",
+  "description": "A permanent Chinese ink mountain roll produced by pure algorithms in real time, supporting the right-hand rolling exploration of the long mountain pine cane and a key to export SVG paintings",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -16,7 +16,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Shan Shui 无限中国水墨山水长卷 本地预览服务",
+      "title": "Start Shan Shui's Infinite Chinese Ink Mountain Water Rolls Local Preview Service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -26,7 +26,7 @@
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

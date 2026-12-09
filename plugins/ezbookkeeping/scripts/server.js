@@ -48,31 +48,31 @@ sdk.main(async () => {
 
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
 
   if (cmd === 'open-data') {
     const { dataDir } = prepareConfig();
     await sdk.request('openPath', { path: dataDir });
-    console.log('已打开账本数据目录：' + dataDir);
+    console.log('Open account data directory:' + dataDir);
     return;
   }
 
   if (await ping()) {
-    console.log('[OK] ezBookkeeping 服务已在运行：' + URL);
-    console.log('请直接点击「🌐 内嵌打开记账面板」使用。');
+    console.log('[OK] ezBookkeeeping service is already running:' + URL);
+    console.log('Please click directly on the   e embedded open account panel to use.');
     return;
   }
 
   if (!fs.existsSync(BIN)) {
-    throw new Error('未找到内置 ezbookkeeping 引擎：' + BIN);
+    throw new Error('No built-in ezbook keeping engine found:' + BIN);
   }
   try { fs.chmodSync(BIN, 0o755); } catch (_) {}
 
   const { dataDir, confPath } = prepareConfig();
-  console.log('正在启动 ezBookkeeping 记账服务（内置 Go 引擎 + SQLite）…');
-  console.log('账本数据目录：' + dataDir);
+  console.log('Starting ezBookkeeeping billing service (internal Go engine + SQLite)...');
+  console.log('Accounts data directory:' + dataDir);
 
   const child = spawn(BIN, ['server', 'run', '--conf-path', confPath], {
     cwd: APP_DIR,
@@ -100,13 +100,13 @@ sdk.main(async () => {
   let ready = false;
   for (let i = 0; i < 40; i++) {
     if (await ping()) { ready = true; break; }
-    if (exited) throw new Error('服务刚启动就退出了，请点“查看原因”看具体报错');
+    if (exited) throw new Error('The service is out of service as soon as it starts. Please check the reasons for the error.');
     await new Promise(r => setTimeout(r, 300));
   }
-  if (!ready) throw new Error('ezBookkeeping 启动超时，请检查端口 ' + PORT + ' 是否被占用');
+  if (!ready) throw new Error('Check the port for the timeout for the ezBookkeeeping startup. ' + PORT + ' Whether or not occupied');
 
-  console.log('[OK] ezBookkeeping 已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开记账面板」即可在工作台内使用；点本卡片「■ 停止」关闭服务。');
+  console.log('[OK] ezBookkeeeping ready:' + URL);
+  console.log('Nintendo: Clicking on the \"   e inline open account panel \" to be used on the workbench; point card \"    Stop \" closes the service.');
 
   await new Promise((resolve) => child.on('exit', resolve));
 });

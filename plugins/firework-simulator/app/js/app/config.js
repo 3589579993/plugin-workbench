@@ -4,13 +4,13 @@
 	const config = {
 		storageKey: "cm_fireworks_data",
 		storageVersion: "1.0",
-		defaultWords: Object.freeze(["新年快乐", "平安喜乐", "万事顺意"]),
+		defaultWords: Object.freeze(["Happy New Year", "Peace and joy", "Best wishes"]),
 		defaultBackground: Object.freeze({
 			// `image` 使用图片地址。`style` 使用完整背景样式。
 			mode: "none",
 			value: "",
 		}),
-		wordFontFamily: "Gabriola,华文琥珀",
+		wordFontFamily: "Gabriola, Georgia, serif",
 		wordPointDensity: 3,
 		wordFontSizeMin: 60,
 		wordFontSizeMax: 130,
@@ -74,52 +74,52 @@
 		}),
 		helpContent: Object.freeze({
 			shellType: {
-				header: "烟花类型",
-				body: "你要放的烟花类型。选择随机，可以保持当前作品原本的组合节奏。",
+				header: "Fireworks Type",
+				body: "The type of fireworks you want to put on. Select randomly, you can keep the current work in a combined rhythm.",
 			},
 			shellSize: {
-				header: "烟花大小",
-				body: "烟花越大，绽放范围越大，对设备性能的压力也越高。",
+				header: "Firework Size",
+				body: "The larger the fireworks, the larger the scope of the bloom, the higher the pressure on equipment performance.",
 			},
 			quality: {
-				header: "画质",
-				body: "画质越高，粒子数量越多。设备吃力时直接降低画质。",
+				header: "Quality",
+				body: "The higher the quality, the larger the number of particles.",
 			},
 			skyLighting: {
-				header: "照亮天空",
-				body: "控制烟花爆炸时对背景的照亮强度。",
+				header: "Light the sky.",
+				body: "Controls the intensity of the lighting of the background when the fireworks explode.",
 			},
 			scaleFactor: {
-				header: "缩放",
-				body: "调整观察距离。数值越小，看到的烟花越完整。",
+				header: "Zoom",
+				body: "Adjusts the distance of observation. The smaller the value, the more complete the fireworks you see.",
 			},
 			wordShell: {
-				header: "文字烟花",
-				body: "默认关闭。开启后，系统会稳定触发文字烟花，不再依赖随机概率。",
+				header: "Text fireworks",
+				body: "Default closes. When turned on, the system stabilizes the text fireworks and no longer relies on random probability.",
 			},
 			autoLaunch: {
-				header: "自动放烟花",
-				body: "开启后自动连续放烟花。关闭后只能通过点击屏幕发射。",
+				header: "Automatic fireworks",
+				body: "Launch fireworks automatically. With this off, click the screen to launch them.",
 			},
 			finaleMode: {
-				header: "同时放更多的烟花",
-				body: "开启后会在自动发射阶段加密节奏。",
+				header: "More fireworks at the same time",
+				body: "Launches fireworks more frequently in automatic mode.",
 			},
 			hideControls: {
-				header: "隐藏控制按钮",
-				body: "隐藏顶部按钮，保留更干净的观看画面。",
+				header: "Hide Control Buttons",
+				body: "Hide the top button and keep a cleaner view of the image.",
 			},
 			fullscreen: {
-				header: "全屏",
-				body: "切换浏览器全屏模式。",
+				header: "Full Screen",
+				body: "Toggles the browser fullscreen mode.",
 			},
 			longExposure: {
-				header: "保留烟花的火花",
-				body: "保留更长的拖尾痕迹。",
+				header: "Keep the fireworks.",
+				body: "Keep longer drag trails.",
 			},
 			background: {
-				header: "自定义背景",
-				body: "支持输入图片地址，也支持输入 `url(...)` 或 `linear-gradient(...)` 这类背景样式。网页端背景优先于代码默认背景。",
+				header: "Custom Background",
+				body: "Supports the input of a picture address, and also supports the input of `url(...) \' or `linear-gradient(...) \' styles. The webend background prevails over the default code background.",
 			},
 		}),
 		helpNodeMap: Object.freeze({

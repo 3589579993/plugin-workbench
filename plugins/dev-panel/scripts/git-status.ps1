@@ -7,6 +7,6 @@ Invoke-Main {
     Assert-GitRepo
     Write-Section 'git status -sb'
     $code = Git-Run @('status', '-sb')
-    if ($code -ne 0) { Exit-Fail 'git status 执行失败' }
-    if ((Get-GitChanges).Count -eq 0) { Write-Ok '工作区是干净的，没有未提交的改动' }
+    if ($code -ne 0) { Exit-Fail 'git status failed' }
+    if ((Get-GitChanges).Count -eq 0) { Write-Ok 'The workspace was clean and there were no unsubmitted changes.' }
 }

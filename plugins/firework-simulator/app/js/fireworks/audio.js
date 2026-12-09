@@ -159,7 +159,7 @@ const soundManager = {
 
 		const source = this.sources[type];
 		if (!source) {
-			throw new Error(`不存在声音类型: ${type}`);
+			throw new Error(`No sound type: ${type}`);
 		}
 
 		this.ensureContext();

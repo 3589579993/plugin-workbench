@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>可插件化工作台</title>
+<title>Plugin Workbench</title>
 <link rel="stylesheet" href="splugin.css">
 <script>
   const THEME_STORAGE_KEY = 'ui.theme';
@@ -10,33 +10,27 @@
     if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
       document.documentElement.dataset.theme = 'dark';
     }
-  } catch { /* 存储不可用时使用浅色外观。 */ }
+  } catch { /* Use Light appearance when storage is not available. */ }
   try {
     if (localStorage.getItem('ui.nav') === 'horizontal') {
       document.documentElement.dataset.nav = 'horizontal';
     }
-  } catch { /* 存储不可用时默认左侧竖排。 */ }
+  } catch { /* Saves Sidebar on the left side of Default when not available. */ }
 </script>
 <style>
-  /* ═══════════════════════════════════════════════════════════════
-     视觉：暖白简约（参考 Exa Dashboard）
-     · 暖白画布 + 米灰侧栏，黑白灰做层次
-     · 衬线品牌字 + 无衬线正文 + 等宽代码
-     · 卡片圆角、细边框、轻阴影；代码块始终深色
-     · 左下角胶囊开关一键切换浅色 / 深色
-     ═══════════════════════════════════════════════════════════════ */
+  /* Visual: warm white breech apparel (Reference Exa Dashboard) + warm white canvas + rice ash sidebar, black and gray as level * line brand + unlined text + wide code + card round corner, thin border, light shadow; code block always with a toggleLight / Dark key to the bottom left corner capsule switch */
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --primary:#18181B;             /* 主强调色：浅色模式用近黑 */
+    --primary:#18181B;             /* Main emphasis on color: Light mode in near black */
     --text:#18181B;
     --muted:#71717A;
     --dim:#A1A1AA;
     --line:#E6E4DF;
-    --canvas:#F9F8F6;              /* 暖白画布 */
+    --canvas:#F9F8F6;              /* Warm and white canvas. */
     --panel:#FFFFFF;
-    --soft:#EFECE6;                /* 悬停 / 药丸底色 */
-    --surface-muted:#F4F3F0;       /* 侧栏 */
-    --console-bg:#FFFFFF;          /* 浅色模式下输出区为纯白 */
+    --soft:#EFECE6;                /* Suspended / Drug Bottom Color */
+    --surface-muted:#F4F3F0;       /* Sidebar */
+    --console-bg:#FFFFFF;          /* Light mode output area is pure white */
     --console-text:#18181B;
     --workspace-active:#EAE8E3;
     --primary-solid:#18181B;
@@ -104,13 +98,13 @@
   ::-webkit-scrollbar-thumb:hover{background:var(--dim)}
   .app{display:flex;flex-direction:column;height:100vh}
 
-  /* ── 顶栏 ── */
+  /* ─ ~ Top Bar ~ */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:13px 20px;background:var(--canvas);border-bottom:1px solid var(--line);flex:none}
   .brand{display:flex;align-items:baseline;gap:12px;color:var(--text);min-width:0}
   .brand-name{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1;
     letter-spacing:-.025em}
-  .brand-cn{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.14em;
+  .brand-subtitle{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.14em;
     text-transform:uppercase;white-space:nowrap}
   .ver{font-family:var(--mono);font-size:10px;font-weight:400;color:var(--muted);
     background:var(--soft);border:1px solid transparent;padding:3px 8px;border-radius:999px;
@@ -122,7 +116,7 @@
   .badge-real::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--ok);
     box-shadow:0 0 0 3px var(--ok-bg)}
 
-  /* ── 按钮 ── */
+  /* ─ Buttons ─ ─ */
   .btn{background:var(--panel);border:1px solid var(--line);color:var(--text);
     padding:7px 14px;border-radius:999px;cursor:pointer;font-size:12.5px;font-family:inherit;
     transition:.16s;white-space:nowrap;box-shadow:var(--shadow)}
@@ -137,24 +131,23 @@
 
   .body{display:flex;flex:1;min-height:0}
 
-  /* ── 可拖动的分界线（像 VS Code 那样：拖它改面板大小）
-       设计：不占空间、不加泛光；平时就是一条 1px 浅灰细线，悬停/拖动时变科技蓝 ── */
+  /* — --- dragable dividing lines (like VS Code: drag to resize panels) Design: no space, no light; normal time is a 1px light gray line, blue for suspension/trawl — */
   .gutter{flex:none;position:relative;background:transparent;z-index:2}
-  .gutter::before{content:"";position:absolute}          /* 透明的"命中区"，让细线也好抓 */
+  .gutter::before{content:"";position:absolute}          /* It's a transparent hit zone. Let's get a line. */
   .gutter::after{content:"";position:absolute;background:transparent;transition:background .12s}
 
-  .g-v{width:0;cursor:col-resize}                         /* 侧栏与内容区之间（不占宽度）*/
+  .g-v{width:0;cursor:col-resize}                         /* Sidebar and Content Area (no width)*/
   .g-v::before{top:0;bottom:0;left:-4px;width:8px}
-  .g-v::after{top:0;bottom:0;left:-1px;width:1px}         /* 侧栏本来有右边框，这条只在悬停时替换它 */
+  .g-v::after{top:0;bottom:0;left:-1px;width:1px}         /* The sidebar used to have a right-hand frame, and this one will replace it only when it stops. */
 
-  .g-h{height:8px;margin:-18px 0;cursor:row-resize}       /* 内容区与输出区之间：留 8px 间隙（负外边距抵消 .main 的 18px gap）*/
+  .g-h{height:8px;margin:-18px 0;cursor:row-resize}       /* Between content and output areas: leave 8px gap (18px Gap for .main offset)*/
   .g-h::before{left:0;right:0;top:-3px;height:14px}
-  .g-h::after{left:0;right:0;top:3px;height:1px;background:var(--line)}   /* 平时：1px 浅灰，正好落在两块面板正中间 */
+  .g-h::after{left:0;right:0;top:3px;height:1px;background:var(--line)}   /* Usually: 1px light ash, right between two panels */
 
-  .gutter:hover::after,.gutter.active::after{background:var(--primary)}   /* 悬停/拖动：变蓝，不加泛光 */
+  .gutter:hover::after,.gutter.active::after{background:var(--primary)}   /* Suspend/draw: Blue, without light */
   body.resizing{user-select:none;cursor:inherit}
 
-  /* ── 左侧：工作区列表（宿主专有） ── */
+  /* — - Left: Workspace list (host-specific) - */
   .sidebar{width:var(--sidebar-w,232px);flex:none;background:var(--surface-muted);border-right:1px solid var(--line);
     padding:18px 13px 14px;display:flex;flex-direction:column;gap:5px;overflow:hidden;
     transition:background-color .2s,box-shadow .18s,border-color .18s}
@@ -192,7 +185,7 @@
   .side-foot .side-path:hover{border-color:var(--dim);background:var(--soft)}
   .side-foot .side-hint{margin-top:8px;font-size:10.5px;color:var(--dim);line-height:1.6}
 
-  /* 左下角：浅色 / 深色一键切换（胶囊开关） */
+  /* Bottom left corner: Light / Dark key Toggle (capule switch) */
   .side-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
   .side-theme-label{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -211,7 +204,7 @@
   .theme-switch.on .icon-sun{display:none}
   .theme-switch.on .icon-moon{display:block}
 
-  /* ── 插件导航布局：左侧竖排 / 顶部横排 ── */
+  /* --Plus navigation layout: Left Sidebar/ Top Top - */
   #btnNavMode{display:inline-flex;align-items:center;gap:6px}
   .nav-ico svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;
     stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -248,33 +241,33 @@
     border-left:1px solid var(--line);gap:8px}
   :root[data-nav="horizontal"] .side-theme-label span{display:none}
 
-  /* 窄窗口：先让品牌副标题与运行状态退让，保证刷新/窗口按钮始终可见 */
-  @media (max-width:1180px){ .brand-cn{display:none} }
+  /* Keep refresh and window controls visible at narrow widths. */
+  @media (max-width:1180px){ .brand-subtitle{display:none} }
   @media (max-width:980px){ .badge-real{display:none} }
 
-  /* ── 主区：内容区（插件声明的区域，和输出面板用同一套"面板"语言） ── */
+  /* - Main area: Content area (the area declared by the plugin and the output panel in the same set of "Panel" languages) - */
   .main{flex:1;display:flex;flex-direction:column;gap:16px;padding:20px 24px;min-width:0;min-height:0}
   .panel{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
     border-radius:var(--radius);overflow:hidden;min-height:220px;flex:1 1 auto;box-shadow:var(--shadow)}
-    /* ↑ min-height：保证内容区至少能完整放下一行卡片，不会因为"差几像素"而冒出滚动条 */
+    /* min-height: Ensure that the content area is at least able to leave a line of cards intact, and that no scrollbars emerge from "a few different pixels" */
   .panel-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:17px 20px;border-bottom:1px solid var(--line);background:var(--panel);
-    min-height:78px}                                      /* 固定最小高度：所有工作区的标题栏一样高 */
+    min-height:78px}                                      /* Fixed minimum height: All Workspace titlebars as high */
   .panel-head h1{font-size:18px;font-weight:600;line-height:1.35;color:var(--text);
     display:flex;align-items:center;gap:9px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 名称过长省略，不换行 */
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* Name omitted too long, no line change */
   .panel-head h1::before{display:none}
   .panel-head .desc{font-size:12px;color:var(--muted);padding-left:0;display:block;margin-top:4px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}   /* 说明固定一行 */
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}   /* Indicate a fixed line */
   .panel-body{flex:1;min-height:0;overflow:auto;padding:18px;
-    scrollbar-width:none;-ms-overflow-style:none}          /* 内容超出时用滚轮滚，但不显示拉动条 */
+    scrollbar-width:none;-ms-overflow-style:none}          /* Roll the roller when it's gone, but not the Show pull. */
   .panel-body::-webkit-scrollbar{width:0;height:0}
   .hidden{display:none !important}
 
-  /* ── 自定义界面宿主（L3）：工作区自带的界面在沙箱 iframe 里跑 ── */
+  /* – Host (L3): Workspace's own Interface ran in the sandbox iframe – */
   .plugin-host{height:100%;min-height:0}
   .plugin-host iframe{width:100%;height:100%;border:0;border-radius:10px;display:block;background:var(--canvas)}
-  /* ── 内嵌浏览器：学校/企业登录页（Moodle、SSO 等）── */
+  /* - - Embedded browser: School/business login (Moodle, SSO, etc.) - */
   .panel-body.web-mode{overflow:hidden;padding:10px}
   .web-host{height:100%;min-height:0;display:flex;flex-direction:column;gap:8px}
   .web-bar{flex:none;display:flex;align-items:center;gap:6px}
@@ -286,15 +279,15 @@
   .web-host webview{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:10px;
     display:flex;background:var(--canvas)}
   .ws-meta{font-size:10.5px;color:var(--dim);text-align:right;white-space:pre-line;
-    font-family:var(--mono);line-height:1.7;flex:none}     /* 固定两行（见 renderMain），保证标题栏等高 */
+    font-family:var(--mono);line-height:1.7;flex:none}     /* Staple two rows (see renderMain) to ensure header bar is high */
 
-  /* ── 动作卡片 ── */
+  /* ─ Action cards — */
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));
     gap:16px;align-content:start}
   .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;
     padding:26px 18px 17px;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s;
     box-shadow:var(--shadow)}
-  .card::before{content:"动作 · ACTION";position:absolute;top:14px;left:18px;
+  .card::before{content:"ACTION";position:absolute;top:14px;left:18px;
     font-size:9px;font-weight:600;letter-spacing:.13em;color:var(--dim)}
   .card:hover{border-color:var(--dim);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
   .card.running{border-color:var(--primary-line);box-shadow:inset 3px 0 0 var(--primary),var(--shadow)}
@@ -315,7 +308,7 @@
   .empty{color:var(--muted);font-size:13px;line-height:2;padding:38px 22px;text-align:center;
     grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;background:var(--surface-muted)}
 
-  /* ── 输出面板（宿主提供的能力） ── */
+  /* -- Output panel (capacity provided by host) -- */
   .console{flex:0 0 var(--console-h,260px);min-height:120px;display:flex;flex-direction:column;
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
     box-shadow:var(--shadow)}
@@ -335,7 +328,7 @@
   .l-dim{color:var(--dim)}
   .l-info{color:var(--text)}
 
-  /* ── 下方窗口：简洁 / 终端切换，隐藏后留一条细条 ── */
+  /* - Output panel: Overview / TerminalTogle, Hide leaves a fine note - */
   .console-head{gap:14px;padding:8px 10px 8px 12px}
   .panel-tabs{display:flex;padding:3px;border-radius:999px;background:var(--soft);flex:none}
   .panel-tab{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 13px;border:0;border-radius:999px;
@@ -387,10 +380,9 @@
   .sp-empty b{font-size:15px;font-weight:600}
   .sp-empty span{color:var(--muted)}
 
-  /* 弹窗样式已随「导入工作区」弹窗一起移除：安装改为用户自行复制到工作区文件夹，
-     将来做「拖拽安装 / .wsp 导入」时若需要确认弹窗，再在这里补回来。 */
+  /* The window style has been removed with the " Import to Workspace " window: Install will be copied by the user to Workspace font and will be checked back here if you need to " drag Install/. wsp " . */
 
-  /* ── 无边框窗口：顶栏整条是"拖动区"，窗口按钮自绘（像 VS Code） ── */
+  /* --- borderless window: the top bar is a drag zone, the window buttons draw themselves (like VS Code)-- */
   .topbar{-webkit-app-region:drag;padding:12px 8px 12px 20px}
   .topbar .btn,.topbar .badge-real,.winctl{-webkit-app-region:no-drag}
   .winctl{display:flex;align-items:center;gap:2px;margin-left:8px;padding-left:10px;
@@ -401,9 +393,7 @@
   .wc:hover{background:var(--soft);color:var(--text)}
   .wc.close:hover{background:var(--err-solid);color:#fff}
 
-  /* ═══════════════════════════════════════════════════════════════
-     插件商店（严格沿用暖白简约 / 深色模式语义变量与卡片层级）
-     ═══════════════════════════════════════════════════════════════ */
+  /* Plugin Store (semantics and card levels strictly following the warm white brevity/Dark mode) */
   .store-top-btn{display:inline-flex;align-items:center;gap:6px}
   .store-top-btn svg{width:14px;height:14px;display:block;flex:none}
   .store-top-btn .store-count{font-family:var(--mono);font-size:10px;padding:1px 6px;
@@ -526,7 +516,7 @@
   .store-card-foot .btn.small{padding:4px 11px;font-size:11.5px}
   .store-card-foot .btn:disabled{opacity:.55;cursor:default}
 
-  /* ── 插件详情弹窗 ── */
+  /* --- Plugin Details window-- */
   .store-modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(15,15,17,.45);
     backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
   .store-modal{width:100%;max-width:640px;max-height:84vh;display:flex;flex-direction:column;
@@ -569,49 +559,49 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-name">Workbench</span>
-      <span class="brand-cn">可插件化工作台</span>
+      <span class="brand-subtitle">Plugin Platform</span>
       <span class="ver">v0.1</span>
     </div>
     <div class="topbar-actions">
-      <span class="badge-real">真实执行模式：会在本机运行命令</span>
-      <button class="btn store-top-btn" id="btnStore" title="打开插件商店：搜索并一键安装精选 GitHub 高星项目与官方插件">
+      <span class="badge-real">Commands run on this computer</span>
+      <button class="btn store-top-btn" id="btnStore" title="Browse and install GitHub projects and official plugins">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
           <path d="M2.2 5.5h11.6v1.4a1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0z"/>
           <path d="M3.5 8.8v4.7h9V8.8"/>
         </svg>
-        <span>插件商店</span>
+        <span>Plugin Store</span>
         <span class="store-count" id="storeTopCount">—</span>
       </button>
-      <button class="btn" id="btnNavMode" title="切换插件导航：左侧竖排 / 顶部横排">
+      <button class="btn" id="btnNavMode" title="Switch between sidebar and top navigation">
         <span class="nav-ico" aria-hidden="true">
           <svg class="ico-v" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M5.5 2.5v11"/></svg>
           <svg class="ico-h" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6h13"/></svg>
         </span>
-        <span id="navModeLabel">竖排</span>
+        <span id="navModeLabel">Sidebar</span>
       </button>
-      <button class="btn" id="btnPanel" type="button" aria-pressed="true" title="显示或隐藏下方窗口（Ctrl/⌘ + J）">
+      <button class="btn" id="btnPanel" type="button" aria-pressed="true" title="Toggle the output panel (Ctrl/⌘ + J)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 9.5h13"/></svg>
-        <span>下方窗口</span>
+        <span>Output panel</span>
       </button>
-      <button class="btn" id="btnRefresh" title="重新加载工作台界面、插件商店目录与工作区文件夹">⟳ 刷新</button>
+      <button class="btn" id="btnRefresh" title="Reload the interface, plugin catalog, and workspaces">⟳ Refresh</button>
       <div class="winctl">
-        <button class="wc" id="wcMin" title="最小化">─</button>
-        <button class="wc" id="wcMax" title="最大化">□</button>
-        <button class="wc close" id="wcClose" title="关闭">✕</button>
+        <button class="wc" id="wcMin" title="Minimize">─</button>
+        <button class="wc" id="wcMax" title="Maximize">□</button>
+        <button class="wc close" id="wcClose" title="Close">✕</button>
       </div>
     </div>
   </header>
 
   <div class="body">
     <aside class="sidebar" id="sidebar">
-      <button class="store-side-btn" id="btnStoreSide" type="button" title="浏览并安装精选 GitHub 高星插件与官方本地包">
+      <button class="store-side-btn" id="btnStoreSide" type="button" title="Browse and install featured GitHub plugins and official packages">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.5 5.5L3.6 2.5h8.8l1.1 3"/>
           <path d="M2.2 5.5h11.6v1.4a1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0 1.9 1.9 0 0 1-3.8 0z"/>
           <path d="M3.5 8.8v4.7h9V8.8"/>
         </svg>
-        <span class="sb-label">插件商店</span>
+        <span class="sb-label">Plugin Store</span>
         <span class="sb-badge" id="storeSideCount">—</span>
       </button>
       <button class="store-side-btn splugin-nav" id="btnSplugin" type="button" aria-pressed="false">
@@ -620,24 +610,24 @@
         </svg>
         <span class="sb-label">Splugin</span>
       </button>
-      <div class="side-title">工作区</div>
-      <div class="side-drop-hint hidden" id="sideDropHint">拖放到此处安装到工作区</div>
+      <div class="side-title">Workspace</div>
+      <div class="side-drop-hint hidden" id="sideDropHint">Drop here to install</div>
       <ul id="wsList" style="list-style:none"></ul>
       <div class="side-foot">
-        <div class="side-head">工作区文件夹</div>
-        <div class="side-path" id="wsDirPath" title="">（读取中…）</div>
+        <div class="side-head">Workspace folder</div>
+        <div class="side-path" id="wsDirPath" title="">Loading…</div>
         <div class="side-hint">
-          添加或移除工作区后，点<br>顶栏「⟳ 刷新」<br>
-          <span style="color:var(--muted)">点路径打开文件夹</span>
+          After adding or removing packages, click Refresh.<br>
+          <span style="color:var(--muted)">Click the path to open the folder</span>
         </div>
-        <button class="side-folder-btn" id="btnOpenFolder" type="button" title="打开工作区文件夹">📁</button>
+        <button class="side-folder-btn" id="btnOpenFolder" type="button" title="Open workspace folder">📁</button>
         <div class="side-theme">
           <div class="side-theme-label">
-            <b id="themeLabel">浅色</b>
-            <span>外观模式</span>
+            <b id="themeLabel">Light</b>
+            <span>Theme</span>
           </div>
           <button class="theme-switch" id="btnTheme" type="button" role="switch"
-                  aria-checked="false" aria-label="切换深浅色模式" title="切换深浅色模式">
+                  aria-checked="false" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">
             <span class="knob">
               <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="12" cy="12" r="4"></circle>
@@ -652,10 +642,10 @@
       </div>
     </aside>
 
-    <div class="gutter g-v" id="gutterV" title="拖动可调整侧栏宽度"></div>
+    <div class="gutter g-v" id="gutterV" title="Drag to resize the sidebar"></div>
 
     <main class="main">
-      <!-- 内容区面板 = 插件（工作区）声明的区域，宿主提供外壳与渲染 -->
+      <!-- Content area panel = the area declared by the Workspace plugin where the host provides the shell and the rendering -->
       <section class="panel works">
         <div class="panel-head">
           <div>
@@ -665,13 +655,13 @@
           <div class="ws-meta" id="wsMeta"></div>
         </div>
         <div class="panel-body" id="panelBody">
-          <!-- 默认渲染器：宿主按清单画标准卡片 -->
+          <!-- Defaultrenderer: Hosts draw standard cards by list -->
           <div class="cards" id="cards"></div>
-          <!-- 自定义界面宿主：工作区自带界面时，在这里装一个沙箱 iframe（L3） -->
+          <!-- Master CoustomInterface: When Workspace is carrying the Interface, it's got a sandbox iframe (L3) -->
           <div class="plugin-host hidden" id="pluginHost"></div>
-          <!-- 内嵌浏览器宿主：学校/企业登录页在这里用 webview 打开（可保持登录会话） -->
+          <!-- Embedded browser host: school/business login page is used here on webview Open (to keep the login session) -->
           <div class="web-host hidden" id="webHost"></div>
-          <!-- 插件商店宿主：搜索、筛选与一键安装 GitHub 高星项目和官方插件 -->
+          <!-- Plugin Store host: Search, filter and key Install GitHub high star items and official plugins -->
           <div class="store-host hidden" id="storeHost">
             <div class="store-toolbar">
               <div class="store-search-row">
@@ -681,31 +671,31 @@
                     <path d="M10.5 10.5L14 14"/>
                   </svg>
                   <input class="store-search-input" id="storeSearch" type="text" autocomplete="off" spellcheck="false"
-                         placeholder="搜索插件名称、GitHub 仓库、功能场景（如 PDF / 微信 / 小红书 / 像素风 / AI Agent）…">
-                  <button class="store-search-clear hidden" id="storeSearchClear" type="button" title="清空搜索">清空</button>
+                         placeholder="Search plugins, GitHub repositories, or tasks…">
+                  <button class="store-search-clear hidden" id="storeSearchClear" type="button" title="Clear search">Clear</button>
                 </div>
-                <select class="store-select" id="storeMode" title="按工作台形态筛选">
-                  <option value="all">全部形态</option>
-                  <option value="A">形态 A · 动作脚本</option>
-                  <option value="B">形态 B · 自定义界面</option>
-                  <option value="C">形态 C · 本地服务</option>
-                  <option value="D">形态 D · 内嵌网页</option>
+                <select class="store-select" id="storeMode" title="Filter by plugin type">
+                  <option value="all">All types</option>
+                  <option value="A">A · Script actions</option>
+                  <option value="B">B · Custom interface</option>
+                  <option value="C">C · Local service</option>
+                  <option value="D">D · Embedded web page</option>
                 </select>
-                <select class="store-select" id="storeSort" title="排序方式">
-                  <option value="recommended">综合推荐</option>
+                <select class="store-select" id="storeSort" title="Sort order">
+                  <option value="recommended">Recommended</option>
                   <option value="stars">GitHub Stars ↓</option>
-                  <option value="installed">已安装优先</option>
-                  <option value="name">名称 A–Z</option>
+                  <option value="installed">Installed first</option>
+                  <option value="name">Name A–Z</option>
                 </select>
               </div>
               <div class="store-cats" id="storeCats"></div>
               <div class="store-subbar">
                 <div class="store-toggles">
-                  <button class="store-chip" id="toggleLocalReady" type="button">⚡ 本地即用</button>
-                  <button class="store-chip" id="toggleWebPreview" type="button">🌐 可直接内嵌打开</button>
-                  <button class="store-chip" id="toggleZeroDep" type="button">✨ 纯前端 / 零依赖</button>
-                  <button class="store-chip" id="toggleInstalled" type="button">✓ 仅看已安装</button>
-                  <button class="store-chip hidden" id="btnStoreReset" type="button">↺ 重置筛选</button>
+                  <button class="store-chip" id="toggleLocalReady" type="button">⚡ Ready to run</button>
+                  <button class="store-chip" id="toggleWebPreview" type="button">🌐 Embedded preview</button>
+                  <button class="store-chip" id="toggleZeroDep" type="button">✨ No dependencies</button>
+                  <button class="store-chip" id="toggleInstalled" type="button">✓ Installed only</button>
+                  <button class="store-chip hidden" id="btnStoreReset" type="button">↺ Reset filters</button>
                 </div>
                 <div class="store-summary" id="storeSummary">—</div>
               </div>
@@ -714,59 +704,59 @@
               <div class="store-grid" id="storeGrid"></div>
             </div>
           </div>
-          <section class="splugin-host hidden" id="spluginHost" aria-label="Splugin 对话">
+          <section class="splugin-host hidden" id="spluginHost" aria-label="Splugin chat">
             <div class="splugin-scroll" id="spluginScroll">
               <div class="splugin-empty" id="spluginEmpty">
                 <div class="splugin-mark" aria-hidden="true">✧</div>
-                <h2>想找什么插件？</h2>
-                <p>描述你想完成的事，Splugin 会在插件商城和 GitHub 查找。</p>
+                <h2>What kind of plugin do you need?</h2>
+                <p>Describe your task. Splugin searches the Plugin Store and GitHub.</p>
                 <div class="splugin-suggestions">
-                  <button type="button" data-prompt="我想找个插件，把三张横向截图按自选顺序拼成长图，输出 PNG。">拼接截图</button>
-                  <button type="button" data-prompt="我想找一个能查看本机端口占用的插件，只查询进程，不结束它。">查端口占用</button>
+                  <button type="button" data-prompt="Find a plugin that combines three landscape screenshots in a chosen order and saves the result as a PNG.">Combine screenshots</button>
+                  <button type="button" data-prompt="Find a plugin that lists local ports and the processes using them.">Check port usage</button>
                 </div>
               </div>
-              <div class="splugin-messages" id="spluginMessages" role="log" aria-label="对话消息"></div>
+              <div class="splugin-messages" id="spluginMessages" role="log" aria-label="Chat messages"></div>
             </div>
             <div class="splugin-compose-wrap">
               <div class="splugin-compose-head">
-                <span id="spluginStatus" role="status">本地模型 · Qwen3-4B</span>
-                <button class="splugin-reset" id="spluginReset" type="button">新对话</button>
+                <span id="spluginStatus" role="status">Local model · Qwen3-4B</span>
+                <button class="splugin-reset" id="spluginReset" type="button">New chat</button>
               </div>
               <form class="splugin-compose" id="spluginForm">
-                <textarea id="spluginInput" rows="2" maxlength="1000" aria-label="发给 Splugin 的消息"
-                          placeholder="描述你需要的插件，或补充上面的需求…"></textarea>
-                <button class="btn primary" id="spluginSend" type="submit" disabled>发送</button>
-                <button class="btn hidden" id="spluginStop" type="button">停止</button>
+                <textarea id="spluginInput" rows="2" maxlength="1000" aria-label="Message to Splugin"
+                          placeholder="Describe the plugin you need or add details…"></textarea>
+                <button class="btn primary" id="spluginSend" type="submit" disabled>Send</button>
+                <button class="btn hidden" id="spluginStop" type="button">Stop</button>
               </form>
             </div>
           </section>
         </div>
       </section>
 
-      <div class="gutter g-h" id="gutterH" title="拖动可调整两块面板的高度"></div>
+      <div class="gutter g-h" id="gutterH" title="Drag to resize the panels"></div>
 
-      <section class="console" aria-label="下方窗口">
+      <section class="console" aria-label="Output panel">
         <div class="console-head">
-          <div class="panel-tabs" role="group" aria-label="窗口样式">
+          <div class="panel-tabs" role="group" aria-label="Output mode">
             <button class="panel-tab" id="tabSimple" type="button" aria-pressed="true">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.2l1.2 1.2 2-2.2M2 11.2l1.2 1.2 2-2.2M8 4.5h6M8 11.5h6"/></svg>简洁
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.2l1.2 1.2 2-2.2M2 11.2l1.2 1.2 2-2.2M8 4.5h6M8 11.5h6"/></svg>Overview
             </button>
             <button class="panel-tab" id="tabTerminal" type="button" aria-pressed="false">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4l4 4-4 4M8.5 12h5"/></svg>终端
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4l4 4-4 4M8.5 12h5"/></svg>Terminal
             </button>
           </div>
           <span class="panel-summary" id="panelSummary" role="status"></span>
-          <button class="btn ghost small danger" id="btnStopAll">全部停止</button>
-          <button class="btn ghost small" id="btnClear">清空</button>
+          <button class="btn ghost small danger" id="btnStopAll">Stop all</button>
+          <button class="btn ghost small" id="btnClear">Clear</button>
           <span class="panel-sep" aria-hidden="true"></span>
-          <button class="btn ghost small" id="btnHidePanel" type="button" title="隐藏下方窗口（Ctrl/⌘ + J）">隐藏<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>
+          <button class="btn ghost small" id="btnHidePanel" type="button" title="Hide the output panel (Ctrl/⌘ + J)">Hide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>
         </div>
         <div class="simple-list" id="simpleList"></div>
         <div class="console-body" id="log"></div>
       </section>
-      <button class="panel-bar" id="panelBar" type="button" title="显示下方窗口（Ctrl/⌘ + J）">
-        <span class="dot" aria-hidden="true"></span><span class="grow" id="barText">没有正在进行的任务</span>
-        <span class="show">显示<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></span>
+      <button class="panel-bar" id="panelBar" type="button" title="Show the output panel (Ctrl/⌘ + J)">
+        <span class="dot" aria-hidden="true"></span><span class="grow" id="barText">No active tasks</span>
+        <span class="show">Show<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></span>
       </button>
     </main>
   </div>
@@ -784,10 +774,10 @@ const root = document.documentElement;
 let workspaces = [];
 let currentId = null;
 let viewMode = 'workspace';   // 'workspace' | 'store' | 'splugin'
-let webState = null;      // { wsId, key, url }：当前内嵌浏览器属于哪个工作区
-const runOf = {};         // actionId -> runId（正在跑的）
+let webState = null;      // {wsID, key, url}: Which Workspace belongs to the current embedded browser
+const runOf = {};         // I'm going to run)
 const lastOf = {};        // actionId -> {state, dur}
-const LAST_LABEL = { success: '✓ 成功', failed: '✗ 失败', stopped: '■ 已停止' };
+const LAST_LABEL = { success: '✓ Succeeded', failed: '✗ Failed', stopped: '■ Stopped' };
 
 const storeData = { items: [], categories: [], platform: '' };
 const storeState = {
@@ -805,7 +795,7 @@ const storeState = {
 let draggingStoreId = null;
 let sidebarDragDepth = 0;
 
-/* ── 工具 ── */
+/* ─ Tools — ─ */
 function stamp(){
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
@@ -819,7 +809,7 @@ function lineStart(cls){
   el.scrollTop = el.scrollHeight;
   return div;
 }
-/* quiet：任务自身的启动/结束提示，简洁窗口已有对应任务行，不再重复提示 */
+/* Queet: Task's own start/end hint. The Overview window already corresponds to Task line and does not repeat the hint */
 function log(text, cls, quiet){
   if (!quiet && (cls === 'l-ok' || cls === 'l-err')) simplePanel.notice(text, cls === 'l-ok');
   const div = lineStart(cls);
@@ -844,21 +834,21 @@ function appendChunk(stream, text){
   el.scrollTop = el.scrollHeight;
 }
 
-/* ── 简洁窗口 ── */
+/* - Overview window — */
 function taskInfo(uid){
   for (const w of workspaces) {
     const a = (w.actions || []).find((x, i) => actionId(w, x, i) === uid);
     if (a) return { uid, wsId: w.id, wsName: w.name, title: a.title, mode: a.mode, w, a };
   }
-  return { uid, wsId: String(uid).split(':')[0], title: '任务' };
+  return { uid, wsId: String(uid).split(':')[0], title: 'Task' };
 }
 const simplePanel = SimplePanel.mount(document, {
   currentWsId: () => viewMode === 'store' ? null : (current() || {}).id || null,
   hint: () => {
-    if (viewMode === 'store') return '安装插件的结果会显示在这里';
+    if (viewMode === 'store') return 'Plugin installation results appear here';
     const w = current();
-    if (!w) return '先到插件商店安装一个插件吧';
-    return w.ui && w.ui.entry ? '在上面的界面里操作，进度会显示在这里' : '点上面任意一张卡片，进度会显示在这里';
+    if (!w) return 'Install a plugin from the Plugin Store to get started';
+    return w.ui && w.ui.entry ? 'Use the interface above to see progress here' : 'Select an action above to see progress here';
   },
   stop: runId => window.wb.stop(runId),
   run: (wsId, uid) => { const t = taskInfo(uid); if (t.a) startAction(t.w, t.a, uid); },
@@ -866,12 +856,12 @@ const simplePanel = SimplePanel.mount(document, {
     const w = workspaces.find(x => x.id === wsId);
     const i = w ? (w.actions || []).findIndex(x => x.id === id) : -1;
     if (i < 0) return;
-    if (w.actions[i].web) selectWorkspace(w.id);      // 内嵌界面要在它自己的插件页里打开
+    if (w.actions[i].web) selectWorkspace(w.id);      // Embedded Interface to Open on its own plugin page
     startAction(w, w.actions[i], actionId(w, w.actions[i], i));
   }
 });
 
-/* ── 渲染 ── */
+/* ─ Render ─ ─ */
 function current(){ return workspaces.find(w => w.id === currentId) || workspaces[0]; }
 
 function syncStoreNav(){
@@ -904,7 +894,7 @@ function renderSidebar(){
   if (!workspaces.length) {
     const li = document.createElement('li');
     li.style.cssText = 'color:var(--dim);font-size:12.5px;padding:8px 10px;line-height:1.7';
-    li.textContent = '（还没有工作区）';
+    li.textContent = 'No workspaces yet';
     ul.appendChild(li);
     return;
   }
@@ -912,15 +902,15 @@ function renderSidebar(){
     const li = document.createElement('li');
     li.className = 'ws-item' + (viewMode === 'workspace' && w.id === currentId ? ' active' : '');
     const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = w.icon || '📦';
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = w.name || '(未命名)';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = w.name || '(Untitled)';
     li.append(ic, nm);
-    const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = '删除工作区';
+    const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Remove workspace';
     x.onclick = async ev => {
       ev.stopPropagation();
       const r = await window.wb.uninstall(w.dir);
       if (r.canceled) return;
       if (!r.ok) { log(r.error, 'l-err'); return; }
-      log('已卸载工作区：' + w.name + (r.deleted ? '（并已删除复制进软件目录的文件）' : ''), 'l-dim');
+      log('Removed workspace: ' + w.name + (r.deleted ? ' (local package files deleted)' : ''), 'l-dim');
       await refresh();
     };
     li.appendChild(x);
@@ -930,12 +920,7 @@ function renderSidebar(){
   });
 }
 
-/* ══════════════════════════════════════════════════════════════
-   内嵌浏览器：学校/企业登录页（Moodle、SSO、OA 等）
-   · 用 <webview> 而不是 iframe：不受 X-Frame-Options 限制，Cookie 能持久保存
-   · 地址栏可改成任何学校/企业的 Moodle，换学校不用改代码
-   · 宿主只允许 http/https，guest 里没有 Node 权限
-   ══════════════════════════════════════════════════════════════ */
+/* Embedded browser: School/business login pages (Moodle, SSO, OA, etc.) <webview> Instead of iframe: Without X-Frame-Options restrictions, Cookie can be saved on a sustainable basis */
 function closeWeb(){
   const host = $('webHost');
   if (host) { host.innerHTML = ''; host.classList.add('hidden'); }
@@ -951,7 +936,7 @@ function loadLastUrl(wsId, key, fallback){
 }
 
 function saveLastUrl(wsId, key, url){
-  try { localStorage.setItem(webStorageKey(wsId, key), url); } catch (e) { /* 忽略 */ }
+  try { localStorage.setItem(webStorageKey(wsId, key), url); } catch (e) { /* Ignore */ }
 }
 
 function normalizeUrl(raw){
@@ -964,7 +949,7 @@ function normalizeUrl(raw){
 function renderWeb(w, rawUrl, key, homeUrl){
   const url = normalizeUrl(rawUrl);
   const home = normalizeUrl(homeUrl || rawUrl) || url;
-  if (!url) { log('网页地址无效（只支持 http/https）：' + rawUrl, 'l-err'); return; }
+  if (!url) { log('Invalid web address. Use HTTP or HTTPS: ' + rawUrl, 'l-err'); return; }
 
   const host = $('webHost');
   host.innerHTML = '';
@@ -983,21 +968,21 @@ function renderWeb(w, rawUrl, key, homeUrl){
     b.onclick = fn; bar.appendChild(b); return b;
   };
 
-  const back = mk('←', '后退', () => { if (wv.canGoBack()) wv.goBack(); });
-  const fwd  = mk('→', '前进', () => { if (wv.canGoForward()) wv.goForward(); });
-  mk('⟳', '刷新', () => wv.reload());
-  mk('⌂', '回到默认页面', () => { wv.src = home; saveLastUrl(w.id, key, home); });
+  const back = mk('←', 'Back', () => { if (wv.canGoBack()) wv.goBack(); });
+  const fwd  = mk('→', 'Forward', () => { if (wv.canGoForward()) wv.goForward(); });
+  mk('⟳', 'Refresh', () => wv.reload());
+  mk('⌂', 'Go to the default page', () => { wv.src = home; saveLastUrl(w.id, key, home); });
 
   const input = document.createElement('input');
   input.className = 'web-url';
   input.type = 'text';
   input.spellcheck = false;
   input.value = url;
-  input.title = '输入学校/企业的 Moodle 或登录页地址，回车打开';
+  input.title = 'Enter a Moodle or sign-in page URL and press Enter';
   input.onkeydown = ev => {
     if (ev.key !== 'Enter') return;
     const next = normalizeUrl(input.value);
-    if (!next) { input.value = wv.getURL() || url; log('网页地址无效（只支持 http/https）', 'l-err'); return; }
+    if (!next) { input.value = wv.getURL() || url; log('Invalid web address. Use HTTP or HTTPS.', 'l-err'); return; }
     wv.src = next;
     saveLastUrl(w.id, key, next);
   };
@@ -1005,21 +990,21 @@ function renderWeb(w, rawUrl, key, homeUrl){
 
   const status = document.createElement('span');
   status.className = 'web-status';
-  status.textContent = '加载中…';
+  status.textContent = 'Loading…';
   bar.appendChild(status);
 
-  mk('返回', '关闭内嵌浏览器，回到按钮面板', () => { closeWeb(); renderMain(); });
+  mk('Back', 'Close the embedded browser and return to actions', () => { closeWeb(); renderMain(); });
 
   const wv = document.createElement('webview');
   wv.setAttribute('src', url);
   wv.setAttribute('partition', 'persist:wb-' + String(w.id || 'web').replace(/[^a-zA-Z0-9_-]/g, '_'));
-  // 有些网页见到 UA 里的 Electron 就当自己是桌面版（如 Koodo Reader）而白屏，插件可声明按普通浏览器打开
+  // Some web pages that see Elementron in UA are white screens that declare normal browser Open
   if (w.webUserAgent === 'browser') wv.setAttribute('useragent', navigator.userAgent.replace(/\s(?!Chrome\/|Safari\/|AppleWebKit\/)[^\s()\/]+\/\S+(?=.*Safari\/)/g, ''));
   wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeIntegration=no, sandbox=yes');
 
-  wv.addEventListener('did-start-loading', () => { status.textContent = '加载中…'; });
+  wv.addEventListener('did-start-loading', () => { status.textContent = 'Loading…'; });
   wv.addEventListener('did-stop-loading', () => {
-    status.textContent = '已加载';
+    status.textContent = 'Loaded';
     input.value = wv.getURL() || input.value;
     saveLastUrl(w.id, key, input.value);
     back.disabled = !wv.canGoBack();
@@ -1029,13 +1014,13 @@ function renderWeb(w, rawUrl, key, homeUrl){
   wv.addEventListener('did-navigate-in-page', ev => { input.value = ev.url; });
   wv.addEventListener('did-fail-load', ev => {
     if (ev.errorCode === -3) return;
-    status.textContent = '加载失败';
-    log('网页加载失败：' + (ev.errorDescription || '') + '（' + (ev.validatedURL || '') + '）', 'l-err');
+    status.textContent = 'Load failed';
+    log('Could not load the page: ' + (ev.errorDescription || '') + ' (' + (ev.validatedURL || '') + ')', 'l-err');
   });
 
   host.append(bar, wv);
   webState = { wsId: w.id, key: key, url: url };
-  log('🌐 已打开内嵌浏览器：' + url, 'l-dim');
+  log('🌐 Opened the embedded browser: ' + url, 'l-dim');
 }
 
 function renderMain(){
@@ -1056,7 +1041,7 @@ function renderMain(){
     $('panelBody').classList.add('store-mode');
     if (showSplugin) {
       $('wsName').textContent = 'Splugin';
-      $('wsDesc').textContent = '插件助手';
+      $('wsDesc').textContent = 'Plugin assistant';
       $('wsMeta').replaceChildren();
     } else {
       renderStoreHeader();
@@ -1070,35 +1055,35 @@ function renderMain(){
 
   const w = current();
 
-  // 一个工作区都没有时的空状态
+  // A Workspace is empty.
   if (!w) {
     closeWeb();
-    $('wsName').textContent = '还没有工作区';
-    $('wsDesc').textContent = '点顶栏或左侧「插件商店」，浏览并一键安装 GitHub 高星项目与官方插件';
+    $('wsName').textContent = 'No workspaces yet';
+    $('wsDesc').textContent = 'Open the Plugin Store to browse and install featured plugins';
     $('wsMeta').textContent = '';
     $('pluginHost').classList.add('hidden');
     $('pluginHost').innerHTML = '';
     $('cards').classList.remove('hidden');
     $('cards').innerHTML =
       '<div class="empty">' +
-      '还没有已安装的工作区<br><br>' +
-      '你可以点击顶部或左侧的「插件商店」一键挑选并安装插件，<br>' +
-      '也可以将工作区包文件夹直接放入左侧「工作区文件夹」后点击「⟳ 刷新」。' +
+      'No workspaces are installed yet<br><br>' +
+      'Use the Plugin Store to choose and install plugins,<br>' +
+      'or copy a package into the workspace folder and click Refresh.' +
       '</div>';
     return;
   }
 
-  $('wsName').textContent = w.name || '(未命名工作区)';
+  $('wsName').textContent = w.name || '(Untitled workspace)';
   $('wsDesc').textContent = w.description || '';
   $('wsDesc').title = w.description || '';
   const acts = Array.isArray(w.actions) ? w.actions : [];
-  // 固定两行：第一行 = 标识与规模，第二行 = 权限与界面类型（保证所有工作区标题栏等高）
+  // Keep the workspace metadata to two lines for consistent header height.
   $('wsMeta').textContent =
-    'id: ' + (w.id || '-') + ' · ' + acts.length + ' 个动作\n' +
-    '权限: ' + (((w.permissions || []).join(' / ')) || '—') +
-    ' · 界面: ' + ((w.ui && w.ui.entry) ? '自定义' : (w.web ? '内嵌网页' : '默认'));
+    'id: ' + (/\p{Script=Han}/u.test(w.id) ? w.name : w.id || '-') + ' · ' + acts.length + ' actions\n' +
+    'Permissions: ' + (((w.permissions || []).join(' / ')) || '—') +
+    ' · Interface: ' + ((w.ui && w.ui.entry) ? 'Custom' : (w.web ? 'Embedded web' : 'Default'));
 
-  // 内嵌浏览器已经打开：保持它，不要每次重绘都重建（否则登录状态/输入会丢）
+  // Embedded browser already Open: Keep it, and don't recreate it every time it's redecorated (otherwise, login status/input will be lost)
   if (webState && webState.wsId === w.id) {
     $('cards').classList.add('hidden');
     $('pluginHost').classList.add('hidden');
@@ -1109,16 +1094,16 @@ function renderMain(){
   }
   if (webState) closeWeb();
 
-  // 该工作区自带界面（L3）→ 内容区交给它的沙箱 iframe
+  // The Workspace brought its own Interface (L3) to its sandbox in the content area.
   if (w.ui && w.ui.entry) { $('webHost').classList.add('hidden'); renderCustomUI(w); return; }
 
-  // 工作区清单声明了 web → 内容区直接内嵌这个页面（可登录、会话持久）
+  // The Workspace list states that web    content area directly embedded this page (receivable, session is durable)
   if (w.web && w.web.url) {
     renderWeb(w, loadLastUrl(w.id, 'ws', w.web.url), 'ws', w.web.url);
     return;
   }
 
-  // 否则用宿主默认渲染器
+  // Or use host Defaultrenderer.
   $('pluginHost').classList.add('hidden');
   $('webHost').classList.add('hidden');
   $('cards').classList.remove('hidden');
@@ -1126,7 +1111,7 @@ function renderMain(){
   const box = $('cards');
   box.innerHTML = '';
   if (!acts.length) {
-    box.innerHTML = '<div class="empty">这个工作区还没有动作</div>';
+    box.innerHTML = '<div class="empty">This workspace has no actions yet</div>';
     return;
   }
   acts.forEach((a, i) => {
@@ -1141,35 +1126,35 @@ function renderMain(){
 
     const pill = document.createElement('span');
     pill.className = 'pill' + (running ? ' running' : (last ? ' ' + last.state : ''));
-    pill.textContent = running ? '运行中' : (last ? LAST_LABEL[last.state] : '就绪');
+    pill.textContent = running ? 'Running' : (last ? LAST_LABEL[last.state] : 'Ready');
 
     const ct = document.createElement('div');
     ct.className = 'ct';
     const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = a.icon || '▶';
-    const tt = document.createElement('span'); tt.textContent = a.title || '(未命名动作)';
+    const tt = document.createElement('span'); tt.textContent = a.title || '(Untitled action)';
     ct.append(ic, tt);
 
     const foot = document.createElement('div');
     foot.className = 'foot';
-    foot.textContent = isWeb ? '点击在内嵌浏览器打开（可登录）'
-      : running ? '正在运行…'
-      : (last ? ('上次 ' + LAST_LABEL[last.state] + ' · 用时 ' + last.dur + 's') : '点击运行');
+    foot.textContent = isWeb ? 'Open in the embedded browser'
+      : running ? 'Running…'
+      : (last ? ('Last run: ' + LAST_LABEL[last.state] + ' · Duration: ' + last.dur + 's') : 'Click to run');
 
-    // 普通用户只看“能做什么”；命令细节放在悬停提示里，供需要核对的人查看
-    card.title = (a.web || a.command || '') ? ('命令：' + (a.web || a.command)) : '';
+    // Normal users see only what can be done; command details are placed in the suspension hint for the person who needs to check
+    card.title = (a.web || a.command || '') ? ('Command: ' + (a.web || a.command)) : '';
     card.append(pill, ct, foot);
 
     if (running) {
       const stop = document.createElement('button');
       stop.className = 'btn small danger';
       stop.style.marginTop = '9px';
-      stop.textContent = '■ 停止';
+      stop.textContent = '■ Stop';
       stop.onclick = ev => { ev.stopPropagation(); window.wb.stop(runOf[aid]); };
       card.appendChild(stop);
     }
 
     card.onclick = () => {
-      if (runOf[aid]) return;             // 正在跑就不重复启动
+      if (runOf[aid]) return;             // You're running, you don't start again.
       startAction(w, a, aid);
     };
     box.appendChild(card);
@@ -1177,19 +1162,14 @@ function renderMain(){
 }
 
 function actionId(w, a, i){
-  // a.id 是**作者在清单里写的**动作 id，绝不能在这里被覆盖成算出来的那个：
-  // 一旦覆盖，第二次计算就会变成「工作区id:工作区id:动作id」，
-  // 于是自定义界面请求执行时会被判成"不存在的动作"（点按钮没反应）。
+  // A.id is the **action id, which is written by the author in the list, and which must not be covered here:
+  // Once it's over, the second calculation becomes "Workspaceid:Workspaceid:actionid",
+  // So CoustomInterface's request for execution is judged to be a "non-existent action".
   if (!a.uid) a.uid = w.id + ':' + (a.id || (i + '-' + (a.title || 'action')));
   return a.uid;
 }
 
-/* ══════════════════════════════════════════════════════════════
-   自定义界面（L3）：工作区自带界面，装进沙箱 iframe
-   · 界面拿不到宿主权限，也不能直接执行命令
-   · 它只能通过 postMessage 请求宿主："请帮我跑某个动作"
-   · 执行权、命令原文、输出回显，全部仍由宿主掌握
-   ══════════════════════════════════════════════════════════════ */
+/* Custom workspace interfaces run inside a sandboxed iframe. . . . . . . . . . . . . . . . . . . . */
 let pluginTimer = null;
 const starting = new Set();
 const finishedBeforeReply = new Set();
@@ -1246,31 +1226,31 @@ function renderCustomUI(w){
   const url = 'wsp://local/' + encodeURIComponent(w.id) + '/' + (w.ui.entry || 'index.html');
   const same = host.dataset.ws === w.id && pluginFrame();
 
-  if (same) { postInitToPlugin(w); return; }   // 同一个工作区：复用，不重载
+  if (same) { postInitToPlugin(w); return; }   // Same Workspace: reuse, no load
 
   host.dataset.ws = w.id;
   host.innerHTML = '';
   const f = document.createElement('iframe');
-  f.setAttribute('sandbox', 'allow-scripts');   // 关键：不给 allow-same-origin（拿不到宿主数据）
-  f.setAttribute('title', '工作区自定义界面：' + (w.name || ''));
+  f.setAttribute('sandbox', 'allow-scripts');   // Key: Not allow-same-origan (no host data available)
+  f.setAttribute('title', 'Workspace interface: ' + (w.name || ''));
   if (w.ui.isolated) f.dataset.isolated = 'true';
   f.src = url;
   host.appendChild(f);
 
-  // 3 秒内没收到插件的 ready → 在输出区给出提示（便于排查界面加载失败）
+  // Ready confiscated plugin in 3 seconds to give a hint in the output area (to check the InterfaceLoad filed)
   if (pluginTimer) clearTimeout(pluginTimer);
   if (w.ui.isolated) return;
   pluginTimer = setTimeout(() => {
     if (host.dataset.ready !== w.id) {
-      log('提示：该工作区的自定义界面未就绪（可能文件缺失或脚本报错）：' + (w.ui.entry || 'index.html'), 'l-err');
+      log('The workspace interface did not start. Check for missing files or script errors: ' + (w.ui.entry || 'index.html'), 'l-err');
     }
   }, 3000);
 }
 
-// 接收插件界面发来的消息（严格校验来源，只认我们自己的 iframe）
+// Receive messages from Interface (strictly verify source only for our own iframe)
 window.addEventListener('message', async ev => {
   const f = pluginFrame();
-  if (!f || f.dataset.isolated || ev.source !== f.contentWindow) return;    // 来源校验
+  if (!f || f.dataset.isolated || ev.source !== f.contentWindow) return;    // Source Validation
   const msg = ev.data || {};
   const w = current();
   if (!w || !w.ui || $('pluginHost').dataset.ws !== w.id || $('pluginHost').classList.contains('hidden')) return;
@@ -1279,22 +1259,22 @@ window.addEventListener('message', async ev => {
     $('pluginHost').dataset.ready = w.id;
     if (pluginTimer) clearTimeout(pluginTimer);
     postInitToPlugin(w);
-    log('已加载工作区自定义界面：' + (w.name || '') , 'l-dim');
+    log('Loaded workspace interface: ' + (w.name || '') , 'l-dim');
   } else if (msg.type === 'run') {
     const a = (w.actions || []).find((x, i) => actionId(w, x, i) === msg.actionId);
-    if (!a) { log('插件界面请求了一个不存在的动作：' + msg.actionId, 'l-err'); return; }
-    if (runOf[msg.actionId]) return;                  // 正在跑就不重复启动
-    log('（插件界面请求执行）' + a.title, 'l-dim');
+    if (!a) { log('The plugin requested an unknown action: ' + msg.actionId, 'l-err'); return; }
+    if (runOf[msg.actionId]) return;                  // You're running, you don't start again.
+    log('Plugin requested action: ' + a.title, 'l-dim');
     startAction(w, a, msg.actionId);
   } else if (msg.type === 'notify') {
-    log('[界面] ' + String(msg.text || ''), 'l-dim');
+    log('[Interface] ' + String(msg.text || ''), 'l-dim');
   } else if (msg.type === 'create-workspace') {
     const r = await window.wb.createWorkspace({ name: msg.name, url: msg.url, icon: msg.icon });
     if (r && r.ok) {
       await reloadWorkspaceList();
-      log('已创建应用门户：' + r.workspace.name + '（左侧栏）', 'l-ok');
+      log('Created an app portal: ' + r.workspace.name + ' (in the sidebar)', 'l-ok');
     } else {
-      log('创建入口失败：' + ((r && r.error) || '未知错误'), 'l-err');
+      log('Could not create the entry: ' + ((r && r.error) || 'Unknown error'), 'l-err');
     }
     postToPlugin({
       type: 'create-result',
@@ -1310,7 +1290,7 @@ window.addEventListener('message', async ev => {
   }
 });
 
-/* ── 执行 ── */
+/* ─ Execute — ─ */
 async function startAction(w, a, aid){
   if (!aid) aid = actionId(w, a, (w.actions || []).indexOf(a));
   if (a.web) {
@@ -1332,7 +1312,7 @@ async function startAction(w, a, aid){
   } catch (error) { r = { ok: false, error: error.message }; }
   finally { starting.delete(aid); }
   if (!r || !r.ok) {
-    log('启动失败：' + ((r && r.error) || '未知错误'), 'l-err', true);
+    log('Could not start: ' + ((r && r.error) || 'Unknown error'), 'l-err', true);
     simplePanel.startFailed(taskInfo(aid), (r && r.error) || '');
     lastOf[aid] = { state: 'failed', dur: '0.0' };
     renderMain();
@@ -1342,7 +1322,7 @@ async function startAction(w, a, aid){
   renderMain();
 }
 
-/* ── 后台事件 ── */
+/* ─ Backstage incident — */
 window.wb.onEvent(msg => {
   const sameWorkspace = !msg.workspaceId || (msg.workspaceId === currentId && $('pluginHost').dataset.ws === currentId && !$('pluginHost').classList.contains('hidden'));
   if (msg.type === 'workspace-message') {
@@ -1354,7 +1334,7 @@ window.wb.onEvent(msg => {
                    stream: msg.stream, text: msg.text });
   } else if (msg.type === 'started') {
     simplePanel.started(msg.runId, taskInfo(msg.actionId));
-    if (msg.cwd) log('↳ 工作目录：' + msg.cwd, 'l-dim');
+    if (msg.cwd) log('↳ Working directory: ' + msg.cwd, 'l-dim');
     if (sameWorkspace) postToPlugin({ type: 'action-started', actionId: msg.actionId, runId: msg.runId,
                    command: msg.command, pid: msg.pid });
   } else if (msg.type === 'maximized') {
@@ -1363,13 +1343,13 @@ window.wb.onEvent(msg => {
     const aid = msg.actionId;
     simplePanel.exited(msg.runId, msg.code, msg.stopped);
     if (msg.stopped) {
-      log('■ 已停止（用时 ' + msg.duration + 's）', 'l-dim');
+      log('■ Stopped after ' + msg.duration + 's', 'l-dim');
       lastOf[aid] = { state: 'stopped', dur: msg.duration };
     } else if (msg.code === 0) {
-      log('✓ 完成（用时 ' + msg.duration + 's）', 'l-ok', true);
+      log('✓ Completed in ' + msg.duration + 's', 'l-ok', true);
       lastOf[aid] = { state: 'success', dur: msg.duration };
     } else {
-      log('✗ 结束，退出码 ' + msg.code + '（用时 ' + msg.duration + 's）', 'l-err', true);
+      log('✗ Exited with code ' + msg.code + ' (duration: ' + msg.duration + 's)', 'l-err', true);
       lastOf[aid] = { state: 'failed', dur: msg.duration };
     }
     if (runOf[aid] === msg.runId) delete runOf[aid];
@@ -1380,12 +1360,12 @@ window.wb.onEvent(msg => {
   }
 });
 
-/* ── 工作区文件夹（安装位置，与 Minecraft 的 mods 目录同理） ── */
+/* - - Workspace folder (Install position, with Minds directory for Minecraft) - */
 async function loadWsDir(){
   const r = await window.wb.workspaceDir();
   const p = (r && r.dir) || '';
   const el = $('wsDirPath');
-  el.textContent = p || '（读取失败）';
+  el.textContent = p || 'Unavailable';
   el.title = p;
   return p;
 }
@@ -1393,13 +1373,11 @@ $('wsDirPath').onclick = async () => {
   const p = await loadWsDir();
   if (!p) return;
   const r = await window.wb.openPath(p);
-  if (r && r.ok === false) log('打开文件夹失败：' + r.error, 'l-err');
+  if (r && r.ok === false) log('Could not open the folder: ' + r.error, 'l-err');
 };
 $('btnOpenFolder').onclick = () => $('wsDirPath').click();
 
-/* ══════════════════════════════════════════════════════════════
-   插件商店：搜索、分类筛选、详情查看与一键安装/卸载
-   ══════════════════════════════════════════════════════════════ */
+/* Plugin Store search, filtering, details, and installation */
 const PLATFORM_LABELS = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
 
 async function loadStoreData(){
@@ -1418,7 +1396,7 @@ async function loadStoreData(){
       }
     }
   } catch (err) {
-    log('读取插件商店目录失败：' + ((err && err.message) || err), 'l-err');
+    log('Could not load the plugin catalog: ' + ((err && err.message) || err), 'l-err');
   }
 }
 
@@ -1466,7 +1444,7 @@ function getFilteredStoreItems(){
   if (storeState.sort === 'stars') {
     sorted.sort((a, b) => (b.stars || 0) - (a.stars || 0) || a.order - b.order);
   } else if (storeState.sort === 'name') {
-    sorted.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+    sorted.sort((a, b) => a.name.localeCompare(b.name, 'en'));
   } else if (storeState.sort === 'installed') {
     sorted.sort((a, b) => Number(b.installed) - Number(a.installed) || (b.stars || 0) - (a.stars || 0) || a.order - b.order);
   } else {
@@ -1503,13 +1481,13 @@ function resetStoreFilters(){
 function renderStoreHeader(){
   const total = storeData.items.length;
   const installedCount = storeData.items.filter(x => x.installed).length;
-  const plat = PLATFORM_LABELS[storeData.platform] || storeData.platform || '桌面端';
-  $('wsName').textContent = '插件商店';
-  $('wsDesc').textContent = '点击安装或直接拖拽插件卡片到左侧工作栏，即可快速安装到工作台';
+  const plat = PLATFORM_LABELS[storeData.platform] || storeData.platform || 'Desktop';
+  $('wsName').textContent = 'Plugin Store';
+  $('wsDesc').textContent = 'Click Install or drag a plugin onto the sidebar to install it';
   $('wsDesc').title = $('wsDesc').textContent;
   $('wsMeta').textContent =
-    '收录 ' + total + ' 款 · 已安装 ' + installedCount + ' 款\n' +
-    '系统: ' + plat + ' · 支持拖拽到工作栏安装';
+    'Available: ' + total + ' · Installed: ' + installedCount + '\n' +
+    'System: ' + plat + ' · Drag to the sidebar to install';
 }
 
 function categoryLabelOf(catId){
@@ -1520,7 +1498,7 @@ function categoryLabelOf(catId){
 function openExternalLink(url){
   if (!url) return;
   window.wb.openExternal(url).then(r => {
-    if (r && !r.ok) log('打开链接失败：' + r.error, 'l-err');
+    if (r && !r.ok) log('Could not open the link: ' + r.error, 'l-err');
   });
 }
 
@@ -1529,20 +1507,20 @@ async function handleStoreInstall(item){
   storeState.installing.add(item.id);
   renderStore();
   if (storeState.detailId === item.id) renderStoreModal();
-  log('正在从插件商店安装：' + item.name + (item.repo ? ' (' + item.repo + ')' : '') + '…', 'l-dim');
+  log('Installing from the Plugin Store: ' + item.name + (item.repo ? ' (' + item.repo + ')' : '') + '…', 'l-dim');
   try {
     const r = await window.wb.storeInstall(item.id);
     if (!r || !r.ok) {
-      log('安装失败：' + ((r && r.error) || '未知错误'), 'l-err');
+      log('Installation failed：' + ((r && r.error) || 'Unknown error'), 'l-err');
       return;
     }
-    const modeNote = r.installType === 'local-package' ? '（官方完整插件包，立即可用）' : '（已生成工作区包，支持内嵌预览/克隆/环境检测）';
-    log('✓ 已安装插件：' + item.name + ' ' + modeNote, 'l-ok');
+    const modeNote = r.installType === 'local-package' ? '(official package, ready to use)' : '(workspace package with preview, cloning, and environment checks)';
+    log('✓ Installed plugin: ' + item.name + ' ' + modeNote, 'l-ok');
     workspaces = await window.wb.listWorkspaces();
     await loadStoreData();
     renderSidebar();
   } catch (err) {
-    log('安装异常：' + ((err && err.message) || err), 'l-err');
+    log('Plugin installation error: ' + ((err && err.message) || err), 'l-err');
   } finally {
     storeState.installing.delete(item.id);
     if (viewMode === 'store') {
@@ -1557,8 +1535,8 @@ async function handleStoreUninstall(item){
   if (!item || !item.installedDir) return;
   const r = await window.wb.uninstall(item.installedDir);
   if (!r || r.canceled) return;
-  if (!r.ok) { log(r.error || '卸载失败', 'l-err'); return; }
-  log('已从工作台卸载插件：' + item.name, 'l-dim');
+  if (!r.ok) { log(r.error || 'Uninstall failed', 'l-err'); return; }
+  log('Uninstalled plugin: ' + item.name, 'l-dim');
   workspaces = await window.wb.listWorkspaces();
   if (!workspaces.some(w => w.id === currentId)) currentId = workspaces.length ? workspaces[0].id : null;
   await loadStoreData();
@@ -1570,16 +1548,16 @@ async function handleStoreUninstall(item){
   }
 }
 
-/* [TEMP-STORE-PREVIEW] 临时免安装试玩：选定本地打包插件后可整体移除 */
+/* [TEMP-STORE-PREVIEW] Temporary Preview: may be removed as a whole after local wrapping plugins have been selected */
 function openStorePreview(item){
   if (!item || !item.demoUrl) return;
   closeStoreModal();
   $('storeHost').classList.add('hidden');
   $('panelBody').classList.remove('store-mode');
-  $('wsName').textContent = '👁 试玩 · ' + item.name;
-  $('wsDesc').textContent = '免安装在线试玩模式（点击下方「返回」回到插件商店） · ' + (item.demoUrl || '');
+  $('wsName').textContent = '👁 Preview · ' + item.name;
+  $('wsDesc').textContent = 'Online preview. Click Back to return to the Plugin Store. · ' + (item.demoUrl || '');
   $('wsDesc').title = $('wsDesc').textContent;
-  $('wsMeta').textContent = '在线试玩\n' + (item.repo || item.id);
+  $('wsMeta').textContent = 'Online preview\n' + (item.repo || item.id);
   renderWeb({ id: 'preview-' + item.id }, item.demoUrl, 'store-preview', item.demoUrl);
 }
 /* [/TEMP-STORE-PREVIEW] */
@@ -1615,7 +1593,7 @@ function clearSidebarDropState(){
   if (sb) sb.classList.remove('drop-ready', 'drop-over');
   if (hint) {
     hint.classList.add('hidden');
-    hint.textContent = '拖放到此处安装到工作区';
+    hint.textContent = 'Drop here to install';
   }
   document.querySelectorAll('.store-card.dragging').forEach(el => el.classList.remove('dragging'));
 }
@@ -1630,7 +1608,7 @@ function renderStore(){
   $('btnStoreReset').classList.toggle('hidden', !hasActiveStoreFilters());
 
   const list = getFilteredStoreItems();
-  $('storeSummary').textContent = '显示 ' + list.length + ' / ' + storeData.items.length + ' 款';
+  $('storeSummary').textContent = 'Showing ' + list.length + ' / ' + storeData.items.length + '';
 
   const grid = $('storeGrid');
   grid.innerHTML = '';
@@ -1638,11 +1616,11 @@ function renderStore(){
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.innerHTML = '没有找到匹配的插件<br><span style="font-size:12px;color:var(--dim)">试试切换分类、更换关键词或重置筛选条件</span><br><br>';
+    empty.innerHTML = 'No matching plugins<br><span style="font-size:12px;color:var(--dim)">Try a different category or search term, or reset the filters</span><br><br>';
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'btn small';
-    resetBtn.textContent = '↺ 重置筛选条件';
+    resetBtn.textContent = '↺ Reset filters';
     resetBtn.onclick = resetStoreFilters;
     empty.appendChild(resetBtn);
     grid.appendChild(empty);
@@ -1657,7 +1635,7 @@ function renderStore(){
     card.dataset.storeId = item.id;
     card.draggable = canDrag;
     if (canDrag) {
-      card.title = '拖动此卡片到左侧工作栏即可直接安装';
+      card.title = 'Drag this card to the sidebar to install';
       card.addEventListener('dragstart', e => {
         draggingStoreId = item.id;
         card.classList.add('dragging');
@@ -1670,7 +1648,7 @@ function renderStore(){
         const hint = $('sideDropHint');
         if (sb) sb.classList.add('drop-ready');
         if (hint) {
-          hint.textContent = '拖到此处安装 ' + (item.icon ? item.icon + ' ' : '') + item.name;
+          hint.textContent = 'Drop here to install ' + (item.icon ? item.icon + ' ' : '') + item.name;
           hint.classList.remove('hidden');
         }
       });
@@ -1679,7 +1657,7 @@ function renderStore(){
       });
     }
 
-    // 顶部眉标与星标
+    // Top Eyebrow and Stars
     const top = document.createElement('div');
     top.className = 'store-card-top';
     const eyebrow = document.createElement('span');
@@ -1696,17 +1674,17 @@ function renderStore(){
     badgesTop.className = 'store-badges-top';
     const star = document.createElement('span');
     star.className = 'store-star' + (item.collection === 'official' ? ' official' : '');
-    star.textContent = item.collection === 'official' ? '★ 官方内置' : ('★ ' + item.starsLabel);
+    star.textContent = item.collection === 'official' ? '★ Official' : ('★ ' + item.starsLabel);
     badgesTop.appendChild(star);
     if (item.installed) {
       const inst = document.createElement('span');
       inst.className = 'store-inst-pill';
-      inst.textContent = '✓ 已安装';
+      inst.textContent = '✓ Installed';
       badgesTop.appendChild(inst);
     }
     top.append(eyebrow, badgesTop);
 
-    // 图标、标题与仓库
+    // Icons, Titles and Repository
     const head = document.createElement('div');
     head.className = 'store-card-head';
     const ic = document.createElement('div');
@@ -1717,7 +1695,7 @@ function renderStore(){
     const nm = document.createElement('div');
     nm.className = 'store-name';
     nm.textContent = item.name;
-    nm.title = '点击查看详情';
+    nm.title = 'View details';
     nm.onclick = () => openStoreModal(item.id);
     const repo = document.createElement('div');
     repo.className = 'store-repo';
@@ -1725,22 +1703,22 @@ function renderStore(){
       const a = document.createElement('a');
       a.href = '#';
       a.textContent = item.repo;
-      a.title = '在浏览器打开 GitHub 仓库';
+      a.title = 'Open the GitHub repository in your browser';
       a.onclick = ev => { ev.preventDefault(); openExternalLink(item.url); };
       repo.appendChild(a);
     } else {
-      repo.textContent = '本地官方完整插件包';
+      repo.textContent = 'Official local plugin package';
     }
     tw.append(nm, repo);
     head.append(ic, tw);
 
-    // 简介
+    // Introduction
     const desc = document.createElement('p');
     desc.className = 'store-desc';
     desc.textContent = item.summary;
     desc.title = item.highlights || item.summary;
 
-    // 特性标签
+    // Feature Label
     const tags = document.createElement('div');
     tags.className = 'store-tags';
     const platTag = document.createElement('span');
@@ -1751,18 +1729,18 @@ function renderStore(){
     if (item.localAvailable) {
       const oTag = document.createElement('span');
       oTag.className = 'store-tag accent';
-      oTag.textContent = '⚡ 本地即用';
+      oTag.textContent = '⚡ Ready to run';
       tags.appendChild(oTag);
     } else if (item.hasWebPreview) {
       const wTag = document.createElement('span');
       wTag.className = 'store-tag accent';
-      wTag.textContent = '🌐 可内嵌直开';
+      wTag.textContent = '🌐 Embedded preview';
       tags.appendChild(wTag);
     }
     if (item.zeroDep && item.collection !== 'official') {
       const zTag = document.createElement('span');
       zTag.className = 'store-tag';
-      zTag.textContent = '纯前端·零依赖';
+      zTag.textContent = 'No dependencies';
       tags.appendChild(zTag);
     } else if (item.visualStyle) {
       const vTag = document.createElement('span');
@@ -1772,8 +1750,8 @@ function renderStore(){
     } else if (item.linkedApps) {
       const lTag = document.createElement('span');
       lTag.className = 'store-tag';
-      lTag.textContent = '联动：' + item.linkedApps;
-      lTag.title = '联动应用：' + item.linkedApps;
+      lTag.textContent = 'Integrations: ' + item.linkedApps;
+      lTag.title = 'Integrations: ' + item.linkedApps;
       tags.appendChild(lTag);
     } else if (item.dependency && item.collection !== 'official') {
       const dTag = document.createElement('span');
@@ -1782,7 +1760,7 @@ function renderStore(){
       tags.appendChild(dTag);
     }
 
-    // 底部操作栏
+    // Bottom Operating Bar
     const foot = document.createElement('div');
     foot.className = 'store-card-foot';
     const footL = document.createElement('div');
@@ -1790,7 +1768,7 @@ function renderStore(){
     const detailBtn = document.createElement('button');
     detailBtn.type = 'button';
     detailBtn.className = 'btn ghost small';
-    detailBtn.textContent = '详情';
+    detailBtn.textContent = 'Details';
     detailBtn.onclick = () => openStoreModal(item.id);
     footL.appendChild(detailBtn);
     /* [TEMP-STORE-PREVIEW] */
@@ -1798,8 +1776,8 @@ function renderStore(){
       const tryBtn = document.createElement('button');
       tryBtn.type = 'button';
       tryBtn.className = 'btn small store-try-btn';
-      tryBtn.textContent = '👁 试玩';
-      tryBtn.title = '免安装直接在工作台内嵌试玩在线版';
+      tryBtn.textContent = '👁 Preview';
+      tryBtn.title = 'Preview in the workbench before installing';
       tryBtn.onclick = () => openStorePreview(item);
       footL.appendChild(tryBtn);
     }
@@ -1820,12 +1798,12 @@ function renderStore(){
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'btn primary small';
-      openBtn.textContent = '打开';
+      openBtn.textContent = 'Open';
       openBtn.onclick = () => selectWorkspace(item.id);
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
       rmBtn.className = 'btn ghost small danger';
-      rmBtn.textContent = '卸载';
+      rmBtn.textContent = 'Uninstall';
       rmBtn.onclick = () => handleStoreUninstall(item);
       footR.append(openBtn, rmBtn);
     } else {
@@ -1833,7 +1811,7 @@ function renderStore(){
       instBtn.type = 'button';
       instBtn.className = 'btn primary small';
       instBtn.disabled = busy;
-      instBtn.textContent = busy ? '安装中…' : '+ 安装';
+      instBtn.textContent = busy ? 'Installing…' : '+ Install';
       instBtn.onclick = () => handleStoreInstall(item);
       footR.appendChild(instBtn);
     }
@@ -1880,7 +1858,7 @@ function renderStoreModal(){
   sub.className = 'store-modal-sub';
   const sBadge = document.createElement('span');
   sBadge.className = 'store-star' + (item.collection === 'official' ? ' official' : '');
-  sBadge.textContent = item.collection === 'official' ? '★ 官方内置' : ('★ ' + item.starsLabel);
+  sBadge.textContent = item.collection === 'official' ? '★ Official' : ('★ ' + item.starsLabel);
   sub.appendChild(sBadge);
   if (item.repo) {
     const rSpan = document.createElement('span');
@@ -1890,7 +1868,7 @@ function renderStoreModal(){
   if (item.installed) {
     const iBadge = document.createElement('span');
     iBadge.className = 'store-inst-pill';
-    iBadge.textContent = '✓ 已安装';
+    iBadge.textContent = '✓ Installed';
     sub.appendChild(iBadge);
   }
   info.append(h2, sub);
@@ -1900,7 +1878,7 @@ function renderStoreModal(){
   closeBtn.type = 'button';
   closeBtn.className = 'store-modal-close';
   closeBtn.textContent = '✕';
-  closeBtn.title = '关闭';
+  closeBtn.title = 'Close';
   closeBtn.onclick = closeStoreModal;
   head.append(titleWrap, closeBtn);
 
@@ -1910,13 +1888,13 @@ function renderStoreModal(){
   const metaGrid = document.createElement('div');
   metaGrid.className = 'store-meta-grid';
   const cells = [
-    ['所属分类与专题', categoryLabelOf(item.category) + (item.collectionLabel ? ' · ' + item.collectionLabel : '')],
-    ['推荐工作台形态', item.mode],
-    ['跨平台支持', item.platformNote],
-    ['运行环境与依赖', item.dependency]
+    ['Category and collection', categoryLabelOf(item.category) + (item.collectionLabel ? ' · ' + item.collectionLabel : '')],
+    ['Suggested plugin type', item.mode],
+    ['Platform support', item.platformNote],
+    ['Runtime requirements', item.dependency]
   ];
-  if (item.linkedApps) cells.push(['联动的日常应用', item.linkedApps]);
-  if (item.visualStyle) cells.push(['可视化表现形式', item.visualStyle]);
+  if (item.linkedApps) cells.push(['App integrations', item.linkedApps]);
+  if (item.visualStyle) cells.push(['Visual style', item.visualStyle]);
   cells.forEach(([k, v], idx) => {
     const c = document.createElement('div');
     c.className = 'store-meta-cell' + (cells.length % 2 === 1 && idx === cells.length - 1 ? ' full' : '');
@@ -1935,23 +1913,23 @@ function renderStoreModal(){
     sec.append(h3, p);
     body.appendChild(sec);
   };
-  addSection('核心亮点与痛点解决', item.highlights || item.summary);
-  addSection('工作台适配与使用方案', item.integrationPlan);
+  addSection('Highlights', item.highlights || item.summary);
+  addSection('Workbench integration', item.integrationPlan);
 
   const actSec = document.createElement('div');
   actSec.className = 'store-section';
   const actH3 = document.createElement('h3');
-  actH3.textContent = '安装后包含的能力';
+  actH3.textContent = 'Included features';
   const actRow = document.createElement('div');
   actRow.className = 'store-actions-preview';
   const previewActions = item.localAvailable
-    ? ['⚡ 已本地构建打包（整包复制开箱即用）', '🔌 原生工作台 SDK / 内嵌服务能力']
+    ? ['⚡ Local package, ready to use', '🔌 Workbench SDK and embedded services']
     : [
-        ...(item.hasWebPreview ? ['🌐 内嵌打开 ' + item.name + '（持久会话）'] : []),
-        '⭐ 打开 GitHub 仓库',
-        '📥 一键克隆源码到本地',
-        '🩺 自动检测本地运行环境',
-        '📖 查看接入与改造说明'
+        ...(item.hasWebPreview ? ['🌐 Open in the workbench: ' + item.name + ' (persistent session)'] : []),
+        '⭐ Open the GitHub repository',
+        '📥 Clone source code locally',
+        '🩺 Check local requirements',
+        '📖 View integration instructions'
       ];
   previewActions.forEach(txt => {
     const pill = document.createElement('span');
@@ -1972,7 +1950,7 @@ function renderStoreModal(){
     const tryBtn = document.createElement('button');
     tryBtn.type = 'button';
     tryBtn.className = 'btn';
-    tryBtn.textContent = '👁 免安装试玩';
+    tryBtn.textContent = '👁 Preview';
     tryBtn.onclick = () => openStorePreview(item);
     footL.appendChild(tryBtn);
   }
@@ -1981,7 +1959,7 @@ function renderStoreModal(){
     const gh = document.createElement('button');
     gh.type = 'button';
     gh.className = 'btn';
-    gh.textContent = '访问 GitHub 仓库 ↗';
+    gh.textContent = 'Visit the GitHub repository ↗';
     gh.onclick = () => openExternalLink(item.url);
     footL.appendChild(gh);
   }
@@ -1991,12 +1969,12 @@ function renderStoreModal(){
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.className = 'btn danger';
-    rm.textContent = '卸载插件';
+    rm.textContent = 'Uninstall plugin';
     rm.onclick = () => handleStoreUninstall(item);
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'btn primary';
-    open.textContent = '立即打开工作区';
+    open.textContent = 'Open workspace';
     open.onclick = () => selectWorkspace(item.id);
     footR.append(rm, open);
   } else {
@@ -2004,7 +1982,7 @@ function renderStoreModal(){
     inst.type = 'button';
     inst.className = 'btn primary';
     inst.disabled = busy;
-    inst.textContent = busy ? '正在安装…' : '+ 一键安装到工作台';
+    inst.textContent = busy ? 'Installing…' : '+ Install in Workbench';
     inst.onclick = () => handleStoreInstall(item);
     footR.appendChild(inst);
   }
@@ -2047,7 +2025,7 @@ $('toggleZeroDep').onclick = () => { storeState.onlyZeroDep = !storeState.onlyZe
 $('toggleInstalled').onclick = () => { storeState.onlyInstalled = !storeState.onlyInstalled; renderStore(); };
 $('btnStoreReset').onclick = resetStoreFilters;
 
-/* ── 拖拽插件卡片到左侧工作栏直接安装 ── */
+/* ------ Drag the plugin card to the left working bar directly Install-- */
 (function bindSidebarStoreDrop(){
   const sb = $('sidebar');
   if (!sb) return;
@@ -2065,8 +2043,8 @@ $('btnStoreReset').onclick = resetStoreFilters;
     if (hint) {
       const item = storeData.items.find(x => x.id === draggingStoreId);
       hint.textContent = item
-        ? ('松开即可安装 ' + (item.icon ? item.icon + ' ' : '') + item.name)
-        : '松开即可安装到工作区';
+        ? ('Drop to install ' + (item.icon ? item.icon + ' ' : '') + item.name)
+        : 'Drop to install';
       hint.classList.remove('hidden');
     }
   });
@@ -2086,8 +2064,8 @@ $('btnStoreReset').onclick = resetStoreFilters;
       if (hint) {
         const item = storeData.items.find(x => x.id === draggingStoreId);
         hint.textContent = item
-          ? ('拖到此处安装 ' + (item.icon ? item.icon + ' ' : '') + item.name)
-          : '拖放到此处安装到工作区';
+          ? ('Drop here to install ' + (item.icon ? item.icon + ' ' : '') + item.name)
+          : 'Drop here to install';
       }
     }
   });
@@ -2103,7 +2081,7 @@ $('btnStoreReset').onclick = resetStoreFilters;
     const item = storeData.items.find(x => x.id === id);
     if (!item) return;
     if (item.installed) {
-      log('插件「' + item.name + '」已安装，可直接从左侧工作栏打开', 'l-dim');
+      log('Plugin "' + item.name + '" installed. Open it from the sidebar.', 'l-dim');
       return;
     }
     handleStoreInstall(item);
@@ -2114,7 +2092,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && storeState.detailId) closeStoreModal();
 });
 
-/* ── 启动 ── */
+/* ─ Start ─ ─ */
 async function refresh(preferId){
   workspaces = await window.wb.listWorkspaces();
   if (preferId) {
@@ -2122,7 +2100,7 @@ async function refresh(preferId){
     viewMode = 'workspace';
   }
   if (!workspaces.some(w => w.id === currentId)) currentId = workspaces.length ? workspaces[0].id : null;
-  // 手动「刷新」时重新加载当前自定义界面，让工作区文件夹里的改动立即生效
+  // Reload the current CstamInterface on the manual "Refresh" so that changes in Workspace will take effect immediately.
   $('pluginHost').dataset.ws = '';
   await loadStoreData();
   renderSidebar();
@@ -2140,22 +2118,22 @@ $('btnRefresh').onclick = async () => {
     } catch (_) {}
     try {
       const r = await window.wb.reloadApp();
-      if (r && !r.ok) log('刷新失败：' + (r.error || '未知错误'), 'l-err');
+      if (r && !r.ok) log('Refresh failed：' + (r.error || 'Unknown error'), 'l-err');
       return;
     } catch (err) {
-      log('重载失败，回退为工作区刷新：' + ((err && err.message) || err), 'l-err');
+      log('Could not reload the interface. Refreshing workspaces: ' + ((err && err.message) || err), 'l-err');
     }
   }
   const before = workspaces.length;
   try {
     await refresh();
   } catch (err) {
-    log('刷新失败：' + ((err && err.message) || err), 'l-err');
+    log('Refresh failed：' + ((err && err.message) || err), 'l-err');
     return;
   }
   const after = workspaces.length;
-  log('已刷新：重新扫描工作区文件夹，共 ' + after + ' 个工作区' +
-      (after > before ? '（新增 ' + (after - before) + ' 个）' : ''), 'l-ok');
+  log('Refreshed workspace folder. Found ' + after + ' workspaces' +
+      (after > before ? ' (' + (after - before) + ' new)' : ''), 'l-ok');
 };
 const themeToggle = $('btnTheme');
 function currentTheme(){ return root.dataset.theme === 'dark' ? 'dark' : 'light'; }
@@ -2163,9 +2141,9 @@ function syncThemeToggle() {
   const dark = currentTheme() === 'dark';
   themeToggle.classList.toggle('on', dark);
   themeToggle.setAttribute('aria-checked', String(dark));
-  themeToggle.title = dark ? '切换到浅色模式' : '切换到深色模式';
+  themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   const label = $('themeLabel');
-  if (label) label.textContent = dark ? '深色' : '浅色';
+  if (label) label.textContent = dark ? 'Dark' : 'Light';
 }
 syncThemeToggle();
 themeToggle.onclick = () => {
@@ -2174,28 +2152,28 @@ themeToggle.onclick = () => {
   syncThemeToggle();
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch { /* 存储不可用时仍可在当前窗口切换。 */ }
-  // 工作区自带的自定义界面也跟随切换（它可以选择忽略）
+  } catch { /* The storage is still available in the current window Toggle when it is not available. */ }
+  // WorldInterface is also following Togle)
   postToPlugin({ type: 'theme', theme: theme });
 };
 
-/* ── 插件导航：左侧竖排 / 顶部横排 ── */
+/* ─ Plugin navigation: Left Sidebar / Top Top - */
 const NAV_STORAGE_KEY = 'ui.nav';
 function currentNav(){ return root.dataset.nav === 'horizontal' ? 'horizontal' : 'vertical'; }
 function syncNavToggle(){
   const horizontal = currentNav() === 'horizontal';
   const label = $('navModeLabel');
-  if (label) label.textContent = horizontal ? '横排' : '竖排';
+  if (label) label.textContent = horizontal ? 'Top' : 'Sidebar';
   $('btnNavMode').title = horizontal
-    ? '插件在顶部横排，点击切换为左侧竖排'
-    : '插件在左侧竖排，点击切换为顶部横排';
+    ? 'Top navigation is active. Click to switch to the sidebar.'
+    : 'Sidebar navigation is active. Click to switch to the top.';
 }
 function setNavMode(mode){
   root.dataset.nav = mode === 'horizontal' ? 'horizontal' : 'vertical';
   syncNavToggle();
   try {
     localStorage.setItem(NAV_STORAGE_KEY, currentNav());
-  } catch { /* 存储不可用时仍可在当前窗口切换。 */ }
+  } catch { /* The storage is still available in the current window Toggle when it is not available. */ }
   if (currentNav() === 'horizontal') {
     const active = $('wsList').querySelector('.ws-item.active');
     if (active) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -2210,11 +2188,11 @@ $('btnClear').onclick = () => {
 };
 $('btnStopAll').onclick = () => {
   const ids = Object.keys(runOf);
-  if (!ids.length) { log('当前没有正在运行的动作', 'l-dim'); return; }
+  if (!ids.length) { log('No actions are running', 'l-dim'); return; }
   ids.forEach(a => window.wb.stop(runOf[a]));
 };
 
-/* ── 无边框窗口的自绘按钮 ── */
+/* ─ ─ self-painting button with no border window ─ */
 async function syncMaxIcon(){
   const r = await window.wb.winIsMaximized();
   $('wcMax').textContent = (r && r.maximized) ? '❐' : '□';
@@ -2226,7 +2204,7 @@ $('wcMax').onclick = async () => {
 };
 $('wcClose').onclick = () => window.wb.winClose();
 
-// 双击顶栏空白处 = 最大化/还原（和系统窗口一致的手感）
+// Double-click topbar blank = Maximize/ Refine (and the same sense of hand as the system window)
 document.querySelector('.topbar').addEventListener('dblclick', async e => {
   if (e.target.closest('button')) return;
   const r = await window.wb.winToggleMaximize();
@@ -2234,15 +2212,15 @@ document.querySelector('.topbar').addEventListener('dblclick', async e => {
 });
 syncMaxIcon();
 
-/* ── 可拖动分界线：拖侧栏右边缘调宽度 / 拖输出区上边缘调高度 ── */
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let drag = null;   // 'v' = 竖线（侧栏宽度）｜'h' = 横线（输出区高度）
+let drag = null;   // 'v' = vertical line (sidebar width)  h' = horizontal line (output area height)
 
 function saveLayout(){
   try {
     localStorage.setItem('ui.sidebarW', String(parseInt(root.style.getPropertyValue('--sidebar-w')) || ''));
     localStorage.setItem('ui.consoleH', String(parseInt(root.style.getPropertyValue('--console-h')) || ''));
-  } catch (e) { /* 忽略 */ }
+  } catch (e) { /* Ignore */ }
 }
 function restoreLayout(){
   try {
@@ -2250,7 +2228,7 @@ function restoreLayout(){
     const h = parseInt(localStorage.getItem('ui.consoleH'));
     if (w) root.style.setProperty('--sidebar-w', w + 'px');
     if (h) root.style.setProperty('--console-h', h + 'px');
-  } catch (e) { /* 忽略 */ }
+  } catch (e) { /* Ignore */ }
 }
 
 function startDrag(which, el){
@@ -2277,31 +2255,30 @@ window.addEventListener('mousemove', e => {
     root.style.setProperty('--sidebar-w', clamp(e.clientX, 170, Math.max(200, maxW)) + 'px');
   } else {
     const r = document.querySelector('.main').getBoundingClientRect();
-    const bottom = r.bottom - 20;                 // .main 的下内边距
-    const maxH = Math.max(160, r.height - 240);   // 给内容区面板留出 220px + 间隙与余量
+    const bottom = r.bottom - 20;                 // .main's lower edge
+    const maxH = Math.max(160, r.height - 240);   // Set 220px+ gap and balance for the content area panel
     root.style.setProperty('--console-h', clamp(bottom - e.clientY, 120, maxH) + 'px');
   }
 });
 window.addEventListener('mouseup', () => { if (drag) endDrag(); });
 
-/* ── 界面出错也要看得见 ──
-   否则点了按钮没反应时，用户只会以为"软件坏了"，而原因无处可查。 */
+/* ─ Interface's errors must also be visible – otherwise when the buttons are not answered, the user will think "software is broken" for no reason. */
 window.addEventListener('error', e => {
-  log('界面出错：' + (e.message || e.error || '未知错误') +
-      (e.lineno ? '（第 ' + e.lineno + ' 行）' : ''), 'l-err');
+  log('Interface error: ' + (e.message || e.error || 'Unknown error') +
+      (e.lineno ? ' (line ' + e.lineno + ')' : ''), 'l-err');
 });
 window.addEventListener('unhandledrejection', e => {
   const r = e.reason;
-  log('界面出错（异步）：' + ((r && (r.message || r)) || '未知错误'), 'l-err');
+  log('Asynchronous interface error: ' + ((r && (r.message || r)) || 'Unknown error'), 'l-err');
 });
 
 restoreLayout();
 
-// 每秒刷新"正在运行"的计时显示（仅在工作区视图下刷新，避免干扰插件商店滚动）
+// Time Show per second of Refresh "Running" (Refresh only in Workspace view, avoid disturbing Plugin Street)
 setInterval(() => { if (viewMode === 'workspace' && Object.keys(runOf).length) renderMain(); }, 1000);
 
-log('可插件化工作台 · Electron 版 v0.1', 'l-ok', true);
-log('真实执行模式：点击按钮会在本机运行对应命令，输出实时显示在这里。', 'l-dim');
+log('Plugin Workbench · Electron v0.1', 'l-ok', true);
+log('Actions run commands on this computer. Output appears here as it arrives.', 'l-dim');
 (async () => {
   let saved = null;
   try {
@@ -2317,10 +2294,10 @@ log('真实执行模式：点击按钮会在本机运行对应命令，输出实
     await refresh();
     syncStoreNav();
     if (saved && saved.manualRefresh) {
-      log('✓ 已全面刷新：重新加载工作台界面、插件商店（' + storeData.items.length + ' 款）与 ' + workspaces.length + ' 个工作区', 'l-ok');
+      log('✓ Reloaded the interface, plugin catalog (' + storeData.items.length + ' plugins), and ' + workspaces.length + ' workspaces', 'l-ok');
     }
   } catch (err) {
-    log('读取工作区失败：' + ((err && err.message) || err), 'l-err');
+    log('Could not load workspaces: ' + ((err && err.message) || err), 'l-err');
   }
 })();
 loadWsDir();

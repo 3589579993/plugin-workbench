@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flip 拟物机械翻页时钟</title>
+<title>Flip Mechanical Page Turn-Up Clock</title>
 <link rel="stylesheet" href="flip.min.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -32,10 +32,10 @@
     </div>
   </div>
   <div class="controls">
-    <button id="btnClock" class="active" onclick="setMode('clock')">🕰️ 实时时钟</button>
-    <button id="btnPomodoro" onclick="setMode('pomodoro')">🍅 25 分钟番茄倒计时</button>
-    <button id="btnNewYear" onclick="setMode('newyear')">🎆 跨年倒计时</button>
-    <button onclick="document.body.classList.toggle('light')">🌗 切换深浅背景</button>
+    <button id="btnClock" class="active" onclick="setMode('clock')">Xiaomei, real-time clock</button>
+    <button id="btnPomodoro" onclick="setMode('pomodoro')">♪ 25 minutes of tomato countdown ♪</button>
+    <button id="btnNewYear" onclick="setMode('newyear')">The countdown of years.</button>
+    <button onclick="document.body.classList.toggle('light')">Toggle deep background</button>
   </div>
 <script src="flip.min.js"></script>
 <script>
@@ -59,14 +59,14 @@ function handleTickInit(tick) {
       tick.value = { h: pad(now.getHours()), m: pad(now.getMinutes()), s: pad(now.getSeconds()) };
     } else if (mode === 'pomodoro') {
       const rem = Math.max(0, Math.floor((pomoEnd - Date.now()) / 1000));
-      document.getElementById('dateLine').textContent = rem > 0 ? '专注番茄钟倒计时 · 保持心流' : '番茄钟完成 · 休息一下';
+      document.getElementById('dateLine').textContent = rem > 0 ? 'Focus on the countdown of tomato clocks... keep your heart flowing.' : 'Tomato bells are done.';
       tick.value = { h: pad(rem / 3600), m: pad((rem % 3600) / 60), s: pad(rem % 60) };
     } else {
       const nextY = now.getFullYear() + 1;
       const target = new Date(nextY, 0, 1, 0, 0, 0);
       const rem = Math.max(0, Math.floor((target - now) / 1000));
       const days = Math.floor(rem / 86400);
-      document.getElementById('dateLine').textContent = `距离 ${nextY} 年还有 ${days} 天`;
+      document.getElementById('dateLine').textContent = `Distance ${nextY} There's more. ${days} Jesus.`;
       tick.value = { h: pad((rem % 86400) / 3600), m: pad((rem % 3600) / 60), s: pad(rem % 60) };
     }
   }

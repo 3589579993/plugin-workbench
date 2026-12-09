@@ -27,14 +27,14 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] IT-Tools 本地服务已在运行：' + URL);
+    console.log('[OK] IT-Tools local service is already running:' + URL);
     return;
   }
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('未找到 IT-Tools 静态构建产物：' + DIST);
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('No IT-Tools static building product found:' + DIST);
 
   const server = http.createServer((req, res) => {
     const u = (req.url || '/').split('?')[0];
@@ -49,8 +49,8 @@ sdk.main(async () => {
   });
 
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(PORT, '127.0.0.1', resolve); });
-  console.log('[OK] IT-Tools 离线工具箱已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开 IT-Tools 工具箱」即可离线使用 80+ 开发者工具；点「■ 停止」关闭。');
+  console.log('[OK] IT-Tools offline toolbox ready:' + URL);
+  console.log('Nintendo: Click \"Top-in-Tools Open IT-Tools Toolbox\" to use the 80+ Developer tool offline; the dot \"   Stop\" closes.');
 
   const quit = () => { server.close(); process.exit(process.exitCode || 0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

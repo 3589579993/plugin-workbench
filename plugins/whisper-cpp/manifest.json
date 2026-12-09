@@ -1,8 +1,8 @@
 {
   "id": "whisper-cpp",
-  "name": "Whisper.cpp 离线转写",
+  "name": "Whisper.cpp Offline",
   "icon": "🎙️",
-  "description": "纯 C/C++ 离线语音转文字引擎（已编译 Apple Silicon Metal GPU 加速版 + 内置多语言模型），会议录音/课堂视频一键转逐字稿与 .srt 字幕",
+  "description": "Transcribe recordings locally and export plain text or SRT subtitles.",
   "version": "1.7.2",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "transcribe-zh",
-      "title": "音频转中文逐字稿 (.txt)",
+      "title": "Audio to Chinese Word by Text (.txt)",
       "icon": "🎙️",
       "script": "scripts/actions.js",
       "args": [
@@ -22,7 +22,7 @@
     },
     {
       "id": "transcribe-srt",
-      "title": "生成时间轴字幕 (.srt)",
+      "title": "Generate Subtitles for Time Axis (.srt)",
       "icon": "📝",
       "script": "scripts/actions.js",
       "args": [
@@ -31,7 +31,7 @@
     },
     {
       "id": "transcribe-auto",
-      "title": "自动检测语言转写",
+      "title": "Automatically detect transliteration of language",
       "icon": "🌍",
       "script": "scripts/actions.js",
       "args": [
@@ -40,7 +40,7 @@
     },
     {
       "id": "demo-sample",
-      "title": "试跑内置示例音频 (GPU 验证)",
+      "title": "Pilot run built-in example audio (GPU authentication)",
       "icon": "🧪",
       "script": "scripts/actions.js",
       "args": [
@@ -49,7 +49,7 @@
     },
     {
       "id": "open-output",
-      "title": "打开转写结果目录",
+      "title": "Open a transposition result directory",
       "icon": "📂",
       "script": "scripts/actions.js",
       "args": [
@@ -58,7 +58,7 @@
     },
     {
       "id": "change-model",
-      "title": "更换语音模型",
+      "title": "Change voice model",
       "icon": "🧠",
       "script": "scripts/actions.js",
       "args": [
@@ -67,7 +67,7 @@
     },
     {
       "id": "default-model",
-      "title": "恢复内置模型",
+      "title": "Restore built-in models",
       "icon": "↩️",
       "script": "scripts/actions.js",
       "args": [

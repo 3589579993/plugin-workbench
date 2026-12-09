@@ -33,7 +33,7 @@ async function fetchHN() {
 async function fetchV2EX() {
   try {
     const arr = JSON.parse(await fetchText('https://www.v2ex.com/api/topics/hot.json') || '[]');
-    return arr.slice(0, 12).map(x => ({ title: x.title, url: x.url, extra: `${x.replies || 0} 回复` }));
+    return arr.slice(0, 12).map(x => ({ title: x.title, url: x.url, extra: `${x.replies || 0} Response` }));
   } catch (_) { return []; }
 }
 
@@ -48,7 +48,7 @@ async function fetchRss(url) {
   return items;
 }
 
-const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>NewsNow 本地实时热榜</title>
+const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>Newsnow Local Real-time HotList</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f7f7f9;color:#18181b;padding:18px}
@@ -60,15 +60,11 @@ const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><tit
   .item{display:flex;gap:8px;font-size:13px;line-height:1.45;text-decoration:none;color:#27272a}
   .item:hover{color:#2563eb} .idx{color:#a1a1aa;font-family:monospace;min-width:18px} .ex{margin-left:auto;color:#71717a;font-size:11px;white-space:nowrap}
 </style></head><body>
-<header><h1>🔥 NewsNow 本地实时热榜</h1><button onclick="load()">⟳ 刷新热榜</button></header>
-<div class="grid" id="grid">加载中…</div>
+<header><h1>NewsNow Local Real-time HotList</h1><button onclick="load()">Xing, refresh the hot list.</button></header>
+<div class="grid" id="grid">Loading...</div>
 <script>
-async function load(){
-  document.getElementById('grid').innerHTML = '正在拉取最新热榜…';
-  const r = await fetch('/api/feeds'); const data = await r.json();
-  document.getElementById('grid').innerHTML = data.sources.map(s =>
-    '<div class="card"><h2><span>'+s.name+'</span><span style="font-size:11px;color:#71717a">'+s.items.length+' 条</span></h2>' +
-    (s.items.length ? s.items.map((it,i)=>'<a class="item" href="'+it.url+'" target="_blank"><span class="idx">'+(i+1)+'</span><span>'+it.title+'</span><span class="ex">'+(it.extra||'')+'</span></a>').join('') : '<div style="color:#a1a1aa;font-size:12px">暂时无法获取，请稍后刷新</div>') +
+Async action load() {document.getElementById('grid').innerHTML= 'Reading the latest heat list...'; const r=await feed('/api/feeds'); const data=await r.json(); document.getElementById('grid').innerHTML=data.sources.map(s><div class="card"><h2><span>'+s.name+'</span><span style="font-size:11px;color:#71717a">'+s.items. Length+'</span></h2>' +
+    (s.items.length ? s.items.map((it,i)=>'<a class="item" href="'+it.url+'" target="_blank"><span class="idx">'+(i+1)+'</span><span>'+it.title+'</span><span class="ex">'+(it.extra||'')+'</span></a>').join('') : '<div style="color:#a1a1aa;font-size:12px">Can not get message: %s %s</div>') +
     '</div>'
   ).join('');
 }
@@ -87,11 +83,11 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] NewsNow 本地热榜已在运行：' + URL);
+    console.log('[OK] Newsnow local hot list is running:' + URL);
     return;
   }
 
@@ -109,10 +105,10 @@ sdk.main(async () => {
         ]);
         cache = {
           sources: [
-            { name: '🔥 V2EX 热门', items: v2ex },
+            { name: 'V2EX Hot', items: v2ex },
             { name: '🧡 Hacker News', items: hn },
-            { name: '📱 少数派', items: sspai },
-            { name: '📝 阮一峰的网络日志', items: ryf }
+            { name: 'A minority.', items: sspai },
+            { name: 'The web log of Nguyen Io.', items: ryf }
           ]
         };
         cacheAt = Date.now();
@@ -126,8 +122,8 @@ sdk.main(async () => {
   });
 
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(PORT, '127.0.0.1', resolve); });
-  console.log('[OK] NewsNow 本地热榜服务已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开本地聚合面板」或「🔥 内嵌打开 NewsNow 完整热榜」使用。');
+  console.log('[OK] Newsnow local hot list service ready:' + URL);
+  console.log('Hint: Use click on the \"  e inline to open the local polymer panel\" or \"  e inline to open the Newsnow full hot list\".');
 
   const quit = () => { server.close(); process.exit(process.exitCode || 0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

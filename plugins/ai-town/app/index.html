@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>AI Town 像素小镇沙盒</title>
+<title>AI Town Pixel Town Sandbox</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#181624;color:#f4f4f8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -28,19 +28,19 @@
 </head>
 <body>
 <header>
-  <h1>🏘️ AI Town 像素小镇 · 本机多 Agent 状态沙盒</h1>
+  <h1>♪ Ai Town Pixelstown ♪</h1>
   <div class="controls">
-    <button id="btnMusic">🎵 背景音乐：关</button>
-    <button id="btnPause">⏸ 暂停漫步</button>
-    <button id="btnRefresh">⟳ 刷新本机 Agent</button>
+    <button id="btnMusic">♪ Background music: off</button>
+    <button id="btnPause">Stop walking.</button>
+    <button id="btnRefresh">Xiao, refresh your current</button>
   </div>
 </header>
 <div class="wrap">
   <div class="stage"><canvas id="cv" width="832" height="544"></canvas></div>
   <aside>
-    <h2>小镇居民（本机进程联动）</h2>
+    <h2>Residents of small towns (the current process connects)</h2>
     <div id="agentList"></div>
-    <div class="chat-box" id="chatLog"><b>小镇动态：</b><br>欢迎来到 AI Town 离线像素小镇！点击左侧小人或列表查看实时状态。</div>
+    <div class="chat-box" id="chatLog"><b>Small town dynamics:</b><br>Welcome to AI Town offline pixel town! Click on the left side of the list to see real-time status.</div>
   </aside>
 </div>
 <audio id="bgm" src="/assets/background.mp3" loop></audio>
@@ -54,8 +54,8 @@ let paused = false;
 let selectedId = null;
 let agents = [];
 const LINES = [
-  '今天的代码架构很清爽！', '刚扫描完本机端口和进程～', '要不要一起喝杯像素咖啡？',
-  '正在同步最新工作区插件…', '本地离线运行真流畅！', '发现一个有趣的开源项目！'
+  'Today\'s code structure is clear!', 'Just finished scanning the port and the process.', 'Would you like to have a pixie coffee?',
+  'Syncing the latest workspace plugin...', 'The local offline is smooth!', 'Found an interesting open source project!'
 ];
 
 function initAgents(list) {
@@ -71,7 +71,7 @@ function initAgents(list) {
       ty: 110 + Math.random() * 320,
       dir: 0,
       frame: 0,
-      bubble: a.online ? a.thought : '离线休息中 zzz',
+      bubble: a.online ? a.thought : 'Offline rest zzz',
       bubbleTimer: 160 + i * 30
     };
   });
@@ -83,7 +83,7 @@ function renderList() {
   el.innerHTML = agents.map(a => `
     <div class="agent-card ${selectedId === a.id ? 'sel' : ''}" onclick="selectAgent('${a.id}')">
       <div class="ac-top"><span><span class="dot ${a.online ? 'on' : 'off'}"></span>${a.name}</span><span style="font-size:11px;color:#9ca3af">${a.role}</span></div>
-      <div class="ac-sub">${a.online ? '🟢 在线 · ' + a.thought : '⚪ 空闲待命'}</div>
+      <div class="ac-sub">${a.online ? 'Online: ' + a.thought : 'We\'re free to stand by.'}</div>
     </div>
   `).join('');
 }
@@ -92,7 +92,7 @@ window.selectAgent = (id) => {
   selectedId = id;
   const a = agents.find(x => x.id === id);
   if (a) {
-    a.bubble = a.online ? a.thought : '我目前在休息，随时可唤醒！';
+    a.bubble = a.online ? a.thought : 'I\'m resting now. I can wake up any minute!';
     a.bubbleTimer = 220;
     addChat(`${a.name}（${a.role}）：${a.bubble}`);
   }
@@ -163,7 +163,7 @@ function loop() {
         if (tick % 10 === 0) a.frame = (a.frame + 1) % 3;
       }
       if (--a.bubbleTimer <= 0) {
-        a.bubble = a.online ? LINES[Math.floor(Math.random() * LINES.length)] : '离线小憩中…';
+        a.bubble = a.online ? LINES[Math.floor(Math.random() * LINES.length)] : 'Out of line, out of line...';
         a.bubbleTimer = 240 + Math.floor(Math.random() * 240);
       }
     }
@@ -209,12 +209,12 @@ cv.addEventListener('click', e => {
 
 document.getElementById('btnPause').onclick = (e) => {
   paused = !paused;
-  e.target.textContent = paused ? '▶ 继续漫步' : '⏸ 暂停漫步';
+  e.target.textContent = paused ? 'Keep walking.' : 'Stop walking.';
 };
 document.getElementById('btnMusic').onclick = (e) => {
   const bgm = document.getElementById('bgm');
-  if (bgm.paused) { bgm.play().catch(() => {}); e.target.textContent = '🎵 背景音乐：开'; }
-  else { bgm.pause(); e.target.textContent = '🎵 背景音乐：关'; }
+  if (bgm.paused) { bgm.play().catch(() => {}); e.target.textContent = '♪ Background music: On ♪'; }
+  else { bgm.pause(); e.target.textContent = '♪ Background music: off'; }
 };
 document.getElementById('btnRefresh').onclick = fetchAgents;
 

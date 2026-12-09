@@ -3,7 +3,7 @@
 . "$PSScriptRoot\proc-lib.ps1"
 
 Invoke-Main {
-    Write-Section '常用开发端口'
+    Write-Section 'Common development port'
     $listen = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue)
     $table = Get-ProcessTable
 
@@ -12,11 +12,11 @@ Invoke-Main {
         $port = $dp.Port
         $ids = @($listen | Where-Object { $_.LocalPort -eq $port } | Select-Object -ExpandProperty OwningProcess -Unique)
         if ($ids.Count -eq 0) {
-            [pscustomobject]@{ 端口 = $port; 状态 = '空闲'; PID = ''; 进程 = ''; 常见用途 = $dp.Use }
+            [pscustomobject]@{ Port = $port; State = 'Available'; PID = ''; Process = ''; CommonUse = $dp.Use }
         } else {
             $busy++
             foreach ($id in $ids) {
-                [pscustomobject]@{ 端口 = $port; 状态 = '占用'; PID = $id; 进程 = (Get-ProcName $id $table); 常见用途 = $dp.Use }
+                [pscustomobject]@{ Port = $port; State = 'Occupied'; PID = $id; Process = (Get-ProcName $id $table); CommonUse = $dp.Use }
             }
         }
     }
@@ -24,9 +24,9 @@ Invoke-Main {
 
     Write-Host ''
     if ($busy -eq 0) {
-        Write-Ok "检查了 $($script:DevPorts.Count) 个常用端口，全部空闲"
+        Write-Ok "Checked. $($script:DevPorts.Count) A common port, all free"
     } else {
-        Write-Host "检查了 $($script:DevPorts.Count) 个常用端口，其中 $busy 个被占用。"
-        Write-Host '要释放某个端口，点「按端口结束进程」并输入端口号。'
+        Write-Host "Checked. $($script:DevPorts.Count) A common port, of which $busy One is occupied."
+        Write-Host 'To release a port, the point " finish process by port " and enter the port number.'
     }
 }

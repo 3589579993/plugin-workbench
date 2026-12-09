@@ -1,16 +1,16 @@
 {
   "id": "ai-town",
-  "name": "AI Town 像素小镇沙盒",
+  "name": "AI Town Pixel Town Sandbox",
   "icon": "🏘️",
-  "description": "基于 a16z AI Town 官方像素美术素材打造的本地离线 2D RPG 像素小镇，多 AI 角色自由漫步、气泡对话并实时映射本机 AI 服务状态，开箱即用",
+  "description": "Local offline 2D RPG pixel town, based on a16z AI Town official pixel fine material, multi-AI role free walk, bubble dialogue and real-time mapping of the AI service status",
   "version": "1.0.0",
   "permissions": ["exec"],
   "storeId": "ai-town",
   "repo": "a16z-infra/ai-town",
   "homepage": "https://github.com/a16z-infra/ai-town",
   "actions": [
-    { "id": "start", "title": "启动 AI Town 像素小镇服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
-    { "id": "open-ui", "title": "内嵌打开像素小镇", "icon": "🌐", "command": "http://127.0.0.1:18430", "web": "http://127.0.0.1:18430" },
-    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "start", "title": "Start AI Town Pixel Town Service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Embedded to open pixel town.", "icon": "🌐", "command": "http://127.0.0.1:18430", "web": "http://127.0.0.1:18430" },
+    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

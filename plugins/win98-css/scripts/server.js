@@ -36,12 +36,12 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在系统浏览器打开：' + URL);
+    console.log('Opened on system browser:' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] 本地服务已在运行：' + URL);
-    console.log('请直接点击「🌐 内嵌打开界面」体验。');
+    console.log('[OK] Local service is already running:' + URL);
+    console.log('Please click directly on the \"Photo Embedded Open Interface\" experience.');
     return;
   }
   const baseDir = path.resolve(APP_DIR);
@@ -72,8 +72,8 @@ sdk.main(async () => {
     fs.createReadStream(filePath).pipe(res);
   });
   server.listen(PORT, '127.0.0.1', () => {
-    console.log('[OK] 98.css Windows 98 复古皮肤 本地静态服务已就绪：' + URL);
-    console.log('请点击「🌐 内嵌打开界面」或「🧭 在系统浏览器打开」。');
+    console.log('[OK] 98.cs Windows 98 retroskins local static service ready:' + URL);
+    console.log('Please click on the \"Embedding Open Interface\" or \"Eating Open in System Browser\".');
   });
   const quit = () => { try { server.close(); } catch (_) {} process.exit(0); };
   process.on('SIGTERM', quit);

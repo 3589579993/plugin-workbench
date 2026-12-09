@@ -7,7 +7,7 @@
 		return Object.keys(appConfig.selectors).reduce((nodes, key) => {
 			const node = document.querySelector(appConfig.selectors[key]);
 			if (!node) {
-				throw new Error(`未找到界面节点: ${appConfig.selectors[key]}`);
+				throw new Error(`Interface node not found: ${appConfig.selectors[key]}`);
 			}
 
 			nodes[key] = node;
@@ -74,7 +74,7 @@
 		if (state.openHelpTopic) {
 			const helpContent = appConfig.helpContent[state.openHelpTopic];
 			if (!helpContent) {
-				throw new Error(`未知帮助主题: ${state.openHelpTopic}`);
+				throw new Error(`Unknown help theme: ${state.openHelpTopic}`);
 			}
 			nodes.helpModalHeader.textContent = helpContent.header;
 			nodes.helpModalBody.textContent = helpContent.body;

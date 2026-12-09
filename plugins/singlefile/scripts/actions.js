@@ -37,7 +37,7 @@ sdk.main(async () => {
   if (cmd === 'open-dir') {
     const dir = archiveDir();
     await sdk.request('openPath', { path: dir });
-    console.log('已打开离线剪藏档案库：' + dir);
+    console.log('Opened offline scissor archive:' + dir);
     return;
   }
 
@@ -45,10 +45,10 @@ sdk.main(async () => {
     const dir = archiveDir();
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort().reverse();
     if (!files.length) {
-      console.log('档案库暂无剪藏文件，请先点击「🗂️ 剪藏网页为离线 HTML」。');
+      console.log('The archive has no clipped files. Click on the \"Photo Scissors page is offline HTML \" .');
       return;
     }
-    console.log(`共 ${files.length} 份离线剪藏网页（目录：${dir}）：`);
+    console.log(`Total ${files.length} Offline clipping of web pages (dir:${dir}）：`);
     files.forEach((f, i) => {
       const sz = (fs.statSync(path.join(dir, f)).size / 1024).toFixed(1);
       console.log(`  ${i + 1}. ${f} (${sz} KB)`);
@@ -57,8 +57,8 @@ sdk.main(async () => {
   }
 
   const raw = await sdk.request('input', {
-    title: '输入要离线剪藏的网页链接',
-    message: '粘贴 http/https 网址（如文章、攻略、文档页）：'
+    title: 'Enter the web link to be hidden offline',
+    message: 'Paste http/https web sites (e.g. articles, strategies, document pages):'
   });
   if (!raw || !String(raw).trim()) return sdk.cancelled();
   let url = String(raw).trim();
@@ -73,14 +73,14 @@ sdk.main(async () => {
   const args = [CLI, url, outFile];
   if (browser) args.push('--browser-executable-path', browser);
 
-  console.log('目标网页：' + url);
-  console.log('输出文件：' + outFile);
-  if (browser) console.log('使用浏览器内核：' + browser);
+  console.log('Target web page:' + url);
+  console.log('Output file:' + outFile);
+  if (browser) console.log('Use browser kernel:' + browser);
 
   linkModules();
   await sdk.run(process.execPath, args, {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', NODE_PATH: VENDOR }
   });
-  if (!fs.existsSync(outFile)) throw new Error('剪藏未生成文件，请检查网址是否可访问');
-  console.log('✓ 网页离线剪藏完成：' + outFile);
+  if (!fs.existsSync(outFile)) throw new Error('Cutting ungenerated files, check if the web site is accessible');
+  console.log('Web-offline collection completed:' + outFile);
 });

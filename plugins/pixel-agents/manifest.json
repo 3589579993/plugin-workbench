@@ -1,8 +1,8 @@
 {
   "id": "pixel-agents",
-  "name": "Pixel Agents 像素工位",
+  "name": "Pixel Agents Pixel Positions",
   "icon": "👾",
-  "description": "把 Codex、Antigravity、DeepSeek、Grok Bot 的工作状态变成像素办公室里的小人，内置预构建 Web 前端与本地服务开箱即用",
+  "description": "Change the working status of Codex, Antigravity, DeepSeek, Grok Bot to a small person in a pixel office, built in pre-built web front and open local services",
   "version": "1.6.0",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Pixel Agents 服务",
+      "title": "Start PixelAgents",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -21,14 +21,14 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开像素办公室",
+      "title": "Embedded open pixel offices",
       "icon": "🌐",
       "command": "http://127.0.0.1:18340",
       "web": "http://127.0.0.1:18340"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开",
+      "title": "Open in System Browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": ["open-browser"]

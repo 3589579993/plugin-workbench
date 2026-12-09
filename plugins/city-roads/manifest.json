@@ -1,8 +1,8 @@
 {
   "id": "city-roads",
-  "name": "City Roads 极简城市路网艺术背景",
+  "name": "City Roads: An art background for the very simple city road network",
   "icon": "🗺️",
-  "description": "已本地 Vite 构建完成：输入任意城市名即可将全城道路渲染为极简矢量艺术背景并支持深浅色自定义导出",
+  "description": "Locally built Vite: Enter any city name to render the entire city road to an extremely simple vector art background and to support deep light custom export",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 City Roads 极简城市路网艺术背景 本地服务",
+      "title": "Start City Roads, a very simple urban road art background, local services.",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -23,14 +23,14 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开 City Roads 极简城市路网艺术背景",
+      "title": "Embedded to open the City Roads art background of an extremely simple city road network",
       "icon": "🌐",
       "command": "http://127.0.0.1:18407/",
       "web": "http://127.0.0.1:18407/"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开",
+      "title": "Open in System Browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

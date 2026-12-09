@@ -8,7 +8,7 @@ const sdk = require(process.env.WB_SDK_PATH);
 
 const action = process.argv[2];
 const infoFile = () => sdk.dataFile('engine.json');
-const NOT_RUNNING = '[失败] 朋友圈助手引擎没有运行。建议：打开「朋友圈助手」界面（会自动启动引擎），或先点「启动引擎」';
+const NOT_RUNNING = '[failure] Moments Assistant is not running. Open the workspace or select Start engine.';
 
 function readInfo() {
   try { return JSON.parse(fs.readFileSync(infoFile(), 'utf8')); } catch (_) { return null; }
@@ -23,7 +23,7 @@ async function ping(info) {
 async function runEngine() {
   const old = readInfo();
   if (old && await ping(old)) {
-    console.log('[警告] 引擎已经在运行');
+    console.log('[Warning] The engine is already running.');
     await sdk.request('publish', { name: 'engine-ready', data: { port: old.port, token: old.token } });
     return;
   }
@@ -33,9 +33,9 @@ async function runEngine() {
   const engine = createEngine({ dataDir: process.env.WB_DATA_DIR, sdk, ...(clip ? { clipboard: t => fs.writeFileSync(clip, t, 'utf8') } : {}) });
   const port = await engine.listen();
   fs.writeFileSync(infoFile(), JSON.stringify({ port, token: engine.token, pid: process.pid }), { encoding: 'utf8', mode: 0o600 });
-  console.log(`[OK] 朋友圈助手引擎已启动（只在本机端口 ${port} 上提供给界面使用）`);
+  console.log(`[OK] Moments Assistant is ready on local port ${port}.`);
   await sdk.request('publish', { name: 'engine-ready', data: { port, token: engine.token } });
-  console.log('提示：请在界面里操作。点这个动作的「■ 停止」会关闭引擎');
+  console.log('Use the workspace interface. Select Stop to shut down the engine.');
   const quit = () => {
     try { const i = readInfo(); if (i && i.pid === process.pid) fs.rmSync(infoFile(), { force: true }); } catch (_) {}
     engine.close();
@@ -59,14 +59,14 @@ async function runStep(step) {
   if (!info || !await ping(info)) { console.log(NOT_RUNNING); process.exitCode = 1; return; }
   let body = {};
   if (step === 'import-folder') {
-    const folder = await sdk.request('folder', { title: '选择照片所在的文件夹' });
+    const folder = await sdk.request('folder', { title: 'Select the folder where the photos are located' });
     if (!folder) return sdk.cancelled();
     body = { folder };
   }
   const res = await fetch(`http://127.0.0.1:${info.port}/api/step/${step}`, {
     method: 'POST', headers: { 'x-token': info.token, 'content-type': 'application/json' }, body: JSON.stringify(body)
   });
-  if (!res.ok) { let e = ''; try { e = (await res.json()).error; } catch (_) {} console.log('[失败] ' + (e || '引擎返回错误 ' + res.status)); process.exitCode = 1; return; }
+  if (!res.ok) { let e = ''; try { e = (await res.json()).error; } catch (_) {} console.log('[Error] ' + (e || 'Engine return error ' + res.status)); process.exitCode = 1; return; }
   const decoder = new TextDecoder();
   let buf = '', code = 1;
   for await (const chunk of res.body) {
@@ -84,6 +84,6 @@ async function runStep(step) {
 sdk.main(async () => {
   if (action === 'engine') return runEngine();
   if (action === 'engine-info') return runInfo();
-  if (!action) throw new Error('缺少动作参数');
+  if (!action) throw new Error('Missing Action Parameters');
   return runStep(action);
 });

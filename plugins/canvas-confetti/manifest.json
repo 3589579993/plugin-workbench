@@ -1,8 +1,8 @@
 {
   "id": "canvas-confetti",
-  "name": "Canvas Confetti 节日庆典彩带",
+  "name": "Canvas Confetti holiday ribbon",
   "icon": "🎉",
-  "description": "内置官方构建的 confetti.browser.js，一键触发跨年连发烟花、金色星光、双侧礼炮与冬日飘雪彩带",
+  "description": "Built into an official confetti.browser.js, one key triggers a series of fireworks, gold starlight, bipartite gifts and winter snow ribbons.",
   "version": "1.9.3",
   "permissions": [
     "exec"
@@ -16,7 +16,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Canvas Confetti 节日庆典彩带 本地预览服务",
+      "title": "Launch the Canvas Confetti holiday cambade local preview service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -26,7 +26,7 @@
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

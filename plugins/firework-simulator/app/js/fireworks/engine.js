@@ -25,14 +25,14 @@ function populateAppControls() {
 			label,
 		})),
 		qualityOptions: [
-			{ label: "低", value: QUALITY_LOW },
-			{ label: "正常", value: QUALITY_NORMAL },
-			{ label: "高", value: QUALITY_HIGH },
+			{ label: "Low", value: QUALITY_LOW },
+			{ label: "Normal", value: QUALITY_NORMAL },
+			{ label: "High", value: QUALITY_HIGH },
 		],
 		skyLightingOptions: [
-			{ label: "不", value: SKY_LIGHT_NONE },
-			{ label: "暗", value: SKY_LIGHT_DIM },
-			{ label: "正常", value: SKY_LIGHT_NORMAL },
+			{ label: "Off", value: SKY_LIGHT_NONE },
+			{ label: "Dark", value: SKY_LIGHT_DIM },
+			{ label: "Normal", value: SKY_LIGHT_NORMAL },
 		],
 		scaleFactorOptions: appConfig.scaleFactorOptions.map((value) => ({
 			value: value.toFixed(2),
@@ -96,7 +96,7 @@ function attachRuntimeBindings() {
 		appNodes.fullscreenFormOption.classList.add("remove");
 	}
 
-	backgroundManager.setStatus("未设置自定义背景", "idle");
+	backgroundManager.setStatus("No custom background set", "idle");
 	handleResize();
 }
 
@@ -106,7 +106,7 @@ attachRuntimeBindings();
 if (IS_HEADER) {
 	init();
 } else {
-	setLoadingStatus("正在点燃导火线");
+	setLoadingStatus("I\'m lighting the fuse.");
 	setTimeout(() => {
 		Promise.all([soundManager.preload()])
 			.then(() => {

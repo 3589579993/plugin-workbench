@@ -1,8 +1,8 @@
 {
   "id": "barehands-holo",
-  "name": "Barehands 钢铁侠全息悬浮界面",
+  "name": "Barehands Iron Man's All-Assort Interface",
   "icon": "🦾",
-  "description": "致敬钢铁侠实验室的浏览器端全息手势悬浮界面，支持摄像头隔空操控 3D 球体与悬浮玻璃笔记卡片",
+  "description": "Tribute to the Iron Man's lab browser holographically floating interface, supporting camera air-scrambled 3D sphere and suspended glass note cards",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -13,7 +13,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Barehands 钢铁侠全息悬浮界面 本地服务",
+      "title": "Start Barehands Iron Man's All-Assort Interface, local service.",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -23,14 +23,14 @@
     },
     {
       "id": "open-ui",
-      "title": "内嵌打开 Barehands 钢铁侠全息悬浮界面",
+      "title": "Embedded open the Barehands Iron Man all-round.",
       "icon": "🌐",
       "command": "http://127.0.0.1:18405/stage.html",
       "web": "http://127.0.0.1:18405/stage.html"
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开",
+      "title": "Open in System Browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

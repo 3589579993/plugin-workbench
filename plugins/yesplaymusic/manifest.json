@@ -2,7 +2,7 @@
   "id": "yesplaymusic",
   "name": "YesPlayMusic",
   "icon": "🎵",
-  "description": "GitHub 高人气苹果风高颜值音乐播放器 v3.1.1，流畅歌词滚动、毛玻璃视觉与歌单同步，已内置 macOS arm64 原生应用开箱即用",
+  "description": "GitHub High-Hungry Apple-Change Music Player v. 3.1.1, with loose lyrics rolling, hairglass vision synchronizing with the sheet, built-in macos arm64 application open box",
   "version": "3.1.1",
   "permissions": [
     "exec"
@@ -13,21 +13,21 @@
   "actions": [
     {
       "id": "launch",
-      "title": "启动 YesPlayMusic 播放器",
+      "title": "Start the YesPlayMusic player",
       "icon": "🎵",
       "script": "scripts/actions.js",
       "args": ["launch"]
     },
     {
       "id": "reveal",
-      "title": "在访达中查看应用包",
+      "title": "View application packages during visits",
       "icon": "📂",
       "script": "scripts/actions.js",
       "args": ["reveal"]
     },
     {
       "id": "info",
-      "title": "查看版本与说明",
+      "title": "View Versions and Captions",
       "icon": "ℹ️",
       "script": "scripts/actions.js",
       "args": ["info"]

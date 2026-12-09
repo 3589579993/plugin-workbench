@@ -1,8 +1,8 @@
 {
   "id": "koi-pond-garden",
-  "name": "Koi Pond Garden 写实 3D 锦鲤池塘",
+  "name": "Koi Pond Garden, 3D Wall pond.",
   "icon": "🐟",
-  "description": "单文件 Three.js 打造的写实日式锦鲤庭院池塘，锦鲤悠然游弋、荷叶微晃、水波粼粼，点击水面即可喂鱼互动",
+  "description": "Three.js, a real-day masonry pond, with walls glittering, loafing, water twirling, clicking on the water to feed the fish.",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -16,7 +16,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "启动 Koi Pond Garden 写实 3D 锦鲤池塘 本地预览服务",
+      "title": "Start Koi Pond Garden Real 3D Wall Pool Local Preview Service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -26,7 +26,7 @@
     },
     {
       "id": "open-browser",
-      "title": "在系统浏览器打开全屏",
+      "title": "Open fullscreen on system browser",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

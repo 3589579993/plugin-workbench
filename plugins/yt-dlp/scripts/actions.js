@@ -42,48 +42,48 @@ function commonArgs(ffmpeg) {
 
 async function askUrl() {
   const raw = await sdk.request('input', {
-    title: '输入视频链接',
-    message: '粘贴 B站 / YouTube / 抖音等视频页面链接（整段分享文字也可以）：'
+    title: 'Enter Video Link',
+    message: 'Paste video page links such as station B / YouTube / shivering (the entire share text can also be):'
   });
   if (!raw || !String(raw).trim()) { sdk.cancelled(); return ''; }
   const found = String(raw).match(/https?:\/\/[^\s"'<>，。】）]+/i);
-  if (!found) throw new Error('没有找到视频链接，请粘贴以 http 或 https 开头的网址');
+  if (!found) throw new Error('No video links found. Paste addresses starting with https or https');
   return found[0];
 }
 
 sdk.main(async () => {
   const cmd = process.argv[2] || 'download-video';
-  if (process.platform !== 'darwin') throw new Error('内置 yt-dlp 引擎需要 macOS');
-  if (!fs.existsSync(BIN)) throw new Error('未找到内置 yt-dlp 引擎：' + BIN);
+  if (process.platform !== 'darwin') throw new Error('built-in yt-dlp engine needs macos');
+  if (!fs.existsSync(BIN)) throw new Error('No built-in yt-dlp engine found:' + BIN);
 
   if (cmd === 'pick-dir') {
-    const dir = await sdk.request('folder', { title: '选择视频下载保存目录' });
+    const dir = await sdk.request('folder', { title: 'Select Video Download Saved Directory' });
     if (!dir) return sdk.cancelled();
     saveCfg({ dir });
-    console.log('✓ 已设置下载保存目录：' + dir);
+    console.log('* Downloaded save directory set up:' + dir);
     return;
   }
 
   if (cmd === 'open-dir') {
     const dir = getSaveDir();
     await sdk.request('openPath', { path: dir });
-    console.log('已打开下载目录：' + dir);
+    console.log('Open download directory:' + dir);
     return;
   }
 
   if (cmd === 'login-source') {
     const value = await sdk.request('input', {
-      title: '使用浏览器登录状态',
-      message: '填浏览器名（' + BROWSERS.join(' / ') + '），下载时会读取它的登录信息，用你的账号访问视频网站。留空表示不使用。',
+      title: 'Use browser login status',
+      message: 'Filled browser name (' + BROWSERS.join(' / ') + ') If you download, you will read its login information and use your account to access the video site. Leave space to indicate that it is not used.',
       defaultValue: loadCfg().browser || ''
     });
     if (value == null) return sdk.cancelled();
     const browser = String(value).trim().toLowerCase();
-    if (browser && !BROWSERS.includes(browser)) throw new Error('不支持的浏览器：' + browser);
+    if (browser && !BROWSERS.includes(browser)) throw new Error('Unsupported browser:' + browser);
     saveCfg({ browser });
     console.log(browser
-      ? '✓ 之后下载会使用 ' + browser + ' 的登录状态。请先在其中登录视频网站；首次下载时系统可能弹出钥匙串授权。'
-      : '✓ 已关闭，下载不再读取浏览器登录状态。');
+      ? 'Downloads will be used after ' + browser + ' login status. Please log into the video site first; the system may eject a key string authorization when you download it for the first time.'
+      : '* Closed, downloads do not read browser login status.');
     return;
   }
 
@@ -95,28 +95,28 @@ sdk.main(async () => {
   const common = commonArgs(ffmpeg);
   const out = ['-o', path.join(dir, '%(title).150B [%(id)s].%(ext)s'), '--newline'];
 
-  console.log('目标链接：' + url);
-  console.log('保存目录：' + dir);
-  console.log('登录状态：' + (browser ? '使用 ' + browser : '未使用'));
-  if (!ffmpeg) console.log('提示：未找到 ffmpeg，无法合并音画，部分网站（如 B站）会下载失败或画质较低。');
+  console.log('Target link:' + url);
+  console.log('Cannot initialise Evolution\'s mail component:' + dir);
+  console.log('Login status:' + (browser ? 'Use ' + browser : 'Not used'));
+  if (!ffmpeg) console.log('Note: No ffmpeg found, it is not possible to merge audio drawings, some sites (e.g., station B) fail to download or are of low quality.');
   console.log('────────────────────────────────────────────────────');
 
   const jobs = {
     'list-formats': [['-F'], ''],
     'download-audio': [ffmpeg
       ? ['-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0', ...out]
-      : ['-f', 'ba/b', ...out], '✓ 音频下载完成，保存至：' + dir],
-    'download-subs': [['--skip-download', '--write-subs', '--write-auto-subs', '--sub-langs', 'zh-Hans,zh-CN,zh,en.*', ...out], '✓ 字幕任务完成（视频没有字幕时不会生成文件），保存至：' + dir],
+      : ['-f', 'ba/b', ...out], 'Audio download completed, saved to:' + dir],
+    'download-subs': [['--skip-download', '--write-subs', '--write-auto-subs', '--sub-langs', 'zh-Hans,zh-CN,zh,en.*', ...out], 'Subtitles completed (do not generate files without subtitles), saved to:' + dir],
     'download-video': [ffmpeg
       ? ['-f', 'bv*+ba/b', '-S', 'res,vcodec:h264,acodec:aac', '--merge-output-format', 'mp4/mkv', ...out]
-      : ['-f', 'b[ext=mp4]/b', ...out], '✓ 视频下载完成，保存至：' + dir]
+      : ['-f', 'b[ext=mp4]/b', ...out], '* Video download completed and saved to:' + dir]
   };
   const job = jobs[cmd];
-  if (!job) throw new Error('未知操作：' + cmd);
+  if (!job) throw new Error('Unknown operation:' + cmd);
   try {
     await sdk.run(BIN, [...common, ...job[0], '--', url]);
   } catch (error) {
-    if (!browser) console.log('提示：若上面显示 412、403 或要求登录，请先在浏览器登录该网站，再点「🔑 使用浏览器登录状态」后重试。');
+    if (!browser) console.log('Nintendo: If you have 412, 403 or request to log in, please log in on the web site on the browser and try again after the \"Browser login status \" .');
     throw error;
   }
   if (job[1]) console.log(job[1]);

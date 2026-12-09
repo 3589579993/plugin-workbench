@@ -2,15 +2,15 @@
   "id": "it-tools",
   "name": "IT-Tools",
   "icon": "🧰",
-  "description": "集成 80+ 开发者高频小工具（JSON、JWT、Cron、正则、哈希、色值转换、Docker 命令转换），已本地编译完整离线前端开箱即用",
+  "description": "Integrating 80+ Developer HF small tools (JSON, JWT, Cron, Regular, Hashi, Colour, Docker command conversion) that have been locally compiled to fully offline front end open.",
   "version": "2024.10.22",
   "permissions": ["exec"],
   "storeId": "it-tools",
   "repo": "CorentinTh/it-tools",
   "homepage": "https://github.com/CorentinTh/it-tools",
   "actions": [
-    { "id": "start", "title": "启动 IT-Tools 本地服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
-    { "id": "open-ui", "title": "内嵌打开 IT-Tools 工具箱", "icon": "🌐", "command": "http://127.0.0.1:18390", "web": "http://127.0.0.1:18390" },
-    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "start", "title": "Start IT-Tools Local Service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Inline Open IT-Tools Toolbox", "icon": "🌐", "command": "http://127.0.0.1:18390", "web": "http://127.0.0.1:18390" },
+    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

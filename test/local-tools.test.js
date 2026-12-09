@@ -42,7 +42,7 @@ async function waitFor(check) {
 test('SDK captures output, streams commands, propagates missing commands and nonzero exits', async () => {
   assert.equal(capture(process.execPath, ['-e', 'process.stdout.write("ok")']), 'ok');
   await run(process.execPath, ['-e', 'process.exit(0)']);
-  assert.throws(() => capture('wb-no-such-command', []), /无法运行/);
+  assert.throws(() => capture('wb-no-such-command', []), /Could not run/i);
   assert.throws(() => capture(process.execPath, ['-e', 'process.exit(7)']), /7/);
   await assert.rejects(run(process.execPath, ['-e', 'process.exit(9)']), /9/);
 });
@@ -97,7 +97,7 @@ test('port lookup validates input, cancellation preserves target and confirmed r
     assert.equal(result.code,0,result.errors); assert.match(result.output,new RegExp(String(port))); assert.equal(result.requests.length,3);
     result = await action('port-process','query-port',[null]); assert.equal(result.code,0);
     result = await action('port-process','kill-by-port',[String(port),false]); assert.equal(result.code,0,result.errors); process.kill(server.pid,0);
-    result = await action('port-process','kill-by-port',[String(port),true]); assert.equal(result.code,0,result.errors); assert.match(result.output,/已释放/);
+    result = await action('port-process','kill-by-port',[String(port),true]); assert.equal(result.code,0,result.errors); assert.match(result.output,/released/i);
     await waitFor(()=>server.exitCode !== null || server.signalCode !== null);
   } finally { server.kill(); }
 });
@@ -173,9 +173,9 @@ test('desktop bridge dispatches folder, confirm, openPath and rejects unknown re
   assert.equal(replies.find(r=>r.id===0).value,null);
   assert.equal(replies.find(r=>r.id===1).value,false);
   assert.equal(replies.find(r=>r.id===2).value,true);
-  assert.match(replies.find(r=>r.id===3).error,/不支持/);
+  assert.match(replies.find(r=>r.id===3).error,/unsupported/i);
   assert.equal(replies.find(r=>r.id===4).value,null);
-  assert.match(replies.find(r=>r.id===5).error,/完整的文件路径/);
+  assert.match(replies.find(r=>r.id===5).error,/absolute file path/i);
 });
 test('plugin command failures and missing project report errors without losing saved selection', async () => {
   const pkg=path.join(repo,'package.json'); const original=fs.readFileSync(pkg);
@@ -183,6 +183,6 @@ test('plugin command failures and missing project report errors without losing s
     fs.writeFileSync(pkg, JSON.stringify({scripts:{test:'node -e "process.exit(7)"'}}));
     const result=await action('dev-panel','run-tests'); assert.equal(result.code,1);assert.match(result.errors,/7/);
     fs.writeFileSync(path.join(data,'project.txt'),path.join(root,'missing'));
-    const missing=await action('dev-panel','git-status');assert.equal(missing.code,1);assert.match(missing.errors,/不存在/);
+    const missing=await action('dev-panel','git-status');assert.equal(missing.code,1);assert.match(missing.errors,/does not exist/i);
   } finally {fs.writeFileSync(pkg,original);fs.writeFileSync(path.join(data,'project.txt'),repo);}
 });

@@ -15,7 +15,7 @@ Invoke-Main {
             # 找不到 Code.exe 就直接调 code.cmd，并隐藏它自己的命令行窗口
             Start-Process -FilePath $code.Source -ArgumentList "`"$p`"" -WindowStyle Hidden
         }
-        Write-Ok "已用 VS Code 打开（PATH 里的 code：$($code.Source)）"
+        Write-Ok "Opened with VS Code (PATH code):$($code.Source)）"
         return
     }
     # 2) 默认安装位置
@@ -26,9 +26,9 @@ Invoke-Main {
     foreach ($exe in $candidates) {
         if (Test-Path -LiteralPath $exe) {
             Start-Process -FilePath $exe -ArgumentList "`"$p`""
-            Write-Ok "已用 VS Code 打开（$exe）"
+            Write-Ok "Opened with VS Code ($exe）"
             return
         }
     }
-    Exit-Fail '没有找到 VS Code' '' '从 https://code.visualstudio.com/ 下载安装（安装时勾选「添加到 PATH」）；装在别的位置的话，把 code 命令加入 PATH 后重启工作台'
+    Exit-Fail 'VS Code not found' '' 'Download installation from https://code.visualstudio.com/ (check "Add to PATH" at installation); reboot the workstation after adding code commands to PATH'
 }
