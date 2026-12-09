@@ -3,7 +3,7 @@
   "name": "Snowflakes Christmas/winter snowfall background",
   "icon": "❄️",
   "description": "Built official snowflakes.min.js, supporting the silent winter nights/Christmas warm red/sine flair theme and snowflake density wind speed real time regulation",
-  "version": "6.1.0",
+  "version": "6.1.1",
   "permissions": [
     "exec"
   ],
@@ -12,6 +12,13 @@
   "homepage": "https://github.com/hcodes/snowflakes",
   "ui": {
     "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "overlay",
+    "root": "ui",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "js": "decor/decor.js"
   },
   "actions": [
     {

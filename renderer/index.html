@@ -552,6 +552,7 @@
     padding:14px 20px;border-top:1px solid var(--line);background:var(--canvas);flex-wrap:wrap}
   .store-modal-foot-r{display:flex;align-items:center;gap:8px}
 </style>
+<link rel="stylesheet" href="decor.css">
 </head>
 <body>
 <div class="app">
@@ -768,6 +769,7 @@
 
 <script src="splugin.js"></script>
 <script src="simple-panel.js"></script>
+<script src="decor.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -861,6 +863,19 @@ const simplePanel = SimplePanel.mount(document, {
   }
 });
 
+/* ── Workbench decor layer (wallpaper / overlay / widget / skin) ── */
+const decor = Decor.mount({
+  workspaces: () => workspaces,
+  current: () => viewMode === 'workspace' ? current() : null,
+  log: (text, cls) => log(text, cls),
+  toggleTheme: () => themeToggle.click(),
+  startService: (w, id) => {
+    const i = (w.actions || []).findIndex(a => a.id === id);
+    if (i >= 0) startAction(w, w.actions[i], actionId(w, w.actions[i], i));
+  },
+  stopService: (w, id) => { const run = runOf[w.id + ':' + id]; if (run) window.wb.stop(run); }
+});
+
 /* ─ Render ─ ─ */
 function current(){ return workspaces.find(w => w.id === currentId) || workspaces[0]; }
 
@@ -889,6 +904,7 @@ function selectWorkspace(id){
 
 function renderSidebar(){
   syncStoreNav();
+  decor.sync();
   const ul = $('wsList');
   ul.innerHTML = '';
   if (!workspaces.length) {
@@ -1025,6 +1041,7 @@ function renderWeb(w, rawUrl, key, homeUrl){
 
 function renderMain(){
   simplePanel.refresh();
+  decor.sync();
   const mainEl = document.querySelector('.main');
   const showSplugin = viewMode === 'splugin';
   if (mainEl) mainEl.classList.toggle('store-active', viewMode === 'store');
@@ -1266,6 +1283,9 @@ window.addEventListener('message', async ev => {
     if (runOf[msg.actionId]) return;                  // You're running, you don't start again.
     log('Plugin requested action: ' + a.title, 'l-dim');
     startAction(w, a, msg.actionId);
+  } else if (msg.type === 'decor-config') {             // 装饰插件的设置页：读取 / 修改自己的选项
+    if (msg.state !== undefined) decor.configure(w, msg.state);
+    postToPlugin({ type: 'decor-state', state: decor.stateOf(w.id) });
   } else if (msg.type === 'notify') {
     log('[Interface] ' + String(msg.text || ''), 'l-dim');
   } else if (msg.type === 'create-workspace') {
@@ -1334,6 +1354,7 @@ window.wb.onEvent(msg => {
                    stream: msg.stream, text: msg.text });
   } else if (msg.type === 'started') {
     simplePanel.started(msg.runId, taskInfo(msg.actionId));
+    if (taskInfo(msg.actionId).mode !== 'service') decor.taskStarted();
     if (msg.cwd) log('↳ Working directory: ' + msg.cwd, 'l-dim');
     if (sameWorkspace) postToPlugin({ type: 'action-started', actionId: msg.actionId, runId: msg.runId,
                    command: msg.command, pid: msg.pid });
@@ -1345,12 +1366,15 @@ window.wb.onEvent(msg => {
     if (msg.stopped) {
       log('■ Stopped after ' + msg.duration + 's', 'l-dim');
       lastOf[aid] = { state: 'stopped', dur: msg.duration };
+      decor.taskStopped();
     } else if (msg.code === 0) {
       log('✓ Completed in ' + msg.duration + 's', 'l-ok', true);
       lastOf[aid] = { state: 'success', dur: msg.duration };
+      if (taskInfo(aid).mode !== 'service') decor.taskDone();
     } else {
       log('✗ Exited with code ' + msg.code + ' (duration: ' + msg.duration + 's)', 'l-err', true);
       lastOf[aid] = { state: 'failed', dur: msg.duration };
+      decor.taskFailed();
     }
     if (runOf[aid] === msg.runId) delete runOf[aid];
     else if (starting.has(aid)) finishedBeforeReply.add(msg.runId);
@@ -1519,6 +1543,7 @@ async function handleStoreInstall(item){
     workspaces = await window.wb.listWorkspaces();
     await loadStoreData();
     renderSidebar();
+    decor.installed(item.id);
   } catch (err) {
     log('Plugin installation error: ' + ((err && err.message) || err), 'l-err');
   } finally {
@@ -2155,6 +2180,7 @@ themeToggle.onclick = () => {
   } catch { /* The storage is still available in the current window Toggle when it is not available. */ }
   // WorldInterface is also following Togle)
   postToPlugin({ type: 'theme', theme: theme });
+  decor.themeChanged();
 };
 
 /* ─ Plugin navigation: Left Sidebar / Top Top - */

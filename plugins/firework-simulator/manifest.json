@@ -3,13 +3,20 @@
   "name": "Firework Simulator New Year fireworks simulator",
   "icon": "🏮",
   "description": "New year/spring pyrotechnic simulators with night-space reflections, gold-coloured tailing sparks and multiple ceremonial bomb forms, with all sound and fonts built in and open to use",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "permissions": [
     "exec"
   ],
   "storeId": "firework-simulator",
   "repo": "NianBroken/Firework_Simulator",
   "homepage": "https://github.com/NianBroken/Firework_Simulator",
+  "decor": {
+    "kind": "wallpaper",
+    "root": "app",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "tone": "dark"
+  },
   "actions": [
     {
       "id": "start",

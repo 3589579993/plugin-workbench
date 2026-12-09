@@ -1,0 +1,40 @@
+/* 98.css 工作台皮肤：配色、立体边框、标题栏与像素字体取自 98.css（MIT） */
+@font-face{font-family:"Pixelated MS Sans Serif";font-weight:400;src:url(fonts/ms_sans_serif.woff2) format("woff2")}
+@font-face{font-family:"Pixelated MS Sans Serif";font-weight:700;src:url(fonts/ms_sans_serif_bold.woff2) format("woff2")}
+:root[data-decor-skin="win98-css"],:root[data-decor-skin="win98-css"][data-theme]{
+  color-scheme:light;
+  --w-out:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+  --w-in:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;
+  --primary:#000080;--text:#000;--muted:#222;--dim:#444;--line:#808080;--canvas:#008080;--panel:#c0c0c0;
+  --soft:#d4d0c8;--surface-muted:#c0c0c0;--console-bg:#fff;--console-text:#000;--workspace-active:#000080;
+  --primary-solid:#000080;--primary-hover:#1084d0;--primary-tint:#d4d0c8;--primary-line:#000080;--on-primary:#fff;
+  --path-bg:#fff;--ok:#006000;--ok-bg:#d8f0d8;--ok-line:#006000;--err:#a00000;--err-bg:#ffe0e0;--err-line:#a00000;
+  --radius:0px;--shadow:none;--shadow-lg:2px 2px 0 rgba(0,0,0,.4);
+  --sans:"Pixelated MS Sans Serif","PingFang SC","Microsoft YaHei",sans-serif;--serif:var(--sans);
+}
+:root[data-decor-skin="win98-css"] body{-webkit-font-smoothing:none}
+:root[data-decor-skin="win98-css"] :is(.btn,.card,.panel,.console,.sidebar,.store-card,.store-modal,.decor-pop,.store-side-btn,.ws-item,.panel-bar,.pill,.badge-real,.ver,.store-chip,.store-cat,.side-path,.web-url,.store-select,.store-search-input,.panel-tabs,.panel-tab,.store-star,.store-ic,.sp-icon,.sp-result,.empty,.plugin-host iframe,.web-host webview){border-radius:0!important}
+:root[data-decor-skin="win98-css"] .topbar{background:linear-gradient(90deg,#000080,#1084d0);border-bottom:2px solid #c0c0c0;padding-top:7px;padding-bottom:7px}
+:root[data-decor-skin="win98-css"] .topbar :is(.brand,.brand-cn,.badge-real){color:#fff}
+:root[data-decor-skin="win98-css"] .brand-name{font-size:20px;font-weight:700;letter-spacing:0}
+:root[data-decor-skin="win98-css"] .topbar .ver{background:#c0c0c0;color:#000}
+:root[data-decor-skin="win98-css"] :is(.btn,.wc){background:#c0c0c0;color:#000;border:0;box-shadow:var(--w-out)}
+:root[data-decor-skin="win98-css"] :is(.btn,.wc):hover{background:#d4d0c8;color:#000}
+:root[data-decor-skin="win98-css"] :is(.btn,.wc):active,:root[data-decor-skin="win98-css"] .btn.primary,:root[data-decor-skin="win98-css"] #btnPanel[aria-pressed="true"]{background:#d4d0c8;color:#000;box-shadow:var(--w-in);font-weight:700}
+:root[data-decor-skin="win98-css"] .btn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+:root[data-decor-skin="win98-css"] :is(.panel,.console,.sidebar,.card,.store-card,.store-modal,.decor-pop,.panel-bar){border:0;box-shadow:var(--w-out);background:#c0c0c0}
+:root[data-decor-skin="win98-css"] .card:hover{transform:none;background:#d4d0c8}
+:root[data-decor-skin="win98-css"] .card:active{box-shadow:var(--w-in)}
+:root[data-decor-skin="win98-css"] .panel-head{margin:3px 3px 0;min-height:56px;padding:9px 12px;border:0;background:linear-gradient(90deg,#000080,#1084d0)}
+:root[data-decor-skin="win98-css"] .panel-head :is(h1,.desc),:root[data-decor-skin="win98-css"] .panel-head .ws-meta{color:#fff}
+:root[data-decor-skin="win98-css"] .console-head{margin:3px 3px 0;background:#c0c0c0}
+:root[data-decor-skin="win98-css"] :is(.console-body,.simple-list){margin:3px;background:#fff;box-shadow:var(--w-in);padding-top:8px}
+:root[data-decor-skin="win98-css"] :is(.side-path,.web-url,.store-search-input,.store-select,.panel-tabs){background-color:#fff;border:0;box-shadow:var(--w-in)}
+:root[data-decor-skin="win98-css"] .ws-item:hover{background:#d4d0c8;color:#000}
+:root[data-decor-skin="win98-css"] .ws-item.active,:root[data-decor-skin="win98-css"] .ws-item.active:hover{background:#000080;color:#fff}
+:root[data-decor-skin="win98-css"] .store-toolbar{background:#c0c0c0}
+:root[data-decor-skin="win98-css"] .store-side-btn{border:0;background:#c0c0c0;box-shadow:var(--w-out);color:#000}
+:root[data-decor-skin="win98-css"] .store-side-btn.active{background:#d4d0c8;color:#000;box-shadow:var(--w-in)}
+:root[data-decor-skin="win98-css"] ::-webkit-scrollbar{width:16px;height:16px}
+:root[data-decor-skin="win98-css"] ::-webkit-scrollbar-track{background:#dfdfdf}
+:root[data-decor-skin="win98-css"] ::-webkit-scrollbar-thumb{background:#c0c0c0;border-radius:0;box-shadow:var(--w-out)}

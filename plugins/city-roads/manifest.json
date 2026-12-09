@@ -3,13 +3,20 @@
   "name": "City Roads: An art background for the very simple city road network",
   "icon": "🗺️",
   "description": "Locally built Vite: Enter any city name to render the entire city road to an extremely simple vector art background and to support deep light custom export",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "permissions": [
     "exec"
   ],
   "storeId": "city-roads",
   "repo": "anvaka/city-roads",
   "homepage": "https://github.com/anvaka/city-roads",
+  "decor": {
+    "kind": "wallpaper",
+    "root": "app",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "hint": "City Roads has no map yet: open Decor in the top bar → Interact with background, enter a city name, then press Esc to come back"
+  },
   "actions": [
     {
       "id": "start",

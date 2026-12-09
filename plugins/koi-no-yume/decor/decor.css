@@ -1,0 +1,5 @@
+/* 当工作台背景时只留画面；“操作背景”时控件会回来 */
+html:not([data-wb-peek]) .hud,
+html:not([data-wb-peek]) #reveal,
+html:not([data-wb-peek]) #morph,
+html:not([data-wb-peek]) .menu{display:none!important}

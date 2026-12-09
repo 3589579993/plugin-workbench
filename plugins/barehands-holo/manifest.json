@@ -3,13 +3,20 @@
   "name": "Barehands Iron Man's All-Assort Interface",
   "icon": "🦾",
   "description": "Tribute to the Iron Man's lab browser holographically floating interface, supporting camera air-scrambled 3D sphere and suspended glass note cards",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "permissions": [
     "exec"
   ],
   "storeId": "barehands-holo",
   "repo": "jaredrhod/barehands",
   "homepage": "https://github.com/jaredrhod/barehands",
+  "decor": {
+    "kind": "wallpaper",
+    "url": "http://127.0.0.1:18405/stage.html?decor=1",
+    "service": "start",
+    "camera": true,
+    "tone": "dark"
+  },
   "actions": [
     {
       "id": "start",

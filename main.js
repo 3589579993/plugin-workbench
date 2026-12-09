@@ -23,6 +23,7 @@ const { createNotifier } = require('./lib/notify');
 const { createBackground } = require('./lib/background');
 const { refreshBundledEnglish } = require('./lib/bundled-english');
 const { resolveRun } = require('./lib/resolve-run');
+const { normalizeDecor, resolveDecorFile, injectHtml } = require('./lib/decor');
 const { createSplugin } = require('./lib/splugin');
 const { createGitHub, isGitHubFollowup } = require('./lib/splugin-github');
 const { isWordAdapter, updatedWordScript, supportRequest, repeatsQuestion } = require('./lib/splugin-support');
@@ -46,7 +47,9 @@ let pluginStore = loadPluginStore(false);
 // 地址形式：wsp://local/<url编码的工作区id>/<包内相对路径>
 //          例：wsp://local/%E5%9F%BA%E7%A1%80%E5%B7%A5%E4%BD%9C/ui/index.html
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'wsp', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
+  { scheme: 'wsp', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  // 工作台装饰（背景/浮层/挂件/皮肤）：wbg://<插件id>/<网页根目录内的路径>
+  { scheme: 'wbg', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
 ]);
 
 const MIME = {
@@ -56,6 +59,7 @@ const MIME = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
+  '.wasm': 'application/wasm', '.glb': 'model/gltf-binary',
   '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8'
 };
 function mimeOf(p) { return MIME[path.extname(p).toLowerCase()] || 'application/octet-stream'; }
@@ -145,6 +149,7 @@ function readPackage(dir) {
     const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');   // 容忍记事本存出的 BOM
     const m = validateManifest(JSON.parse(raw));
     if (!m.id) m.id = path.basename(dir);
+    if (m.decor) { m.decor = normalizeDecor(m.decor, m.id); if (!m.decor) delete m.decor; }
     return { ok: true, manifest: m, dir: dir };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -896,6 +901,24 @@ function registerWorkspaceProtocol() {
   });
 }
 
+function registerDecorProtocol() {
+  protocol.handle('wbg', async (request) => {
+    try {
+      const u = new URL(request.url);
+      const ws = allWorkspaces().find(w => w.id === u.hostname && w.decor);
+      const file = ws && resolveDecorFile(ws.dir, ws.decor, u.pathname);
+      if (!file || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return new Response('not found', { status: 404 });
+      const data = await fs.promises.readFile(file);
+      const isEntry = u.pathname === '/' + ws.decor.entry;
+      return new Response(isEntry ? injectHtml(data.toString('utf8'), ws.decor) : data, {
+        headers: { 'content-type': mimeOf(file), 'access-control-allow-origin': '*', 'cache-control': 'no-cache' }
+      });
+    } catch (e) {
+      return new Response('error: ' + e.message, { status: 500 });
+    }
+  });
+}
+
 // ── 生命周期 ────────────────────────────────────────────────────
 app.whenReady().then(() => {
   // webview 里的 target=_blank / window.open：不弹新 Electron 窗口，交给系统浏览器
@@ -908,6 +931,7 @@ app.whenReady().then(() => {
   });
 
   registerWorkspaceProtocol();
+  registerDecorProtocol();
   loadStore();
   try { initializeWorkspaces(); }
   catch (err) { console.warn('Failed to initialize workspace folder', err.message); }

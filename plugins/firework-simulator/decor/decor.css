@@ -1,0 +1,3 @@
+/* 当工作台背景时只留画面；“操作背景”时控件会回来 */
+html:not([data-wb-peek]) .controls,
+html:not([data-wb-peek]) .loading-init{display:none!important}
