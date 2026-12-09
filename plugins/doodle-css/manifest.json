@@ -1,0 +1,28 @@
+{
+  "id": "doodle-css",
+  "name": "DoodleCSS Hand-drawn Skin",
+  "icon": "✏️",
+  "description": "A workbench that looks pencil-drawn on paper: sketchy borders and handwritten text",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "doodle-css",
+  "repo": "chr15m/DoodleCSS",
+  "homepage": "https://github.com/chr15m/DoodleCSS",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "skin",
+    "css": "decor/skin.css"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

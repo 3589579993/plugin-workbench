@@ -1,0 +1,28 @@
+{
+  "id": "system-css",
+  "name": "system.css Classic Mac Skin",
+  "icon": "🖥️",
+  "description": "The black-and-white Mac look of the 1980s: striped title bars, rounded buttons and the Chicago pixel font",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "system-css",
+  "repo": "sakofchit/system.css",
+  "homepage": "https://github.com/sakofchit/system.css",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "skin",
+    "css": "decor/skin.css"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

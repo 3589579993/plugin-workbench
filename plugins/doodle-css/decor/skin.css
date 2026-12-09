@@ -1,0 +1,27 @@
+/* DoodleCSS 工作台皮肤：纸色、手绘边框取自 DoodleCSS（MIT） */
+@font-face{font-family:"Short Stack";src:url(fonts/short-stack.woff2) format("woff2")}
+:root[data-decor-skin="doodle-css"],:root[data-decor-skin="doodle-css"][data-theme]{
+  color-scheme:light;
+  --primary:#3c3c3c;--text:#3c3c3c;--muted:#5a554f;--dim:#746d65;--line:#8a837a;--canvas:#fdf7f1;--panel:#fdf7f1;--soft:#f3e7d9;--surface-muted:#fdf7f1;
+  --console-bg:#fdf7f1;--console-text:#3c3c3c;--workspace-active:#ffe9a8;--primary-solid:#3c3c3c;--primary-hover:#555;--primary-tint:#fff3cf;--primary-line:#3c3c3c;
+  --on-primary:#fdf7f1;--path-bg:#f8eee2;--ok:#3f7a2b;--ok-bg:#eaf5df;--ok-line:#7fae6b;--err:#b03a2e;--err-bg:#fbe6e1;--err-line:#d98b80;--err-solid:#b03a2e;
+  --radius:0px;--shadow:none;--shadow-lg:none;
+  --sans:"Short Stack","HanziPen SC","Kaiti SC","STKaiti","KaiTi",cursive;--serif:var(--sans);
+}
+:root[data-decor-skin="doodle-css"] :is(.btn,.card,.panel,.console,.sidebar,.store-card,.store-modal,.decor-pop,.store-side-btn,.ws-item,.panel-bar,.pill,.badge-real,.ver,.store-chip,.store-cat,.side-path,.web-url,.store-select,.store-search-input,.panel-tabs,.panel-tab,.store-star,.store-ic,.sp-icon,.sp-result,.empty,.plugin-host iframe,.web-host webview,.side-drop-hint){border-radius:0!important}
+:root[data-decor-skin="doodle-css"] .brand-name{font-size:22px}
+:root[data-decor-skin="doodle-css"] body{font-size:15px}
+:root[data-decor-skin="doodle-css"] .topbar{border-bottom:6px solid;border-image:url(hr.svg) 0 3 6 3 / 0 3px 6px 3px stretch}
+:root[data-decor-skin="doodle-css"] :is(.panel,.console,.card,.store-card,.store-modal,.decor-pop,.panel-bar){border:8px solid transparent;border-image:url(border.svg) 10 / 8px stretch;background:#fdf7f1;background-clip:padding-box;box-shadow:none}
+:root[data-decor-skin="doodle-css"] :is(.card,.store-card):hover{transform:rotate(-.4deg);background:#fff6d6;background-clip:padding-box}
+:root[data-decor-skin="doodle-css"] :is(.btn,.store-side-btn){border:6px solid transparent;border-image:url(button.svg) 10 / 6px stretch;background:none;color:#3c3c3c;padding-top:1px;padding-bottom:1px;box-shadow:none}
+:root[data-decor-skin="doodle-css"] .btn:hover{background:#fff1bd;background-clip:padding-box;color:#1c1c1c}
+:root[data-decor-skin="doodle-css"] :is(.btn.primary,.btn.primary:hover,.store-side-btn.active){background:#ffe08a;background-clip:padding-box;color:#1c1c1c}
+:root[data-decor-skin="doodle-css"] .btn:focus-visible{outline:2px dashed #3c3c3c;outline-offset:1px}
+:root[data-decor-skin="doodle-css"] .panel-head{border-bottom:2px dashed #8a837a}
+:root[data-decor-skin="doodle-css"] .sidebar{border-right:2px dashed #8a837a}
+:root[data-decor-skin="doodle-css"] .console-head{background:none;border-bottom:2px dashed #8a837a}
+:root[data-decor-skin="doodle-css"] .ws-item:hover{background:#fff6d6}
+:root[data-decor-skin="doodle-css"] .ws-item.active,:root[data-decor-skin="doodle-css"] .ws-item.active:hover{background:#ffe9a8;color:#1c1c1c}
+:root[data-decor-skin="doodle-css"] :is(.side-path,.web-url,.store-search-input,.store-select,.panel-tabs){background-color:#fffaf3;border:2px dashed #8a837a}
+:root[data-decor-skin="doodle-css"] .panel-tab[aria-pressed="true"]{background:#ffe9a8;box-shadow:none}

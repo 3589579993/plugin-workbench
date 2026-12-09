@@ -1,0 +1,28 @@
+{
+  "id": "nes-css",
+  "name": "NES.css Retro Console Skin",
+  "icon": "🎮",
+  "description": "Turns the workbench into an 8-bit console look: pixel fonts, pixel borders and colorful buttons",
+  "version": "2.3.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "nes-css",
+  "repo": "nostalgic-css/NES.css",
+  "homepage": "https://github.com/nostalgic-css/NES.css",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "skin",
+    "css": "decor/skin.css"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

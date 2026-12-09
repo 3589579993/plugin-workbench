@@ -1,0 +1,39 @@
+/* system.css 工作台皮肤：黑白配色、条纹标题栏、点阵桌面与 Chicago 字体取自 system.css（MIT） */
+@font-face{font-family:"Chicago_12";src:url(fonts/ChiKareGo2.woff2) format("woff2")}
+@font-face{font-family:"Fusion Pixel";src:url(fonts/fusion-pixel.woff2) format("woff2")}
+:root[data-decor-skin="system-css"],:root[data-decor-skin="system-css"][data-theme]{
+  color-scheme:light;
+  --primary:#000;--text:#000;--muted:#222;--dim:#444;--line:#000;--canvas:transparent;--panel:#fff;--soft:#e4e4e4;--surface-muted:#fff;
+  --console-bg:#fff;--console-text:#000;--workspace-active:#000;--primary-solid:#000;--primary-hover:#333;--primary-tint:#eee;--primary-line:#000;
+  --on-primary:#fff;--path-bg:#fff;--ok:#000;--ok-bg:#fff;--ok-line:#000;--err:#000;--err-bg:#fff;--err-line:#000;--err-solid:#000;
+  --radius:0px;--shadow:none;--shadow-lg:2px 2px 0 #000;
+  --sans:"Chicago_12","Fusion Pixel","PingFang SC",sans-serif;--serif:var(--sans);--mono:"Fusion Pixel",monospace;
+}
+:root[data-decor-skin="system-css"]:not([data-decor-bg]) body{background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/4px 4px}
+:root[data-decor-skin="system-css"] body{-webkit-font-smoothing:none}
+:root[data-decor-skin="system-css"] :is(.btn,.card,.panel,.console,.sidebar,.store-card,.store-modal,.decor-pop,.store-side-btn,.ws-item,.panel-bar,.pill,.badge-real,.ver,.store-chip,.store-cat,.side-path,.web-url,.store-select,.store-search-input,.panel-tabs,.panel-tab,.store-star,.store-ic,.sp-icon,.sp-result,.empty,.plugin-host iframe,.web-host webview,.side-drop-hint){border-radius:0!important}
+:root[data-decor-skin="system-css"] .brand-name{font-size:24px;font-weight:400}
+:root[data-decor-skin="system-css"] .topbar{background:#fff;border-bottom:2px solid #000;padding-top:7px;padding-bottom:7px}
+:root[data-decor-skin="system-css"] :is(.main,.works,.body){background-color:transparent}
+:root[data-decor-skin="system-css"] :is(.sidebar,.side-foot){background:#fff}
+:root[data-decor-skin="system-css"] :is(.btn,.store-side-btn){background:#fff;color:#000;border:2px solid #000;box-shadow:none}
+:root[data-decor-skin="system-css"] :is(button.btn,button.store-side-btn,.side-path.side-path.side-path){border-radius:7px!important}
+:root[data-decor-skin="system-css"] .theme-switch{background:#fff;border:2px solid #000}
+:root[data-decor-skin="system-css"] .theme-switch .knob{background:#000;color:#fff}
+:root[data-decor-skin="system-css"] .btn:hover{background:#e4e4e4;color:#000;border-color:#000}
+:root[data-decor-skin="system-css"] :is(.btn:active,.btn.primary,.btn.primary:hover,.store-side-btn.active){background:#000;color:#fff}
+:root[data-decor-skin="system-css"] .btn:focus-visible{outline:2px solid #000;outline-offset:2px}
+:root[data-decor-skin="system-css"] :is(.panel,.console,.card,.store-card,.store-modal,.decor-pop,.panel-bar){border:2px solid #000;background:#fff;box-shadow:2px 2px 0 #000}
+:root[data-decor-skin="system-css"] :is(.card,.store-card):hover{transform:none;background:#f0f0f0}
+:root[data-decor-skin="system-css"] .panel-head{border-bottom:2px solid #000;background:repeating-linear-gradient(#000 0 2px,#fff 2px 6px) content-box;padding:6px;min-height:56px}
+:root[data-decor-skin="system-css"] .panel-head>*{background:#fff;padding:4px 10px;margin:0 14px;align-self:stretch}
+:root[data-decor-skin="system-css"] .console-head{background:#fff;border-bottom:2px solid #000}
+:root[data-decor-skin="system-css"] .ws-item:hover{background:#e4e4e4}
+:root[data-decor-skin="system-css"] .ws-item.active,:root[data-decor-skin="system-css"] .ws-item.active:hover{background:#000;color:#fff}
+:root[data-decor-skin="system-css"] .ws-item.active .x{color:#fff}
+:root[data-decor-skin="system-css"] :is(.side-path,.web-url,.store-search-input,.store-select,.panel-tabs){background-color:#fff;border:2px solid #000}
+:root[data-decor-skin="system-css"] .panel-tab[aria-pressed="true"]{background:#000;color:#fff}
+:root[data-decor-skin="system-css"] .l-err{font-weight:700;text-decoration:underline}
+:root[data-decor-skin="system-css"] ::-webkit-scrollbar{width:16px;height:16px}
+:root[data-decor-skin="system-css"] ::-webkit-scrollbar-track{background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/4px 4px;border-left:2px solid #000}
+:root[data-decor-skin="system-css"] ::-webkit-scrollbar-thumb{background:#fff;border:2px solid #000;border-radius:0}

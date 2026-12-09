@@ -16,13 +16,13 @@ const { validateAction, resolveAction } = require('../lib/action-spec');
 
 const LOCAL_PLUGINS_DIR = path.join(__dirname, '..', 'plugins');
 
-test('catalog contains all 66 plugins with unique valid metadata', () => {
-  assert.equal(STORE_CATALOG.length, 66);
+test('catalog contains all 69 plugins with unique valid metadata', () => {
+  assert.equal(STORE_CATALOG.length, 69);
 
   const ids = new Set();
   const repos = new Set();
   const validCategories = new Set(CATEGORIES.map(c => c.id));
-  const counts = { official: 0, featured30: 0, crossapp10: 0, aiagent10: 0, uibackground: 0 };
+  const counts = { official: 0, featured30: 0, crossapp10: 0, aiagent10: 0, uibackground: 0, decorpet: 0 };
 
   for (const item of STORE_CATALOG) {
     assert.ok(item.id && /^[a-z0-9-]+$/.test(item.id), 'invalid id: ' + item.id);
@@ -40,14 +40,14 @@ test('catalog contains all 66 plugins with unique valid metadata', () => {
       assert.ok(!repos.has(item.repo.toLowerCase()), 'duplicate repo: ' + item.repo);
       repos.add(item.repo.toLowerCase());
       assert.match(item.url, /^https:\/\/github\.com\//);
-      if (item.collection !== 'uibackground') assert.ok(item.stars >= 4000, 'stars should be >= 4k: ' + item.id);
+      if (!['uibackground', 'decorpet'].includes(item.collection)) assert.ok(item.stars >= 4000, 'stars should be >= 4k: ' + item.id);
     }
     if (item.demoUrl) {
       assert.match(item.demoUrl, /^https:\/\//);
     }
   }
 
-  assert.deepEqual(counts, { official: 3, featured30: 31, crossapp10: 10, aiagent10: 10, uibackground: 12 });
+  assert.deepEqual(counts, { official: 3, featured30: 31, crossapp10: 10, aiagent10: 10, uibackground: 12, decorpet: 3 });
 });
 
 test('listStoreItems merges installed workspace status and local package availability', () => {
@@ -97,11 +97,11 @@ test('filterStoreItems supports multi-keyword search, category, mode, toggles an
   assert.equal(lifeCat.length, 14);
 
   const interfacePlugins = filterStoreItems(items, { category: 'ui-background' });
-  assert.equal(interfacePlugins.length, 12);
+  assert.equal(interfacePlugins.length, 15);
   assert.ok(interfacePlugins.every(item => item.localAvailable));
 
   const onlyLocal = filterStoreItems(items, { onlyLocalReady: true });
-  assert.equal(onlyLocal.length, 38);
+  assert.equal(onlyLocal.length, 41);
   assert.ok(onlyLocal.every(x => x.localAvailable));
 
   const onlyWeb = filterStoreItems(items, { onlyWebPreview: true });
