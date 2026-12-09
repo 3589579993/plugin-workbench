@@ -22,6 +22,7 @@ const path = require('path');
 const fs = require('fs');
 const assert = require('assert');
 const { boot, ROOT } = require('./lib/harness');
+const WIN = process.platform === 'win32';
 
 let pass = 0, fail = 0;
 function check(id, name, fn) {
@@ -94,8 +95,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.strictEqual(app.lastChild().options.cwd, pkgDir);
   });
 
-  check('I-07', 'Windows 编码保护：命令前缀 chcp 65001>nul &', function () {
-    assert.strictEqual(app.lastChild().command, 'chcp 65001>nul & echo hello');
+  check('I-07', 'Windows 加编码保护前缀 chcp 65001，其它系统原样执行', function () {
+    assert.strictEqual(app.lastChild().command, (WIN ? 'chcp 65001>nul & ' : '') + 'echo hello');
   });
 
   const started = app.eventsOf('started');
@@ -147,10 +148,9 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.strictEqual(stopRes.ok, true);
   });
 
-  check('I-13', '停止时发出 taskkill /pid <pid> /T /F（杀整棵进程树）', function () {
-    const calls = app.state.execCalls.slice(execBefore);
-    assert.strictEqual(calls.length, 1);
-    assert.strictEqual(calls[0], 'taskkill /pid ' + pid2 + ' /T /F');
+  check('I-13', '停止时杀整棵进程树（Windows 用 taskkill，其它系统给进程组发 SIGKILL）', function () {
+    const calls = WIN ? app.state.execCalls.slice(execBefore) : app.state.killCalls;
+    assert.deepStrictEqual(calls, WIN ? ['taskkill /pid ' + pid2 + ' /T /F'] : [[-pid2, 'SIGKILL']]);
   });
 
   app.emitExit(1);
@@ -245,8 +245,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.ok(okBody.length > 100, '正文长度：' + okBody.length);
   });
 
-  const travRes = await app.state.protocolHandler({ url: base + '/%5C..%5C..%5Cmain.js' });
-  check('I-22', '目录穿越（编码反斜杠 %5C..）→ 403 拒绝，读不到包外文件', function () {
+  const travRes = await app.state.protocolHandler({ url: base + (WIN ? '/%5C..%5C..%5Cmain.js' : '/..%2F..%2Fmain.js') });
+  check('I-22', '目录穿越（编码斜杠）→ 403 拒绝，读不到包外文件', function () {
     assert.strictEqual(travRes.status, 403);
   });
 

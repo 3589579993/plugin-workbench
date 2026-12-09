@@ -18,6 +18,12 @@ const WS_DIR = path.join(ROOT, 'workspaces', 'AI助手');
 const SCRIPT = path.join(WS_DIR, 'open-ai.ps1');
 const MANIFEST = path.join(WS_DIR, 'manifest.json');
 
+// 启动器只在 Windows 上用；别的系统没装 PowerShell 就跳过，不算失败
+if (process.platform !== 'win32' && spawnSync('powershell.exe', ['-Version'], { encoding: 'utf8' }).error) {
+  console.log('结果：跳过（这台电脑没有 PowerShell，AI 助手启动器只在 Windows 上运行）');
+  process.exit(0);
+}
+
 let pass = 0, fail = 0;
 function t(name, fn) {
   try { fn(); console.log('  ✓ ' + name); pass++; }

@@ -30,6 +30,7 @@ app.on('browser-window-created',(_event,win)=>{
     },100);
   });
 });
+process.env.WB_DESK_PET = '0';                   // 这个测试要数窗口个数，不出桌面桌宠
 require('../main');
 const wait = async check => {
   for(let n=0;n<100;n++){ if(await check()) return; await new Promise(r=>setTimeout(r,100)); }

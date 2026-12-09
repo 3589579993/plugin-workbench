@@ -215,7 +215,7 @@
     }).join('');
     const name = esc(S.pet.name || 'Pet');
     put('inbox', head('Inbox', (list.length ? `<span class="sub num">${list.length}</span>` : '') + `<button type="button" class="mini" data-a="inboxPick" data-k="ip" title="Add files" aria-label="Add files">${svg(IC.plus)}</button>`) +
-      (rows ? `<ul class="rows line">${rows}</ul>` : `<div class="none">${small ? 'Drop files here' : 'Drop files here to keep them handy'}<button type="button" class="chip" data-a="inboxPick">Choose files</button></div>`));
+      (rows ? `<ul class="rows line">${rows}</ul>` : `<div class="none">${small ? 'Drop files on ' + name : `Drop files on ${name} on the desktop,<br>or drop them here`}<button type="button" class="chip" data-a="inboxPick">Choose files</button></div>`));
   }
   function inboxMenu(b, id) {
     const x = S.inbox.find(i => i.id === id);
@@ -449,7 +449,15 @@
         }
         return [el('div', 'hm-sec', { textContent: label }), line];
       };
-      body.replaceChildren(el('div', 'hm-sec', { textContent: 'Name' }), nick, ...group('Wear', 'outfit', S.pet.outfits), ...group('Scene', 'scene', S.pet.scenes));
+      const desk = el('div', 'hm-opts');
+      for (const [on, t] of [[true, 'Keep me on the desktop'], [false, 'Home only']]) {
+        const x = el('button', 'btn small' + (S.desk.on === on ? ' primary' : ''), { type: 'button', textContent: t });
+        x.setAttribute('aria-pressed', S.desk.on === on);
+        x.onclick = async () => { await tryDo(() => call('deskSet', { on })); await load(); draw(); };
+        desk.append(x);
+      }
+      body.replaceChildren(el('div', 'hm-sec', { textContent: 'Name' }), nick, ...group('Wear', 'outfit', S.pet.outfits), ...group('Scene', 'scene', S.pet.scenes),
+        el('div', 'hm-sec', { textContent: 'Desktop pet (stays when the main window closes; files dropped on it go to the inbox)' }), desk);
     }
     draw();
   }

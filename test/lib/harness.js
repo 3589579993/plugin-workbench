@@ -32,12 +32,15 @@ const MAIN = path.join(ROOT, 'main.js');
 function boot(opts) {
   const options = opts || {};
   const userData = options.userData || fs.mkdtempSync(path.join(os.tmpdir(), 'wb-'));
+  // 每次启动会复制约 1GB 默认插件；测试中途崩溃也要删掉，不然会一直堆在临时目录
+  if (!options.userData) process.once('exit', function () { fs.rmSync(userData, { recursive: true, force: true }); });
   fs.mkdirSync(path.join(userData, 'workspaces'), { recursive: true });
 
   const state = {
     userData: userData,
     events: [],          // 主进程 → 界面的消息
     children: [],        // spawn 记录
+    killCalls: [],       // 非 Windows 上 killTree 发出的信号
     execCalls: [],       // taskkill 等
     shellCalls: [],      // shell.openPath 打开过的路径
     window: null,        // 最近创建的假窗口
@@ -112,6 +115,16 @@ function boot(opts) {
       registerSchemesAsPrivileged: function () {},
       handle: function (scheme, fn) { if (scheme === 'wsp') state.protocolHandler = fn; }
     }
+  };
+
+  /* ── 桩：process.kill ──────────────────────────────────────────
+     假子进程的 pid 是编的，真发信号会误杀电脑上恰好同号的进程，只记录不发送 */
+  const realKill = process.kill;
+  process.kill = function (pid, signal) {
+    const fake = state.children.some(function (r) { return r.child.pid === Math.abs(pid); });
+    if (!fake) return realKill.call(process, pid, signal);
+    state.killCalls.push([pid, signal]);
+    return true;
   };
 
   /* ── 桩：假 child_process ────────────────────────────────────── */
@@ -200,4 +213,8 @@ function boot(opts) {
   return api;
 }
 
-module.exports = { boot: boot, ROOT: ROOT };
+/** 首次启动默认装进左侧栏的插件（直接从 main.js 里读，避免两边对不上） */
+const DEFAULT_IDS = /DEFAULT_SIDEBAR_PLUGIN_IDS = \[([^\]]*)\]/
+  .exec(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8'))[1].match(/[\w-]+/g);
+
+module.exports = { boot: boot, ROOT: ROOT, DEFAULT_IDS: DEFAULT_IDS };
