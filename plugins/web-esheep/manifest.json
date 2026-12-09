@@ -1,0 +1,30 @@
+{
+  "id": "web-esheep",
+  "name": "eSheep Desktop Sheep",
+  "icon": "🐑",
+  "description": "The 1990s desktop sheep that walks, rolls over and stands on cards and panels",
+  "version": "1.0.1",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "web-esheep",
+  "repo": "Adrianotiger/web-esheep",
+  "homepage": "https://github.com/Adrianotiger/web-esheep",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html",
+    "platforms": true
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

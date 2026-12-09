@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>eSheep</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}hr{position:fixed;margin:0;border:0;border-top:1px solid transparent;height:0;pointer-events:none}</style></head><body>
+<script src="esheep.js"></script>
+<script>
+window.wbPetHits = 'body>div[id]';
+const n = Math.min(3, Number(new URLSearchParams(location.search).get('n')) || 1);
+for (let i = 0; i < n; i++) setTimeout(() => new eSheep({ allowPets: 'none', allowPopup: 'no', collisions: ['hr'] }).Start('animation.xml'), i * 4000);
+// 工作台卡片、面板的上边沿 → 绵羊能站的 <hr>
+addEventListener('wb-decor', ev => {
+  if (ev.detail.event !== 'layout') return;
+  document.querySelectorAll('hr').forEach(h => h.remove());
+  for (const [x, y, w] of ev.detail.rects) {
+    const h = document.createElement('hr');
+    h.style.cssText = `left:${x}px;top:${y}px;width:${w}px`;
+    document.body.append(h);
+  }
+});
+// 原脚本不处理窗口大小变化，重新放一次
+let t, size = innerWidth + 'x' + innerHeight;
+addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (size !== innerWidth + 'x' + innerHeight) location.reload(); }, 600); });
+</script>
+</body></html>
