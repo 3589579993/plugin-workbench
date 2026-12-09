@@ -55,30 +55,33 @@ app.whenReady().then(async () => {
     };
 
     await wait(() => js("!!window.wb && document.querySelectorAll('.ws-item').length >= 1"), '工作区初始化');
-    await wait(() => js("document.getElementById('storeTopCount').textContent === '65'"), '插件商店数量加载');
+    const { items } = await js('window.wb.storeList()');
+    const categoryCount = id => items.filter(item => item.category === id).length;
+    const localCount = items.filter(item => item.localAvailable).length;
+    await wait(() => js(`document.getElementById('storeTopCount').textContent === '${items.length}'`), '插件商店数量加载');
 
     // 1. 打开插件商店
     await js("document.getElementById('btnStore').click()");
-    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 65"), '插件商店 65 张卡片渲染');
+    await wait(() => js(`!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === ${items.length}`), '插件商店卡片渲染');
     await sleep(250);
     await shot('store-light');
 
     // 2. 新 4 大场景分类筛选：AI 与智能体 (12)、编程与开发 (8)、办公与学习 (19)、生活与效率 (14)
     await js("document.querySelector('.store-cat[data-cat=\"ai-agent\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 12"), 'AI 与智能体分类筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${categoryCount("ai-agent")}`), 'AI 与智能体分类筛选');
     await js("document.querySelector('.store-cat[data-cat=\"dev\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 8"), '编程与开发分类筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${categoryCount("dev")}`), '编程与开发分类筛选');
     await js("document.querySelector('.store-cat[data-cat=\"office\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 19"), '办公与学习分类筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${categoryCount("office")}`), '办公与学习分类筛选');
     await js("document.querySelector('.store-cat[data-cat=\"life\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 14"), '生活与效率分类筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${categoryCount("life")}`), '生活与效率分类筛选');
     await js("document.querySelector('.store-cat[data-cat=\"ui-background\"]').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 12"), '界面与背景分类筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${categoryCount("ui-background")}`), '界面与背景分类筛选');
 
     // 3. 搜索筛选（重置后搜 像素）
     await js("document.getElementById('btnStoreReset').click()");
-    await js("const el = document.getElementById('storeSearch'); el.value = '像素'; el.dispatchEvent(new Event('input'));");
-    await wait(() => js("document.querySelectorAll('.store-card').length >= 4 && document.querySelector('.store-card[data-store-id=\"pixel-agents\"]') !== null"), '关键词搜索');
+    await js("const el = document.getElementById('storeSearch'); el.value = 'Pixel Agents'; el.dispatchEvent(new Event('input'));");
+    await wait(() => js("document.querySelector('.store-card[data-store-id=\"pixel-agents\"]') !== null"), '关键词搜索');
 
     // 4. 打开详情弹窗并安装 Pixel Agents
     await js("document.querySelector('.store-card[data-store-id=\"pixel-agents\"] .store-name').click()");
@@ -98,7 +101,7 @@ app.whenReady().then(async () => {
     // 6. 切回浅色，使用「本地即用」筛选标签，并将 port-process 卡片拖拽到左侧工作栏安装
     await js("document.getElementById('btnTheme').click()");
     await js("document.getElementById('toggleLocalReady').click()");
-    await wait(() => js("document.querySelectorAll('.store-card').length === 36"), '本地即用筛选');
+    await wait(() => js(`document.querySelectorAll('.store-card').length === ${localCount}`), '本地即用筛选');
     await js(`(() => {
       const card = document.querySelector('.store-card[data-store-id="port-process"]');
       const sb = document.getElementById('sidebar');
@@ -110,19 +113,19 @@ app.whenReady().then(async () => {
       sb.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
       card.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
     })()`);
-    await wait(() => js("document.querySelector('.store-card[data-store-id=\"port-process\"]').classList.contains('installed') && [...document.querySelectorAll('.ws-item .nm')].some(e => e.textContent.includes('端口进程管家'))"), '拖拽安装官方插件到侧栏');
+    await wait(() => js("document.querySelector('.store-card[data-store-id=\"port-process\"]').classList.contains('installed') && [...document.querySelectorAll('.ws-item .nm')].some(e => e.textContent.includes('Port Process Manager'))"), '拖拽安装官方插件到侧栏');
 
     // 7. 在商店页点顶栏「⟳ 刷新」，验证重载界面+商店模块并保持在商店视图
     await js("document.getElementById('btnRefresh').click()");
     await sleep(400);
-    await wait(() => js("!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === 65 && document.getElementById('log').textContent.includes('已全面刷新')"), '全面刷新重载界面与商店');
+    await wait(() => js(`!document.getElementById('storeHost').classList.contains('hidden') && document.querySelectorAll('.store-card').length === ${items.length} && document.getElementById('log').textContent.includes('Reloaded the interface')`), '全面刷新重载界面与商店');
 
     // 8. 切换到已安装的 Pixel Agents 工作区并验证本地服务动作
     await js("[...document.querySelectorAll('.ws-item')].find(e => e.querySelector('.nm').textContent.includes('Pixel Agents')).click()");
     await wait(() => js("document.getElementById('storeHost').classList.contains('hidden') && document.getElementById('wsName').textContent.includes('Pixel Agents')"), '打开已安装工作区');
-    await wait(() => js("[...document.querySelectorAll('#cards .card')].some(c => c.textContent.includes('启动 Pixel Agents 服务'))"), '验证安装插件的本地服务动作');
+    await wait(() => js("[...document.querySelectorAll('#cards .card')].some(c => c.textContent.includes('Start PixelAgents'))"), '验证安装插件的本地服务动作');
 
-    console.log('PASS Electron Plugin Store E2E: 65 plugins loaded, search/category/modal/install/theme/run action verified');
+    console.log('PASS Electron Plugin Store E2E: catalog loaded, search/category/modal/install/theme/run action verified');
     clearTimeout(timeout);
     finish(0);
   } catch (err) {

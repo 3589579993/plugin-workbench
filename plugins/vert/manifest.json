@@ -1,0 +1,16 @@
+{
+  "id": "vert",
+  "name": "VERT 万能格式转换",
+  "icon": "⚡",
+  "description": "在本机离线互转图片、音频、视频和文档（Word/Markdown/HTML/EPUB/ODT），文件不上传。不支持 PDF、PPT、Excel",
+  "version": "1.0.0",
+  "permissions": ["exec"],
+  "storeId": "vert",
+  "repo": "VERT-sh/VERT",
+  "homepage": "https://github.com/VERT-sh/VERT",
+  "actions": [
+    { "id": "start", "title": "启动 VERT 本地转换服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "内嵌打开 VERT 转换器", "icon": "🌐", "command": "http://127.0.0.1:18460", "web": "http://127.0.0.1:18460" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+  ]
+}
