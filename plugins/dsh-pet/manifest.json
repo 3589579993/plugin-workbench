@@ -1,0 +1,29 @@
+{
+  "id": "dsh-pet",
+  "name": "dsh-pet Blue-haired Maid",
+  "icon": "🐳",
+  "description": "A chibi maid who yawns, pets her cat and dances; drag or fling her, and she gets busy or celebrates with your tasks",
+  "version": "0.4.13",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "dsh-pet",
+  "repo": "PC2005-cloud/dsh-pet",
+  "homepage": "https://github.com/PC2005-cloud/dsh-pet",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

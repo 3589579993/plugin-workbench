@@ -1,0 +1,29 @@
+{
+  "id": "vscode-pets",
+  "name": "vscode-pets Pixel Pets",
+  "icon": "🦊",
+  "description": "Pixel pets such as a fox, dogs, a panda and a rubber duck that stroll along the bottom of the workbench and make friends",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "vscode-pets",
+  "repo": "tonybaloney/vscode-pets",
+  "homepage": "https://github.com/tonybaloney/vscode-pets",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

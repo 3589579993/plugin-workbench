@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>vscode-pets</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}</style></head><body>
+<link rel="stylesheet" href="pets.css">
+<style>@font-face{font-family:silkscreen;src:url(Silkscreen-Regular.ttf)}body{background:transparent;padding:0}</style>
+<div id="petCanvasContainer"><canvas id="ballCanvas"></canvas><canvas id="foregroundEffectCanvas"></canvas><canvas id="backgroundEffectCanvas"></canvas></div>
+<div id="petsContainer"></div><div id="foreground"></div><div id="background"></div>
+<script src="pets.js"></script>
+<script>
+window.wbPetHits = '.collision';
+const q = new URLSearchParams(location.search);
+const size = ['small', 'medium', 'large'].includes(q.get('size')) ? q.get('size') : 'medium';
+const list = (q.get('pets') || 'fox-red,dog-akita,rubber-duck-yellow').split(',').slice(0, 12);
+const state = { petCounter: list.length, petStates: list.map((s, i) => {
+  const cut = s.lastIndexOf('-');
+  return { petType: s.slice(0, cut), petColor: s.slice(cut + 1), petName: s, elLeft: Math.round(innerWidth * (0.2 + 0.6 * i / list.length)) + 'px', elBottom: '0px' };
+}) };
+// 原版靠 VS Code 保存状态和驱动动画，这里换成工作台里的等价做法
+petApp.petPanelApp('media', 'none', 1, 'red', size, 'fox', false, true, { getState: () => state, setState() {}, postMessage() {} });
+setInterval(() => postMessage({ command: 'tick' }, '*'), 100);
+const ball = () => postMessage({ command: 'throw-ball' }, '*');
+addEventListener('wb-decor', ev => { if (ev.detail.event === 'cycle' || ev.detail.event === 'task-success') ball(); });
+</script>
+</body></html>
