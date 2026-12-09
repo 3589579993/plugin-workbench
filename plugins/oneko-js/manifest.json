@@ -1,0 +1,29 @@
+{
+  "id": "oneko-js",
+  "name": "oneko.js Mouse-chasing Cat",
+  "icon": "🐈",
+  "description": "A pixel cat that chases the mouse, then scratches the wall or naps when it stops",
+  "version": "1.0.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "oneko-js",
+  "repo": "adryd325/oneko.js",
+  "homepage": "https://github.com/adryd325/oneko.js",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html"
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

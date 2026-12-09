@@ -1,0 +1,30 @@
+{
+  "id": "pet-pet",
+  "name": "pet-pet Hamster",
+  "icon": "🐹",
+  "description": "A little hamster that hops onto buttons and cards; pet it, pick it up, fling it, and it celebrates finished tasks",
+  "version": "0.1.0",
+  "permissions": [
+    "exec"
+  ],
+  "storeId": "pet-pet",
+  "repo": "Akkibi/pet-pet",
+  "homepage": "https://github.com/Akkibi/pet-pet",
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "pet",
+    "root": "app",
+    "entry": "index.html",
+    "platforms": true
+  },
+  "actions": [
+    {
+      "id": "homepage",
+      "title": "Open project homepage",
+      "icon": "🌐",
+      "script": "scripts/homepage.js"
+    }
+  ]
+}

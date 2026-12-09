@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>oneko.js</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}</style></head><body>
+<script>
+const size = Number(new URLSearchParams(location.search).get('size')) || 1.5;
+document.head.append(Object.assign(document.createElement('style'), { textContent: `#oneko{scale:${size}}` }));
+</script>
+<script src="oneko.js" data-persist-position="false"></script>
+</body></html>

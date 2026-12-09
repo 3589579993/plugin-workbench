@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>pet-pet</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}#plat div{position:fixed;pointer-events:none}</style></head><body>
+<div id="plat"></div>
+<script src="pet-pet.js"></script>
+<script>
+window.wbPetHits = '[data-pet-layer] canvas + div';
+const q = new URLSearchParams(location.search), plat = document.getElementById('plat');
+const pet = PetPet.createPet({ size: Number(q.get('size')) || 76, preset: PetPet.PRESETS[q.get('fur')] ? q.get('fur') : 'golden',
+  platforms: { auto: false }, spawn: { x: innerWidth * 0.6, y: 60 } });
+const REACT = { 'task-start': ['thinking', 2500], 'task-success': ['success', 0], 'task-fail': ['error', 0] };
+addEventListener('wb-decor', ev => {
+  const m = ev.detail;
+  if (REACT[m.event]) pet.react(REACT[m.event][0], REACT[m.event][1] ? { duration: REACT[m.event][1] } : {});
+  if (m.event === 'cycle') pet.feed();
+  if (m.event !== 'layout') return;
+  m.rects.forEach(([x, y, w, h], i) => {
+    const e = plat.children[i] || plat.appendChild(Object.assign(document.createElement('div'), {}));
+    e.setAttribute('data-pet-platform', '');
+    e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  });
+  while (plat.children.length > m.rects.length) plat.lastChild.remove();
+  pet.refresh();
+});
+</script>
+</body></html>
