@@ -5,9 +5,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-store-ui-'));
 app.setPath('userData', tmp);
+// 模拟这两个默认插件已被卸载，留给商店安装流程验证。
+fs.writeFileSync(path.join(tmp, 'workspaces-seeded.json'), JSON.stringify(['pixel-agents', 'port-process']));
 dialog.showMessageBoxSync = () => 1; // 卸载确认选「删除」
 
 const captureDir = process.env.WB_STORE_SHOTS_DIR || '';
@@ -26,7 +29,19 @@ async function wait(check, what, ms = 20000) {
   throw new Error('等待超时：' + what);
 }
 
-const timeout = setTimeout(() => { console.error('FAIL timeout'); app.exit(1); }, 60000);
+function finish(code) {
+  // Chromium 在进程退出前仍可能锁定 Windows 上的用户数据目录。
+  spawn(process.execPath, [
+    '-e', "require('node:fs').rm(process.argv[1], { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }, err => { if (err) console.error(err); })", tmp
+  ], {
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    stdio: 'ignore',
+    windowsHide: true
+  }).unref();
+  app.exit(code);
+}
+
+const timeout = setTimeout(() => { console.error('FAIL timeout'); finish(1); }, 60000);
 
 app.whenReady().then(async () => {
   try {
@@ -109,13 +124,10 @@ app.whenReady().then(async () => {
 
     console.log('PASS Electron Plugin Store E2E: 65 plugins loaded, search/category/modal/install/theme/run action verified');
     clearTimeout(timeout);
-    for (const w of BrowserWindow.getAllWindows()) w.destroy();
-    fs.rmSync(tmp, { recursive: true, force: true });
-    app.exit(0);
+    finish(0);
   } catch (err) {
     console.error('FAIL:', err);
     clearTimeout(timeout);
-    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
-    app.exit(1);
+    finish(1);
   }
 });

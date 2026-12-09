@@ -66,14 +66,12 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   });
 
   const list = await app.invoke('wb:listWorkspaces');
-  const starterDir = path.join(ROOT, 'workspaces');
-  const starterCount = fs.readdirSync(starterDir).filter(function (name) {
-    const dir = path.join(starterDir, name);
-    return fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, 'manifest.json'));
-  }).length;
-  check('I-04', '扫描链路：' + starterCount + ' 个预装包和 1 个新增包来自同一目录', function () {
-    assert.strictEqual(list.length, starterCount + 1,
-      '实际 ' + list.map(function (w) { return w.id; }).join(','));
+  const defaultIds = ['actual-budget', 'changedetection', 'czkawka', 'dev-panel',
+    'glance', 'newsnow', 'pixel-agents', 'port-process', 'snowflakes-js',
+    'vibe-kanban', 'wallos', 'whisper-cpp', 'yt-dlp'];
+  check('I-04', '扫描链路：预装插件和新增包来自同一目录', function () {
+    assert.deepStrictEqual(list.map(function (w) { return w.id; }).sort(),
+      [...defaultIds, 'it-demo'].sort());
     assert.ok(list.every(function (w) {
       return path.dirname(w.dir) === path.join(app.userData, 'workspaces') && !w.builtin;
     }));
@@ -223,7 +221,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.strictEqual(list3.some(function (w) { return w.id === 'it-roundtrip'; }), false);
   });
 
-  const starter = list3.find(function (w) { return w.id === '路径示例'; });
+  const starter = list3.find(function (w) { return w.id === 'port-process'; });
   const unStarter = await app.invoke('wb:uninstall', starter.dir);
   const restarted = boot({ userData: app.userData });
   await restarted.ready();
@@ -231,13 +229,13 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   check('I-20', '预装工作区可以卸载，重启后仍然保持已卸载状态', function () {
     assert.strictEqual(unStarter.deleted, true);
     assert.strictEqual(fs.existsSync(starter.dir), false);
-    assert.strictEqual(fs.existsSync(path.join(starterDir, '路径示例', 'manifest.json')), true);
+    assert.strictEqual(fs.existsSync(path.join(ROOT, 'plugins', starter.id, 'manifest.json')), true);
     assert.ok(!restartedList.some(function (w) { return w.id === starter.id; }));
   });
 
   console.log('\n═══ 六、wsp:// 协议（沙箱自定义界面的资源通道）═══\n');
 
-  const base = 'wsp://local/' + encodeURIComponent('霓虹看板');
+  const base = 'wsp://local/snowflakes-js';
 
   const okRes = await app.state.protocolHandler({ url: base + '/ui/index.html' });
   const okBody = await okRes.text();

@@ -117,10 +117,11 @@ const BV_MANIFEST = [
   };
 
   const app = boot();
-  const userCopy = app.writePackage('user-path-example', {
-    id: '路径示例', name: '自定义路径示例', actions: [{ title: 'T', command: 'echo 1' }]
+  const userCopy = app.writePackage('user-dev-panel', {
+    id: 'dev-panel', name: '自定义开发者面板', version: '99.0.0',
+    actions: [{ title: 'T', command: 'echo 1' }]
   });
-  const reservedDir = app.writePackage('霓虹看板', {
+  const reservedDir = app.writePackage('snowflakes-js', {
     id: 'user-folder-collision', name: '用户工作区', actions: [{ title: 'T', command: 'echo 1' }]
   });
   await app.ready();
@@ -177,7 +178,7 @@ const BV_MANIFEST = [
   });
 
   check('BV11', '随项目提供的工作区从用户目录装载', function () {
-    const starterIds = ['ai-assistant', 'custom-portal', '路径示例', '霓虹看板'];
+    const starterIds = ['port-process', 'snowflakes-js'];
     const starterWorkspaces = list.filter(function (w) { return starterIds.includes(w.id); });
     assert.strictEqual(starterWorkspaces.length, starterIds.length);
     assert.ok(starterWorkspaces.every(function (w) {
@@ -185,14 +186,14 @@ const BV_MANIFEST = [
     }));
   });
   check('BV12', '初始化保留同 ID 的工作区及已被占用的目录', function () {
-    const matches = list.filter(function (w) { return w.id === '路径示例'; });
+    const matches = list.filter(function (w) { return w.id === 'dev-panel'; });
     assert.strictEqual(matches.length, 1);
     assert.strictEqual(matches[0].dir, userCopy);
-    assert.strictEqual(matches[0].name, '自定义路径示例');
+    assert.strictEqual(matches[0].name, '自定义开发者面板');
     assert.strictEqual(byId['user-folder-collision'].dir, reservedDir);
     assert.strictEqual(byId['user-folder-collision'].name, '用户工作区');
-    assert.notStrictEqual(byId['霓虹看板'].dir, reservedDir);
-    assert.ok(fs.existsSync(path.join(byId['霓虹看板'].dir, 'ui', 'index.html')));
+    assert.notStrictEqual(byId['snowflakes-js'].dir, reservedDir);
+    assert.ok(fs.existsSync(path.join(byId['snowflakes-js'].dir, 'ui', 'index.html')));
   });
 
   console.log('\n═══ 二、边界值分析：manifest 字段边界 ═══\n');

@@ -267,7 +267,8 @@ function initializeWorkspaces() {
     const res = pluginStore.installStorePlugin({
       itemId: id,
       managedDir: root,
-      localPluginsDir: LOCAL_PLUGINS_DIR
+      localPluginsDir: LOCAL_PLUGINS_DIR,
+      preserveExisting: true
     });
     if (res.ok) {
       installedById.set(id, res.workspace);
