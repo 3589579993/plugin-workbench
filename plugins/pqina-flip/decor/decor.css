@@ -1,0 +1,4 @@
+html[data-wb-decor] body{min-height:0;height:100vh;padding:6px 10px;gap:3px;overflow:hidden}
+html[data-wb-decor] :is(.controls,.tick-credits){display:none!important}
+html[data-wb-decor] .tick{font-size:25px!important;margin:0}
+html[data-wb-decor] .date-line{font-size:10.5px;letter-spacing:.5px;white-space:nowrap}

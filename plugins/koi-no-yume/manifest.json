@@ -3,13 +3,20 @@
   "name": "Koi no Yume",
   "icon": "🪷",
   "description": "Pure webGL2 program-refended clear-aquatic ink and carbs, silhouettes, and scaffolds are measured in real time by algorithms to support the mouse to interact with the wiring",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "permissions": [
     "exec"
   ],
   "storeId": "koi-no-yume",
   "repo": "sloemo01/koi-no-yume",
   "homepage": "https://github.com/sloemo01/koi-no-yume",
+  "decor": {
+    "kind": "wallpaper",
+    "root": "app",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "tone": "dark"
+  },
   "actions": [
     {
       "id": "start",

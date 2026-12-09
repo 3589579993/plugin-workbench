@@ -3,7 +3,7 @@
   "name": "Canvas Confetti holiday ribbon",
   "icon": "🎉",
   "description": "Built into an official confetti.browser.js, one key triggers a series of fireworks, gold starlight, bipartite gifts and winter snow ribbons.",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "permissions": [
     "exec"
   ],
@@ -12,6 +12,13 @@
   "homepage": "https://github.com/catdad/canvas-confetti",
   "ui": {
     "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "overlay",
+    "root": "ui",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "js": "decor/decor.js"
   },
   "actions": [
     {

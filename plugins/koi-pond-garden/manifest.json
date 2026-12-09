@@ -3,7 +3,7 @@
   "name": "Koi Pond Garden, 3D Wall pond.",
   "icon": "🐟",
   "description": "Three.js, a real-day masonry pond, with walls glittering, loafing, water twirling, clicking on the water to feed the fish.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "permissions": [
     "exec"
   ],
@@ -12,6 +12,14 @@
   "homepage": "https://github.com/souranyp-stack/koi-pond-garden",
   "ui": {
     "entry": "ui/koi-pond.html"
+  },
+  "decor": {
+    "kind": "wallpaper",
+    "root": "ui",
+    "entry": "koi-pond.html",
+    "css": "decor/decor.css",
+    "tone": "dark",
+    "js": "decor/decor.js"
   },
   "actions": [
     {

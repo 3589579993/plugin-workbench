@@ -17,6 +17,7 @@
     "test:electron:local-tools": "electron test/electron-local-tools.js",
     "test:moments": "node --test test/moments-agent.test.js",
     "test:store": "node --test test/plugin-store.test.js",
+    "test:decor": "node --test test/decor.test.js",
     "test:electron:store": "electron test/electron-store.js",
     "test:panel": "node --test test/simple-panel.test.js",
     "test:reminders": "node --test test/reminders.test.js",

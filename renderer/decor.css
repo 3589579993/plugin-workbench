@@ -1,0 +1,70 @@
+/* 工作台装饰层：壁纸在界面后面，浮层 / 挂件在界面上面 */
+#decorBg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#decorTop{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#decorBg iframe,#decorTop>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;
+  pointer-events:none;color-scheme:light}
+.app{position:relative;z-index:1}
+
+/* 有壁纸时界面变半透明；文字同步加深，保证看得清 */
+:root[data-decor-bg]{
+  --muted:#3F3F46;--dim:#52525B;--line:rgba(24,24,27,.16);
+  --canvas:color-mix(in srgb,#F9F8F6 var(--decor-a,55%),transparent);
+  --panel:color-mix(in srgb,#FFFFFF var(--decor-a,55%),transparent);
+  --surface-muted:color-mix(in srgb,#F4F3F0 var(--decor-a,55%),transparent);
+}
+:root[data-decor-bg][data-theme="dark"]{
+  --muted:#D4D4D8;--dim:#A1A1AA;--line:rgba(255,255,255,.16);
+  --canvas:color-mix(in srgb,#0F0F11 var(--decor-a,55%),transparent);
+  --panel:color-mix(in srgb,#18181B var(--decor-a,55%),transparent);
+  --surface-muted:color-mix(in srgb,#0B0B0D var(--decor-a,55%),transparent);
+}
+:root[data-decor-bg]{background:#F9F8F6}
+:root[data-decor-bg][data-theme="dark"]{background:#0F0F11}
+:root[data-decor-bg] body{background:transparent}
+:root[data-decor-bg] :is(.panel-head,.console-head,.console-body,.store-toolbar){background:transparent}
+/* 卡片叠在面板上，再各盖一层就看不见背景了，所以更透一些 */
+:root[data-decor-bg] :is(.card,.store-card){background:color-mix(in srgb,var(--panel) 45%,transparent)}
+/* 弹窗与按钮保持不透明 */
+:root[data-decor-bg] :is(.store-modal,.decor-pop,.btn,.theme-switch,.side-drop-hint){
+  --canvas:#F9F8F6;--panel:#FFFFFF;--surface-muted:#F4F3F0}
+:root[data-decor-bg][data-theme="dark"] :is(.store-modal,.decor-pop,.btn,.theme-switch,.side-drop-hint){
+  --canvas:#0F0F11;--panel:#18181B;--surface-muted:#0B0B0D}
+
+/* 操作背景：暂时收起界面，把鼠标键盘交给壁纸 */
+:root[data-decor-peek] :is(.app,#decorTop,.decor-pop){visibility:hidden}
+:root[data-decor-peek] .app *{visibility:hidden!important;-webkit-app-region:no-drag!important}
+:root[data-decor-peek] #decorBg,:root[data-decor-peek] #decorBg iframe{pointer-events:auto}
+.decor-back{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:none;
+  box-shadow:var(--shadow-lg)}
+:root[data-decor-peek] .decor-back{display:block}
+
+/* 顶栏「背景」菜单 */
+.decor-pop{position:fixed;z-index:46;width:316px;max-height:72vh;overflow:auto;padding:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg)}
+.decor-pop h3{font-size:10.5px;color:var(--dim);letter-spacing:.1em;font-weight:600;margin:12px 4px 4px}
+.decor-pop h3:first-child{margin-top:0}
+.decor-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:9px;
+  background:transparent;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.decor-row:hover{background:var(--soft)}
+.decor-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.decor-row .st{font-size:11px;color:var(--dim)}
+.decor-row[aria-pressed="true"] .st{color:var(--ok);font-weight:600}
+.decor-foot{display:flex;flex-direction:column;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted)}
+.decor-foot label{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.decor-foot input{flex:1;min-width:0}
+.decor-foot .btns{display:flex;gap:8px;flex-wrap:wrap}
+.decor-empty{font-size:12px;color:var(--muted);line-height:1.7;padding:2px 4px}
+.decor-head{flex:none}
+
+/* 挂件：可拖动 */
+.decor-widget{position:absolute;width:232px;height:84px;pointer-events:auto;cursor:move;border-radius:14px;
+  overflow:hidden;box-shadow:var(--shadow-lg);touch-action:none}
+.decor-widget iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}
+.decor-widget button{position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:99px;
+  background:rgba(0,0,0,.55);color:#fff;font-size:10px;cursor:pointer;opacity:0}
+.decor-widget:hover button{opacity:1}
+
+/* 桌宠身上可点的小块（透明） */
+.decor-hit{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;-webkit-app-region:no-drag}
+.decor-hit:active{cursor:grabbing}

@@ -244,8 +244,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
 <body>
@@ -274,12 +274,12 @@ if (location.protocol === "file:") {
     '</div></body>';
   throw new Error("barehands: opened over file://, server required");
 }
-// First-run watchdog: the hand tracker and the 3D library arrive from CDNs,
-// so with no internet the boot screen sits forever with no error. Say so.
+// Watchdog: the hand tracker is bundled in ./vendor, so a long boot usually
+// means the camera is blocked or missing. Say so.
 setTimeout(function () {
   var b = document.getElementById("boot");
   if (b && b.isConnected) b.innerHTML +=
-    '<span style="color:#7fb3ab;font-size:12px">still loading? the first run downloads the hand tracker and needs internet once. TROUBLESHOOTING.md has more.</span>';
+    '<span style="color:#7fb3ab;font-size:12px">still loading? Make sure camera access is allowed and no other app is using the camera.</span>';
 }, 12000);
 </script>
 <video id="cam" autoplay playsinline muted></video>
@@ -291,7 +291,7 @@ setTimeout(function () {
 
 <script type="module">
 import { HandLandmarker, FilesetResolver } from
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+  "./vendor/tasks-vision/vision_bundle.mjs";
 
 // modes: ?mode=mirror (default, self-view) | overlay (transparent — OBS
 // browser sources can't open cameras reliably on macOS, kept for browsers
@@ -317,6 +317,10 @@ const RES = (() => {
   return m ? [+m[1], +m[2]] : [1920, 1080];
 })();
 let MODE = Q.get("mode") || "mirror";
+// ?decor=1 — 工作台背景：摄像头只用来识别手势，画面不显示
+if (Q.get("decor") === "1") {
+  document.head.insertAdjacentHTML("beforeend", "<style>#cam{opacity:0!important}#hint{display:none!important}body{background:radial-gradient(circle at 50% 45%,#0b2f38,#020b10 75%)!important}</style>");
+}
 if (MODE === "greenkey") { MODE = "key"; Q.set("key", "green"); }   // back-compat
 if (MODE === "overlay") {
   document.body.classList.add("overlay");
@@ -2058,10 +2062,10 @@ function physics(dt) {
 async function boot() {
   await pickInitialCam();
   const vision = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    "./vendor/tasks-vision/wasm");
   landmarker = await HandLandmarker.createFromOptions(vision, {
     baseOptions: { modelAssetPath:
-      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      "./vendor/tasks-vision/hand_landmarker.task",
       delegate: "GPU" },
     numHands: 2, runningMode: "VIDEO",
     // phantom-hand filter (a real-room catch: debug showed a hand with

@@ -3,7 +3,7 @@
   "name": "98.css Windows 98 Antiquated Skin",
   "icon": "🪟",
   "description": "Windows 98 window, buttons and stereo border skin assembly library, built locally and open box is used",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "permissions": [
     "exec"
   ],
@@ -12,6 +12,10 @@
   "homepage": "https://github.com/jdan/98.css",
   "ui": {
     "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "skin",
+    "css": "decor/skin.css"
   },
   "actions": [
     {

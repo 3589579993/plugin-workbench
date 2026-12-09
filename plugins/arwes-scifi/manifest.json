@@ -3,7 +3,7 @@
   "name": "Arwes Sci-fi Control Room HUD Background",
   "icon": "🛸",
   "description": "Built official @arwes/ bgs and @arwes/frames engines to support the star point matrix, sci-fi grid, mobile beams and energy nebula four sets of dynamic background",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "permissions": [
     "exec"
   ],
@@ -12,6 +12,13 @@
   "homepage": "https://github.com/arwes/arwes",
   "ui": {
     "entry": "ui/index.html"
+  },
+  "decor": {
+    "kind": "wallpaper",
+    "root": "ui",
+    "entry": "index.html",
+    "css": "decor/decor.css",
+    "tone": "dark"
   },
   "actions": [
     {

@@ -3,13 +3,19 @@
   "name": "EZ-Tree 3D application desktop electronics basin view",
   "icon": "🌳",
   "description": "Local Vite built: Three.js produces real-time written 3D trees and basins to support custom tree species, four seasoned leaves and GLB exports",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "permissions": [
     "exec"
   ],
   "storeId": "ez-tree",
   "repo": "dgreenheck/ez-tree",
   "homepage": "https://github.com/dgreenheck/ez-tree",
+  "decor": {
+    "kind": "wallpaper",
+    "root": "app",
+    "entry": "index.html",
+    "css": "decor/decor.css"
+  },
   "actions": [
     {
       "id": "start",
