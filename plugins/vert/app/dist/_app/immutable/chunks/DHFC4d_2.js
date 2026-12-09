@@ -1,0 +1,1 @@
+var e=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,5,3,1,4,1]));export{e as memory64};

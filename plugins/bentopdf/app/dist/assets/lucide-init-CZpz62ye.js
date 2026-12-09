@@ -1,0 +1,1 @@
+import{n as e,t}from"./style-Cy476NmY.js";document.addEventListener(`DOMContentLoaded`,()=>{t({icons:e})});
