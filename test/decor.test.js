@@ -9,7 +9,7 @@ const PLUGINS = path.join(__dirname, '..', 'plugins');
 const IDS = ['win98-css', 'arwes-scifi', 'firework-simulator', 'canvas-confetti', 'barehands-holo', 'shan-shui-inf',
   'city-roads', 'ez-tree', 'pqina-flip', 'koi-no-yume', 'koi-pond-garden', 'snowflakes-js',
   'nes-css', 'system-css', 'doodle-css', 'meteocons', 'aora-bot',
-  'oneko-js', 'web-esheep', 'pet-pet'];
+  'oneko-js', 'web-esheep', 'pet-pet', 'vscode-pets', 'dsh-pet'];
 
 test('每款装饰插件都声明了可用的 decor，且文件齐全', () => {
   for (const id of IDS) {

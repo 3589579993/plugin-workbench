@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>dsh-pet</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}#pet{position:fixed;left:0;top:0}#pet video{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}#pet video.on{visibility:visible}#hit{position:absolute;left:35%;top:16%;width:30%;height:74%;touch-action:none}</style></head><body>
+<div id="pet"><video muted playsinline></video><video muted playsinline></video><div id="hit"></div></div>
+<script src="roam.js"></script>
+<script>
+window.wbPetHits = '#hit';
+const W = Number(new URLSearchParams(location.search).get('size')) || 420, H = Math.round(W * 9 / 16);
+const el = document.getElementById('pet'), vids = [...el.querySelectorAll('video')];
+el.style.width = W + 'px'; el.style.height = H + 'px';
+const cache = {};
+const clip = name => cache[name] ||= fetch('webm/' + name + '.webm').then(r => r.arrayBuffer()).then(b => URL.createObjectURL(new Blob([b], { type: 'video/webm' })));
+const pick = list => list[Math.floor(Math.random() * list.length)];
+let face = 1, token = 0, mode = 'free', lastMove = Date.now(), walk = null;   // face：1 原始朝左，-1 镜像朝右
+/** 播一段动画：新画面出来之后再换掉旧的，避免闪一下 */
+async function play(name, { loop = false, then = next } = {}) {
+  const mine = ++token; walk = null;
+  const url = await clip(name);
+  if (mine !== token) return;
+  const old = vids.find(v => v.classList.contains('on')), v = vids.find(x => x !== old) || vids[0];
+  v.onended = () => { if (mine === token) then(); };
+  v.loop = loop; v.src = url; v.style.transform = `scaleX(${face})`;
+  try { await v.play(); } catch { return; }
+  if (mine !== token) { v.pause(); return; }
+  v.classList.add('on');
+  if (old && old !== v) { old.classList.remove('on'); old.pause(); }
+  return v;
+}
+function next() {
+  if (mode === 'work') return play('work', { loop: true });
+  if (mode === 'sleep') return play('sleep2', { loop: true });
+  const r = Math.random();
+  if (r < 0.4) return play('idle');
+  if (r < 0.5) return play('look', { then: () => { face = -face; next(); } });
+  if (r < 0.72) return stroll();
+  play(pick(['stretch', 'yawn', 'code', 'cat', 'dance', 'hum', 'run']));
+}
+async function stroll() {
+  const [name, lead, tail] = pick([['crab', 2, 2], ['runleft', 1.75, 4.8]]);
+  let dir = Math.random() < 0.5 ? -1 : 1;
+  const dist = (80 + Math.random() * 200) * W / 462;
+  if (body.x + dir * dist < body.minX() || body.x + dir * dist > body.maxX()) dir = -dir;
+  face = -dir;
+  const v = await play(name);
+  if (v) walk = { v, from: body.x, dist: dir * dist, lead, tail };
+}
+const body = petBody(el, document.getElementById('hit'), { w: W, h: H, foot: Math.round(H * 0.1), side: Math.round(W * 0.34) }, {
+  grab: () => { if (mode === 'sleep') mode = 'free'; play('drag', { loop: true }); },
+  drop: () => setTimeout(() => { if (!body.held) next(); }, 500),
+  hit: speed => { if (speed > 1100) setTimeout(() => play('dizzy'), 600); },
+  click: () => { if (mode === 'sleep') return wake(); play(pick(['wave', 'shy', 'tickle'])); }
+});
+requestAnimationFrame(function step() {
+  if (walk && !body.held) {
+    const d = walk.v.duration || 10, span = Math.max(0.5, d - walk.lead - walk.tail);
+    body.x = walk.from + walk.dist * Math.max(0, Math.min(1, (walk.v.currentTime - walk.lead) / span));
+  }
+  requestAnimationFrame(step);
+});
+function wake() { mode = 'free'; play('sleep3'); }
+addEventListener('pointermove', () => { if (mode === 'sleep' && Date.now() - lastMove > 1000) wake(); lastMove = Date.now(); });
+setInterval(() => { if (mode === 'free' && !body.held && Date.now() - lastMove > 300000) { mode = 'sleep'; play('sleep1'); } }, 5000);
+addEventListener('wb-decor', ev => {
+  const e = ev.detail.event;
+  if (e === 'task-start') { mode = 'work'; next(); }
+  if (e === 'task-success') { mode = 'free'; play('cheer'); }
+  if (e === 'task-fail') { mode = 'free'; play('sigh'); }
+  if (e === 'task-stop') { mode = 'free'; next(); }
+});
+play('idle');
+</script>
+</body></html>

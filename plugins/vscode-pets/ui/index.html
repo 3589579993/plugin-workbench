@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>vscode-pets Pixel Pets</title>
+<style>
+:root{--bg:#fff;--ink:#18181b;--mute:#5f5f68;--line:#dcdad5;--soft:#f4f3f0;--ac:#18181b;--on:#fff}
+:root[data-theme=dark]{--bg:#18181b;--ink:#f4f4f5;--mute:#a1a1aa;--line:#3f3f46;--soft:#27272a;--ac:#fafafa;--on:#18181b}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:14px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:640px}h1{margin:0;font-size:20px}h2{margin:22px 0 8px;font-size:14px}p,ul{margin:6px 0;color:var(--mute)}ul{padding-left:18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}button:focus-visible,input:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+input{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.lic{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+</style></head><body><main><h1>🦊 vscode-pets Pixel Pets</h1><p>Pixel pets such as a fox, dogs, a panda and a rubber duck that stroll along the bottom of the workbench and make friends</p><h2>How to use</h2><ul><li>It turns on as soon as it is installed; turn it off any time from the top-right corner or "🎨 Decor" in the top bar.</li><li>Touch a pet with the mouse and it says hi; double-click to throw a ball for the pets to chase.</li><li>They also throw a ball to celebrate when a task succeeds.</li><li>Choose which pets to keep below; you can pick several.</li></ul><div id="opts"></div><p class="lic">vscode-pets by Anthony Shaw, code under the MIT license. Art by several authors: dog by NVPH Studio (CC BY-ND 4.0), fox by Elthen, rubber duck and others by Marc Duiker, horse by Chris Kent / Onfe and more; see the project homepage for the full list. The original cat is not included because its artist asked for it not to be redistributed.</p></main>
+<script>
+const OPTS=[{"key": "pets", "label": "Pets (pick several)", "type": "multi", "def": "fox-red,dog-akita,rubber-duck-yellow", "options": [["fox-red", "Fox"], ["dog-akita", "Akita"], ["dog-brown", "Brown dog"], ["panda-black", "Panda"], ["rubber-duck-yellow", "Rubber duck"], ["turtle-green", "Turtle"], ["chicken-white", "Chicken"], ["cockatiel-gray", "Cockatiel"], ["crab-red", "Crab"], ["snake-green", "Snake"], ["snail-brown", "Snail"], ["raccoon-gray", "Raccoon"], ["rat-gray", "Rat"], ["horse-brown", "Horse"], ["monkey-gray", "Monkey"], ["skeleton-white", "Skeleton"], ["rocky-gray", "Rocky"]]}, {"key": "size", "label": "Size", "type": "one", "def": "medium", "options": [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]}];let cur=new URLSearchParams();
+const post=m=>parent.postMessage(m,'*'),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const save=()=>{post({type:'decor-config',state:'?'+[...cur].map(([k,v])=>k+'='+encodeURIComponent(v).replace(/[!'()*~]/g,'')).join('&')});draw()};
+const val=o=>(cur.get(o.key)||o.def).split(',');
+function draw(){const box=document.getElementById('opts');box.textContent='';
+ for(const o of OPTS){box.append(el('h2',o.label));const row=el('div');row.className='opts';box.append(row);
+  if(o.type==='city'){const i=el('input'),b=el('button','Search'),r=el('div');i.placeholder='City name, for example London';i.setAttribute('aria-label','City name');r.className='opts';row.append(el('span','Current: '+(cur.get('name')||'Beijing')),i,b,r);
+   b.onclick=async()=>{r.textContent='Searching…';try{const d=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name='+encodeURIComponent(i.value.trim()))).json();r.textContent=d.results?'':'City not found';
+     for(const c of d.results||[]){const x=el('button',[c.name,c.admin1,c.country].filter(Boolean).join(' · '));x.onclick=()=>{cur.set('name',c.name);cur.set('lat',c.latitude);cur.set('lon',c.longitude);save()};r.append(x)}}catch{r.textContent='Search failed, check your network'}};
+   i.onkeydown=e=>{if(e.key==='Enter')b.click()};continue}
+  for(const [v,t] of o.options){const b=el('button',t),on=val(o).includes(v);b.setAttribute('aria-pressed',on);row.append(b);
+   b.onclick=()=>{let n=[v];if(o.type==='multi'){n=val(o).filter(x=>x!==v);if(!on)n.push(v);if(!n.length)return}cur.set(o.key,n.join(','));save()}}}}
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.type==='host-init')document.documentElement.dataset.theme=e.data.theme;
+ if(e.data.type==='decor-state'){cur=new URLSearchParams(e.data.state);draw()}});
+draw();post({type:'ready'});post({type:'decor-config'});
+</script></body></html>
