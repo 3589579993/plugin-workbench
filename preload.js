@@ -9,7 +9,7 @@
  * 所以「选目录导入 / 导出工作区」这几个接口**没有**暴露给界面；
  * 后台里对应的处理器还留着，等做"拖拽安装 / .wsp 一键导入"时再接上来。
  */
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('wb', {
   /** 拿到所有工作区（内置 + 已导入） */
@@ -61,6 +61,12 @@ contextBridge.exposeInMainWorld('wb', {
   autoRemove: (id) => ipcRenderer.invoke('wb:autoRemove', id),
   autoRun: (id) => ipcRenderer.invoke('wb:autoRun', id),
   autoPickFolder: () => ipcRenderer.invoke('wb:autoPickFolder'),
+
+  /** Home page: read and change home data (ops are listed in main.js homeOps) */
+  home: (op, arg) => ipcRenderer.invoke('wb:home', op, arg),
+
+  /** Files dropped into the window → local paths (for the inbox) */
+  pathOf: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },
 
   /** Command palette: open it, take the item picked in it, current global shortcut */
   openPalette: () => ipcRenderer.invoke('wb:openPalette'),

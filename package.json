@@ -25,7 +25,9 @@
     "test:czkawka": "node --test test/czkawka.test.js",
     "test:electron:panel": "electron test/electron-panel.js",
     "test:automation": "node --test test/automation.test.js",
-    "test:electron:automation": "electron test/electron-automation.js"
+    "test:electron:automation": "electron test/electron-automation.js",
+    "test:home": "node --test test/home.test.js test/ypm.test.js",
+    "test:electron:home": "electron test/electron-home.js && electron test/electron-home-edit.js && electron test/electron-home-music.js"
   },
   "devDependencies": {
     "electron": "^45.5.0",
