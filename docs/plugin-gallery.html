@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub 插件真机截图选品画廊 · 可插件化工作台</title>
+<style>
+  :root{--bg:#f6f7f9;--panel:#fff;--line:#e4e7ec;--text:#18181b;--muted:#52525b;--dim:#71717a;
+    --accent:#18181b;--accent-soft:#f1f5f9;--heavy-bg:#fef2f2;--heavy-fg:#b91c1c;--heavy-bd:#fecaca;
+    --ok-bg:#ecfdf5;--ok-fg:#047857;--ok-bd:#a7f3d0;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:96px}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:14px 28px;display:flex;flex-wrap:wrap;gap:12px;
+    align-items:center;justify-content:space-between}
+  .h-title h1{font-size:18px;font-weight:700}
+  .h-title p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pill{border:1px solid var(--line);background:#fff;color:var(--text);padding:6px 12px;border-radius:999px;
+    font-size:12.5px;cursor:pointer;transition:.15s}
+  .pill:hover{border-color:#a1a1aa}
+  .pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:1420px;margin:0 auto;padding:20px 28px}
+  .cat-section{margin-bottom:34px}
+  .cat-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .cat-head h2{font-size:16px;font-weight:700}
+  .cat-cnt{font-size:12px;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    display:flex;flex-direction:column;transition:box-shadow .16s,border-color .16s}
+  .card:hover{box-shadow:0 8px 24px rgba(0,0,0,.07);border-color:#cbd5e1}
+  .card.picked{border-color:#18181b;box-shadow:0 0 0 2px #18181b}
+  .card.is-heavy{opacity:.88}
+  .shot-wrap{position:relative;background:#0f172a;aspect-ratio:16/10;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .shot-link{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+  .shot-main{width:100%;height:100%;object-fit:contain;background:#0f172a;display:block}
+  .shot-note{position:absolute;top:8px;left:8px;background:rgba(15,23,42,.78);color:#e2e8f0;font-size:11px;
+    padding:2px 8px;border-radius:6px}
+  .thumbs{position:absolute;bottom:8px;right:8px;display:flex;gap:5px;background:rgba(15,23,42,.72);padding:4px;border-radius:8px}
+  .thumbs img{width:46px;height:30px;object-fit:cover;border-radius:4px;cursor:pointer;opacity:.65;border:1.5px solid transparent}
+  .thumbs img.active,.thumbs img:hover{opacity:1;border-color:#fff}
+  .card-body{padding:13px 15px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .pick-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14.5px}
+  .pick-box{width:16px;height:16px;accent-color:#18181b;cursor:pointer;flex:none}
+  .stars{font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);
+    padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .meta-row{display:flex;flex-wrap:wrap;gap:5px}
+  .badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--muted);
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge.candidate{background:var(--ok-bg);color:var(--ok-fg);border:1px solid var(--ok-bd)}
+  .badge.demo{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+  .badge.built{background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-weight:600}
+  .badge.heavy{background:var(--heavy-bg);color:var(--heavy-fg);border:1px solid var(--heavy-bd)}
+  .badge.holiday-tag{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;font-weight:500}
+  .badge.ip-tag{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;font-weight:500}
+  .badge.decor-tag{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:500}
+  .card.is-built{opacity:.72}
+  .demo-link{font-size:11.5px;color:#1d4ed8;text-decoration:none;font-weight:500}
+  .demo-link:hover{text-decoration:underline}
+  .summary{font-size:12.5px;color:var(--muted);flex:1}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+  .gh-link{font-size:11.5px;color:var(--dim);text-decoration:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .gh-link:hover{color:var(--text);text-decoration:underline}
+  .bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#18181b;color:#fff;
+    padding:10px 18px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.22);display:flex;align-items:center;
+    gap:14px;z-index:30;font-size:13px}
+  .bar button{border:0;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .bar .copy-btn{background:#fff;color:#18181b}
+  .bar .clear-btn{background:rgba(255,255,255,.15);color:#fff}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-title">
+    <h1>GitHub 插件真机截图选品画廊（全部 89 款 · 含 40 款可内嵌界面/节日/IP/装饰插件）</h1>
+    <p>勾选你想打包成本地开箱即用的插件，点底部「复制已选清单」发给我即可（点击图片可看原图）</p>
+  </div>
+  <div class="controls">
+    <button class="pill active" data-filter="ui-background">🎨 界面与背景 (40)</button>
+    <button class="pill" data-filter="ui-holiday">🎆 节日氛围 (7)</button>
+    <button class="pill" data-filter="ui-ip">🎬 IP 与复古科幻 (14)</button>
+    <button class="pill" data-filter="ui-decor">🪴 工作台装饰 (19)</button>
+    <button class="pill" data-filter="demo">🌐 在线版 (47)</button>
+    <button class="pill" data-filter="all">全部 (89)</button>
+    <button class="pill" data-filter="unbuilt">未打包候选 (64)</button>
+    <button class="pill" data-filter="built">✓ 已本地打包 (18)</button>
+    <button class="pill" data-filter="heavy">重型排除项 (7)</button>
+  </div>
+</header>
+<main>
+    <section class="cat-section" data-cat="ui-background">
+      <div class="cat-head">
+        <h2>界面与背景</h2>
+        <span class="cat-cnt">40 款（全为纯前端可直嵌工作台 · 无卡通/二次元：节日氛围 7 · IP/复古科幻 14 · 工作台装饰 19）</span>
+      </div>
+      <div class="grid">
+      <article class="card  is-built" data-id="canvas-confetti" data-name="Canvas Confetti 节日庆典彩带" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://cdn.jsdelivr.net/gh/catdad-experiments/catdad-experiments-org@5ed78b/canvas-confetti/logo.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://cdn.jsdelivr.net/gh/catdad-experiments/catdad-experiments-org@5ed78b/canvas-confetti/logo.jpg" alt="Canvas Confetti 节日庆典彩带" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/catdad/canvas-confetti'){this.src='https://opengraph.githubassets.com/1/catdad/canvas-confetti';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="canvas-confetti" data-label="Canvas Confetti 节日庆典彩带 (catdad/canvas-confetti)">
+              <span class="pick-title">🎉 Canvas Confetti 节日庆典彩带</span>
+            </label>
+            <span class="stars">★ 13k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Canvas，零依赖">纯前端 Canvas，零依赖</span>
+          </div>
+          <p class="summary">新年、生日、节日或任务完成瞬间绽放的缤纷彩带与礼花特效，轻量零依赖，可直接作为工作台庆典装饰层。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener">catdad/canvas-confetti ↗</a>
+            <a class="demo-link" href="https://www.kirilv.com/canvas-confetti/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="fireworks-js" data-name="Fireworks.js 跨年/春节烟花夜空" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://fireworks.js.org/images/fireworks_banner.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://fireworks.js.org/images/fireworks_banner.gif" alt="Fireworks.js 跨年/春节烟花夜空" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/crashmax-dev/fireworks-js'){this.src='https://opengraph.githubassets.com/1/crashmax-dev/fireworks-js';}">
+          </a>
+          <div class="thumbs"><img src="https://fireworks.js.org/images/fireworks_banner.gif" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="fireworks-js" data-label="Fireworks.js 跨年/春节烟花夜空 (crashmax-dev/fireworks-js)">
+              <span class="pick-title">🎆 Fireworks.js 跨年/春节烟花夜空</span>
+            </label>
+            <span class="stars">★ 1.4k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Canvas，零依赖">纯前端 Canvas，零依赖</span>
+          </div>
+          <p class="summary">高拟真 Canvas 烟花绽放与音效引擎，适合春节、元宵、跨年等节日氛围背景，支持透明层一键开关叠加。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/crashmax-dev/fireworks-js" target="_blank" rel="noopener">crashmax-dev/fireworks-js ↗</a>
+            <a class="demo-link" href="https://fireworks.js.org/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="firework-simulator" data-name="Firework Simulator 新年烟花模拟器" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/NianBroken/Firework_Simulator/main/Image_Preview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/NianBroken/Firework_Simulator/main/Image_Preview.png" alt="Firework Simulator 新年烟花模拟器" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/NianBroken/Firework_Simulator'){this.src='https://opengraph.githubassets.com/1/NianBroken/Firework_Simulator';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="firework-simulator" data-label="Firework Simulator 新年烟花模拟器 (NianBroken/Firework_Simulator)">
+              <span class="pick-title">🏮 Firework Simulator 新年烟花模拟器</span>
+            </label>
+            <span class="stars">★ 890</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Canvas，零依赖">纯前端 Canvas，零依赖</span>
+          </div>
+          <p class="summary">带夜空反光、金色拖尾火花与多种礼花弹形态的新年/春节专属烟花模拟器，节日氛围感极强。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/NianBroken/Firework_Simulator" target="_blank" rel="noopener">NianBroken/Firework_Simulator ↗</a>
+            <a class="demo-link" href="https://firework.nianbroken.top/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="snowflakes-js" data-name="Snowflakes 圣诞/冬日飘雪背景" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://hcodes.github.io/snowflakes/docs/assets/flakes.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://hcodes.github.io/snowflakes/docs/assets/flakes.png" alt="Snowflakes 圣诞/冬日飘雪背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/hcodes/snowflakes'){this.src='https://opengraph.githubassets.com/1/hcodes/snowflakes';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="snowflakes-js" data-label="Snowflakes 圣诞/冬日飘雪背景 (hcodes/snowflakes)">
+              <span class="pick-title">❄️ Snowflakes 圣诞/冬日飘雪背景</span>
+            </label>
+            <span class="stars">★ 396</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 CSS/JS，零依赖">纯前端 CSS/JS，零依赖</span>
+          </div>
+          <p class="summary">丝滑轻量的圣诞节与冬日飘雪覆盖层，支持风向、雪花大小与密度微调，完全不遮挡工作台正常点击操作。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/hcodes/snowflakes" target="_blank" rel="noopener">hcodes/snowflakes ↗</a>
+            <a class="demo-link" href="https://hcodes.github.io/snowflakes/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="sakura-js" data-name="Sakura 春日樱花飘落氛围" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://i.imgur.com/Qvmj4sM.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://i.imgur.com/Qvmj4sM.gif" alt="Sakura 春日樱花飘落氛围" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/jhammann/sakura'){this.src='https://opengraph.githubassets.com/1/jhammann/sakura';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="sakura-js" data-label="Sakura 春日樱花飘落氛围 (jhammann/sakura)">
+              <span class="pick-title">🌸 Sakura 春日樱花飘落氛围</span>
+            </label>
+            <span class="stars">★ 173</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 CSS/JS，零依赖">纯前端 CSS/JS，零依赖</span>
+          </div>
+          <p class="summary">清雅克制的春季樱花花瓣飘落动态背景，纯 CSS 动画几乎零性能损耗，适合工作台四季主题换装。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/jhammann/sakura" target="_blank" rel="noopener">jhammann/sakura ↗</a>
+            <a class="demo-link" href="https://jhammann.github.io/sakura/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="threejs-fireworks" data-name="Three.js 3D 交互节日烟花" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/nothingnothings/threejs-fireworks/master/screenshots/fireworks.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/nothingnothings/threejs-fireworks/master/screenshots/fireworks.gif" alt="Three.js 3D 交互节日烟花" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/nothingnothings/threejs-fireworks'){this.src='https://opengraph.githubassets.com/1/nothingnothings/threejs-fireworks';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="threejs-fireworks" data-label="Three.js 3D 交互节日烟花 (nothingnothings/threejs-fireworks)">
+              <span class="pick-title">🎇 Three.js 3D 交互节日烟花</span>
+            </label>
+            <span class="stars">★ 3</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">WebGL 3D 立体烟花动态场景，点击屏幕任意位置即可在深邃夜空中升空并绽放绚丽节日礼花。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/nothingnothings/threejs-fireworks" target="_blank" rel="noopener">nothingnothings/threejs-fireworks ↗</a>
+            <a class="demo-link" href="https://nothingnothings.github.io/threejs-fireworks/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="sf5-holiday-scenes" data-name="Three.js 节日 3D 场景（万圣节/圣诞）" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="holiday">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/SF5/threejs/main/images/Portal.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/SF5/threejs/main/images/Portal.jpg" alt="Three.js 节日 3D 场景（万圣节/圣诞）" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/SF5/threejs'){this.src='https://opengraph.githubassets.com/1/SF5/threejs';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/SF5/threejs/main/images/Portal.jpg" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/SF5/threejs/main/images/halloween.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/SF5/threejs/main/images/ChristmasTree.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="sf5-holiday-scenes" data-label="Three.js 节日 3D 场景（万圣节/圣诞） (SF5/threejs)">
+              <span class="pick-title">🎃 Three.js 节日 3D 场景（万圣节/圣诞）</span>
+            </label>
+            <span class="stars">★ 0</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge holiday-tag">🎆 节日氛围</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">收录万圣节神秘传送门、圣诞树光影与立体微缩房间等多套节日限定 3D WebGL 氛围场景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/SF5/threejs" target="_blank" rel="noopener">SF5/threejs ↗</a>
+            <a class="demo-link" href="https://sf5.github.io/threejs/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="win98-css" data-name="98.css Windows 98 复古皮肤" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/jdan/98.css/main/docs/window.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/jdan/98.css/main/docs/window.png" alt="98.css Windows 98 复古皮肤" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/jdan/98.css'){this.src='https://opengraph.githubassets.com/1/jdan/98.css';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/jdan/98.css/main/docs/window.png" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/jdan/98.css/main/docs/zoom.png?raw=true" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="win98-css" data-label="98.css Windows 98 复古皮肤 (jdan/98.css)">
+              <span class="pick-title">🪟 98.css Windows 98 复古皮肤</span>
+            </label>
+            <span class="stars">★ 12k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（CSS 皮肤主题）</span>
+            <span class="badge dep" title="纯 CSS，零外部依赖">纯 CSS，零外部依赖</span>
+          </div>
+          <p class="summary">像素级复刻 Windows 98 经典灰白窗口、立体凸起按钮与标题栏，一键把工作台变成千禧年怀旧复古风。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/jdan/98.css" target="_blank" rel="noopener">jdan/98.css ↗</a>
+            <a class="demo-link" href="https://jdan.github.io/98.css/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="arwes-scifi" data-name="Arwes 科幻控制室 HUD 背景" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/arwes/arwes/master/static/arwes.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/arwes/arwes/master/static/arwes.jpg" alt="Arwes 科幻控制室 HUD 背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/arwes/arwes'){this.src='https://opengraph.githubassets.com/1/arwes/arwes';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/arwes/arwes/master/static/arwes.jpg" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/arwes/arwes/master/static/assets/community/apps/media/0kn.webp" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/arwes/arwes/master/static/assets/community/apps/media/soulextract.com.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="arwes-scifi" data-label="Arwes 科幻控制室 HUD 背景 (arwes/arwes)">
+              <span class="pick-title">🛸 Arwes 科幻控制室 HUD 背景</span>
+            </label>
+            <span class="stars">★ 7.6k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Web/CSS，零后端">纯前端 Web/CSS，零后端</span>
+          </div>
+          <p class="summary">灵感源自经典科幻电影控制室的未来感发光边框、网格扫描线与科技音效装饰层，极具硬核科幻气质。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/arwes/arwes" target="_blank" rel="noopener">arwes/arwes ↗</a>
+            <a class="demo-link" href="https://arwes.dev/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="voxel-space" data-name="VoxelSpace 复古体素山谷飞行" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/s-macke/VoxelSpace/master/images/webdemo.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/s-macke/VoxelSpace/master/images/webdemo.gif" alt="VoxelSpace 复古体素山谷飞行" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/s-macke/VoxelSpace'){this.src='https://opengraph.githubassets.com/1/s-macke/VoxelSpace';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/s-macke/VoxelSpace/master/images/webdemo.gif" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/s-macke/VoxelSpace/master/images/gunship2000-1991.gif" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/s-macke/VoxelSpace/master/images/comanche-1992.gif" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="voxel-space" data-label="VoxelSpace 复古体素山谷飞行 (s-macke/VoxelSpace)">
+              <span class="pick-title">🏔️ VoxelSpace 复古体素山谷飞行</span>
+            </label>
+            <span class="stars">★ 6.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Canvas，零依赖">纯前端 Canvas，零依赖</span>
+          </div>
+          <p class="summary">致敬 90 年代经典游戏《科曼奇》的纯 JS 体素地形渲染，可在雾气缭绕的复古峡谷上空低空巡航。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/s-macke/VoxelSpace" target="_blank" rel="noopener">s-macke/VoxelSpace ↗</a>
+            <a class="demo-link" href="https://s-macke.github.io/VoxelSpace/VoxelSpace.html" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="winxp-css" data-name="XP.css Windows XP 经典皮肤" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/botoxparty/XP.css/main/docs/window.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/botoxparty/XP.css/main/docs/window.png" alt="XP.css Windows XP 经典皮肤" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/botoxparty/XP.css'){this.src='https://opengraph.githubassets.com/1/botoxparty/XP.css';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/botoxparty/XP.css/main/docs/window.png" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/jdan/98.css/main/docs/window.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="winxp-css" data-label="XP.css Windows XP 经典皮肤 (botoxparty/XP.css)">
+              <span class="pick-title">💻 XP.css Windows XP 经典皮肤</span>
+            </label>
+            <span class="stars">★ 3.2k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（CSS 皮肤主题）</span>
+            <span class="badge dep" title="纯 CSS，零外部依赖">纯 CSS，零外部依赖</span>
+          </div>
+          <p class="summary">原汁原味还原 Windows XP 经典 Luna 蓝绿高光窗口与控件样式，自带浓厚复古桌面情怀。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/botoxparty/XP.css" target="_blank" rel="noopener">botoxparty/XP.css ↗</a>
+            <a class="demo-link" href="https://botoxparty.github.io/XP.css/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="win98-desktop" data-name="98.js 怀旧 Windows 98 桌面" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/1j01/98/master/images/3d.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/1j01/98/master/images/3d.jpg" alt="98.js 怀旧 Windows 98 桌面" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/1j01/98'){this.src='https://opengraph.githubassets.com/1/1j01/98';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/1j01/98/master/images/3d.jpg" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/1j01/98/master/images/start.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/1j01/98/master/images/icons/windows-update-32x32.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="win98-desktop" data-label="98.js 怀旧 Windows 98 桌面 (1j01/98)">
+              <span class="pick-title">🖥️ 98.js 怀旧 Windows 98 桌面</span>
+            </label>
+            <span class="stars">★ 1.4k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌面板）</span>
+            <span class="badge dep" title="纯前端 HTML/JS，零后端">纯前端 HTML/JS，零后端</span>
+          </div>
+          <p class="summary">纯浏览器实现的经典 Windows 98 复古桌面环境与经典小组件，可直接嵌入工作台作为怀旧主题空间。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/1j01/98" target="_blank" rel="noopener">1j01/98 ↗</a>
+            <a class="demo-link" href="https://98.js.org/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="encom-globe" data-name="ENCOM Globe《创：战纪》全息地球" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.github.com/arscan/encom-globe/master/screenshot.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.github.com/arscan/encom-globe/master/screenshot.jpg" alt="ENCOM Globe《创：战纪》全息地球" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/arscan/encom-globe'){this.src='https://opengraph.githubassets.com/1/arscan/encom-globe';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="encom-globe" data-label="ENCOM Globe《创：战纪》全息地球 (arscan/encom-globe)">
+              <span class="pick-title">🌐 ENCOM Globe《创：战纪》全息地球</span>
+            </label>
+            <span class="stars">★ 1.2k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">1:1 复刻电影《创：战纪》(TRON: Legacy) 经典全息科幻 3D 地球仪，自带卫星轨线与极客光点扫描。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/arscan/encom-globe" target="_blank" rel="noopener">arscan/encom-globe ↗</a>
+            <a class="demo-link" href="https://www.robscanlon.com/encom-globe/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="barehands-holo" data-name="Barehands 钢铁侠全息悬浮界面" data-heavy="0" data-built="1" data-demo="0" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://img.youtube.com/vi/cV02finVi4o/maxresdefault.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://img.youtube.com/vi/cV02finVi4o/maxresdefault.jpg" alt="Barehands 钢铁侠全息悬浮界面" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/jaredrhod/barehands'){this.src='https://opengraph.githubassets.com/1/jaredrhod/barehands';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="barehands-holo" data-label="Barehands 钢铁侠全息悬浮界面 (jaredrhod/barehands)">
+              <span class="pick-title">🦾 Barehands 钢铁侠全息悬浮界面</span>
+            </label>
+            <span class="stars">★ 1.2k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            
+            <span class="badge">形态 B（可内嵌面板）</span>
+            <span class="badge dep" title="纯前端 WebGL + 摄像头手势">纯前端 WebGL + 摄像头手势</span>
+          </div>
+          <p class="summary">致敬《钢铁侠》全息实验室的浏览器隔空手势交互界面，支持悬浮玻璃卡片与 3D 模型隔空旋转操控。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/jaredrhod/barehands" target="_blank" rel="noopener">jaredrhod/barehands ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="bad-tv-shader" data-name="Bad TV 复古 VHS / CRT 电视滤镜" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/felixturner/bad-tv-shader/master/example/res/screenshot.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/felixturner/bad-tv-shader/master/example/res/screenshot.jpg" alt="Bad TV 复古 VHS / CRT 电视滤镜" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/felixturner/bad-tv-shader'){this.src='https://opengraph.githubassets.com/1/felixturner/bad-tv-shader';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="bad-tv-shader" data-label="Bad TV 复古 VHS / CRT 电视滤镜 (felixturner/bad-tv-shader)">
+              <span class="pick-title">📺 Bad TV 复古 VHS / CRT 电视滤镜</span>
+            </label>
+            <span class="stars">★ 527</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌滤镜）</span>
+            <span class="badge dep" title="纯前端 WebGL Shader">纯前端 WebGL Shader</span>
+          </div>
+          <p class="summary">WebGL 模拟老式显像管 CRT 扫描线、VHS 磁带雪花与色差故障，可为工作台叠加怀旧电视质感。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/felixturner/bad-tv-shader" target="_blank" rel="noopener">felixturner/bad-tv-shader ↗</a>
+            <a class="demo-link" href="https://www.airtightinteractive.com/demos/js/badtvshader/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="interstellar-blackhole" data-name="Blackhole《星际穿越》黑洞渲染" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/rossning92/Blackhole/master/docs/blackhole-screenrecord.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/rossning92/Blackhole/master/docs/blackhole-screenrecord.gif" alt="Blackhole《星际穿越》黑洞渲染" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/rossning92/Blackhole'){this.src='https://opengraph.githubassets.com/1/rossning92/Blackhole';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="interstellar-blackhole" data-label="Blackhole《星际穿越》黑洞渲染 (rossning92/Blackhole)">
+              <span class="pick-title">🕳️ Blackhole《星际穿越》黑洞渲染</span>
+            </label>
+            <span class="stars">★ 518</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（WebGL 场景）</span>
+            <span class="badge dep" title="GLSL / WebGL 实时光线追踪">GLSL / WebGL 实时光线追踪</span>
+          </div>
+          <p class="summary">致敬电影《星际穿越》卡冈图雅黑洞，实时渲染引力透镜效应、爱因斯坦环与炽热旋转吸积盘。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/rossning92/Blackhole" target="_blank" rel="noopener">rossning92/Blackhole ↗</a>
+            <a class="demo-link" href="https://oseiskar.github.io/black-hole/docs/physics.html" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="win95-pipes" data-name="3D Pipes 经典 Win95 管道屏保" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/1j01/pipes/master/images/meta/screencap.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/1j01/pipes/master/images/meta/screencap.gif" alt="3D Pipes 经典 Win95 管道屏保" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/1j01/pipes'){this.src='https://opengraph.githubassets.com/1/1j01/pipes';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/1j01/pipes/master/images/meta/screencap.gif" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/1j01/pipes/master/images/meta/icon-32x32.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="win95-pipes" data-label="3D Pipes 经典 Win95 管道屏保 (1j01/pipes)">
+              <span class="pick-title">🔧 3D Pipes 经典 Win95 管道屏保</span>
+            </label>
+            <span class="stars">★ 415</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">纯 WebGL 复刻几代人记忆中的 Windows 95 经典 3D 彩色管道无限生长屏保，复古科技感满满。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/1j01/pipes" target="_blank" rel="noopener">1j01/pipes ↗</a>
+            <a class="demo-link" href="https://1j01.github.io/pipes/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="synthcity" data-name="SynthCity 赛博朋克霓虹都市" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://jeff-beene.com/synthcity/screenshots/readme.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://jeff-beene.com/synthcity/screenshots/readme.jpg" alt="SynthCity 赛博朋克霓虹都市" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/jeffbeene/synthcity'){this.src='https://opengraph.githubassets.com/1/jeffbeene/synthcity';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="synthcity" data-label="SynthCity 赛博朋克霓虹都市 (jeffbeene/synthcity)">
+              <span class="pick-title">🌆 SynthCity 赛博朋克霓虹都市</span>
+            </label>
+            <span class="stars">★ 216</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">Three.js 实时生成的无限赛博朋克 / Synthwave 霓虹都市网格，支持自动低空巡航作为酷炫动态背景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/jeffbeene/synthcity" target="_blank" rel="noopener">jeffbeene/synthcity ↗</a>
+            <a class="demo-link" href="https://jeff-beene.com/synthcity/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="minecraft-voxel" data-name="Minecraft 风格 3D 体素世界" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://github.com/dgreenheck/minecraft-threejs-clone/assets/3814912/c39c6b2a-f6e4-4f43-824c-d0e727539170" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/dgreenheck/minecraft-threejs-clone/assets/3814912/c39c6b2a-f6e4-4f43-824c-d0e727539170" alt="Minecraft 风格 3D 体素世界" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/dgreenheck/minecraft-threejs-clone'){this.src='https://opengraph.githubassets.com/1/dgreenheck/minecraft-threejs-clone';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="minecraft-voxel" data-label="Minecraft 风格 3D 体素世界 (dgreenheck/minecraft-threejs-clone)">
+              <span class="pick-title">⛏️ Minecraft 风格 3D 体素世界</span>
+            </label>
+            <span class="stars">★ 165</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌面板）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">纯 Three.js 打造的《我的世界》风格程序化 3D 体素山川与蓝天光影世界，支持自由视角漫游。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/dgreenheck/minecraft-threejs-clone" target="_blank" rel="noopener">dgreenheck/minecraft-threejs-clone ↗</a>
+            <a class="demo-link" href="https://dgreenheck.github.io/minecraft-threejs-clone/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="harry-potter-lumos" data-name="Harry Potter 霍格沃茨荧光主题" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://user-images.githubusercontent.com/74983536/128005620-f7f44ba5-14d7-4329-abe4-0da9c93137e1.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://user-images.githubusercontent.com/74983536/128005620-f7f44ba5-14d7-4329-abe4-0da9c93137e1.png" alt="Harry Potter 霍格沃茨荧光主题" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/SayantaniDeb/Harry-Potter'){this.src='https://opengraph.githubassets.com/1/SayantaniDeb/Harry-Potter';}">
+          </a>
+          <div class="thumbs"><img src="https://user-images.githubusercontent.com/74983536/128005620-f7f44ba5-14d7-4329-abe4-0da9c93137e1.png" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://user-images.githubusercontent.com/74983536/128006266-426d2da9-b975-4d66-9327-46d9fcb464aa.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="harry-potter-lumos" data-label="Harry Potter 霍格沃茨荧光主题 (SayantaniDeb/Harry-Potter)">
+              <span class="pick-title">🪄 Harry Potter 霍格沃茨荧光主题</span>
+            </label>
+            <span class="stars">★ 38</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            
+            <span class="badge">形态 B（可内嵌面板）</span>
+            <span class="badge dep" title="纯前端 HTML/CSS/JS">纯前端 HTML/CSS/JS</span>
+          </div>
+          <p class="summary">致敬《哈利·波特》魔法世界的霍格沃茨暗夜城堡主题，自带跟随鼠标照亮暗处的“荧光闪烁 (Lumos)”光晕。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/SayantaniDeb/Harry-Potter" target="_blank" rel="noopener">SayantaniDeb/Harry-Potter ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="jarvis-hud" data-name="J.A.R.V.I.S. 钢铁侠粒子中枢" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="ip">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/4ce4ae10-9450-4c34-b661-119987357419" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/4ce4ae10-9450-4c34-b661-119987357419" alt="J.A.R.V.I.S. 钢铁侠粒子中枢" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/hnturk25/jarvis'){this.src='https://opengraph.githubassets.com/1/hnturk25/jarvis';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="jarvis-hud" data-label="J.A.R.V.I.S. 钢铁侠粒子中枢 (hnturk25/jarvis)">
+              <span class="pick-title">🔵 J.A.R.V.I.S. 钢铁侠粒子中枢</span>
+            </label>
+            <span class="stars">★ 1</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge ip-tag">🎬 IP / 复古科幻</span>
+            
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Three.js + GLSL">纯前端 Three.js + GLSL</span>
+          </div>
+          <p class="summary">致敬钢铁侠贾维斯的 3D 全息能量粒子核心与科幻驾驶舱视觉装饰，支持音频脉冲律动反馈。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/hnturk25/jarvis" target="_blank" rel="noopener">hnturk25/jarvis ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="city-roads" data-name="City Roads 极简城市路网艺术背景" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://i.imgur.com/6bFhX3e.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://i.imgur.com/6bFhX3e.png" alt="City Roads 极简城市路网艺术背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/anvaka/city-roads'){this.src='https://opengraph.githubassets.com/1/anvaka/city-roads';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="city-roads" data-label="City Roads 极简城市路网艺术背景 (anvaka/city-roads)">
+              <span class="pick-title">🗺️ City Roads 极简城市路网艺术背景</span>
+            </label>
+            <span class="stars">★ 9.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（壁纸生成/内嵌）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">输入任意城市名即可将全城道路化作极简高级的矢量艺术壁纸，支持自定义深浅配色作为工作台背景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/anvaka/city-roads" target="_blank" rel="noopener">anvaka/city-roads ↗</a>
+            <a class="demo-link" href="https://anvaka.github.io/city-roads/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="shan-shui-inf" data-name="Shan Shui 无限中国水墨山水长卷" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/LingDong-/shan-shui-inf/master/screenshots/screen001.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/LingDong-/shan-shui-inf/master/screenshots/screen001.jpg" alt="Shan Shui 无限中国水墨山水长卷" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/LingDong-/shan-shui-inf'){this.src='https://opengraph.githubassets.com/1/LingDong-/shan-shui-inf';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/LingDong-/shan-shui-inf/master/screenshots/screen001.jpg" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/LingDong-/shan-shui-inf/master/screenshots/screen002.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="shan-shui-inf" data-label="Shan Shui 无限中国水墨山水长卷 (LingDong-/shan-shui-inf)">
+              <span class="pick-title">⛰️ Shan Shui 无限中国水墨山水长卷</span>
+            </label>
+            <span class="stars">★ 6.5k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 SVG/JS，零依赖">纯前端 SVG/JS，零依赖</span>
+          </div>
+          <p class="summary">纯算法实时生成永无止境的中式水墨山水长卷，远山、松柏、扁舟与亭台缓缓展开，东方禅意拉满。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/LingDong-/shan-shui-inf" target="_blank" rel="noopener">LingDong-/shan-shui-inf ↗</a>
+            <a class="demo-link" href="https://shan-shui-inf.lingdong.works/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="webgl-globe" data-name="WebGL Globe 经典 3D 科技地球" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="http://4.bp.blogspot.com/-nB6XnTgb4AA/TcLQ4gRBtfI/AAAAAAAAH-U/vb2GuhPN6aM/globe.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="http://4.bp.blogspot.com/-nB6XnTgb4AA/TcLQ4gRBtfI/AAAAAAAAH-U/vb2GuhPN6aM/globe.png" alt="WebGL Globe 经典 3D 科技地球" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/dataarts/webgl-globe'){this.src='https://opengraph.githubassets.com/1/dataarts/webgl-globe';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="webgl-globe" data-label="WebGL Globe 经典 3D 科技地球 (dataarts/webgl-globe)">
+              <span class="pick-title">🌍 WebGL Globe 经典 3D 科技地球</span>
+            </label>
+            <span class="stars">★ 3.8k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">Google 开源的经典 3D 地球可视化动态背景，柔和星光与实时自转球体，极适合极客风工作台角落。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/dataarts/webgl-globe" target="_blank" rel="noopener">dataarts/webgl-globe ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="globe-gl" data-name="Globe.gl 夜景灯光与航线 3D 地球" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://vasturiano.github.io/globe.gl/example/world-population/preview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://vasturiano.github.io/globe.gl/example/world-population/preview.png" alt="Globe.gl 夜景灯光与航线 3D 地球" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/vasturiano/globe.gl'){this.src='https://opengraph.githubassets.com/1/vasturiano/globe.gl';}">
+          </a>
+          <div class="thumbs"><img src="https://vasturiano.github.io/globe.gl/example/world-population/preview.png" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://vasturiano.github.io/globe.gl/example/airline-routes/preview.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://vasturiano.github.io/globe.gl/example/countries-population/preview.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="globe-gl" data-label="Globe.gl 夜景灯光与航线 3D 地球 (vasturiano/globe.gl)">
+              <span class="pick-title">🛰️ Globe.gl 夜景灯光与航线 3D 地球</span>
+            </label>
+            <span class="stars">★ 3.3k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌叠加）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">高度可定制的 WebGL 3D 地球组件，支持全球城市夜景灯光、国际航线弧光与大气层蓝光辉映。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/vasturiano/globe.gl" target="_blank" rel="noopener">vasturiano/globe.gl ↗</a>
+            <a class="demo-link" href="https://globe.gl/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="ez-tree" data-name="EZ-Tree 3D 程序化桌面电子盆景" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/cb5f5edd-3e1b-453d-925f-734965126b17" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/cb5f5edd-3e1b-453d-925f-734965126b17" alt="EZ-Tree 3D 程序化桌面电子盆景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/dgreenheck/ez-tree'){this.src='https://opengraph.githubassets.com/1/dgreenheck/ez-tree';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="ez-tree" data-label="EZ-Tree 3D 程序化桌面电子盆景 (dgreenheck/ez-tree)">
+              <span class="pick-title">🌳 EZ-Tree 3D 程序化桌面电子盆景</span>
+            </label>
+            <span class="stars">★ 1.8k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌摆件）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">Three.js 实时生成的写实 3D 树木与盆景，可随四季切换嫩绿、金秋红叶或冬雪枝桠，在工作台养一棵电子绿植。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">dgreenheck/ez-tree ↗</a>
+            <a class="demo-link" href="https://www.eztree.dev/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="the-spirit" data-name="The Spirit 流动丝绸光影艺术" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/edankwan/The-Spirit/master/app/images/screenshot.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/edankwan/The-Spirit/master/app/images/screenshot.jpg" alt="The Spirit 流动丝绸光影艺术" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/edankwan/The-Spirit'){this.src='https://opengraph.githubassets.com/1/edankwan/The-Spirit';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="the-spirit" data-label="The Spirit 流动丝绸光影艺术 (edankwan/The-Spirit)">
+              <span class="pick-title">🪶 The Spirit 流动丝绸光影艺术</span>
+            </label>
+            <span class="stars">★ 1.3k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">极具电影高级感的 WebGL 粒子丝绸流动视觉艺术，光带随鼠标轻拂优雅舞动，沉静且治愈。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/edankwan/The-Spirit" target="_blank" rel="noopener">edankwan/The-Spirit ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="pqina-flip" data-name="Flip 拟物机械翻页时钟 / 倒计时" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/pqina/flip/master/flip.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/pqina/flip/master/flip.gif" alt="Flip 拟物机械翻页时钟 / 倒计时" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/pqina/flip'){this.src='https://opengraph.githubassets.com/1/pqina/flip';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="pqina-flip" data-label="Flip 拟物机械翻页时钟 / 倒计时 (pqina/flip)">
+              <span class="pick-title">🕰️ Flip 拟物机械翻页时钟 / 倒计时</span>
+            </label>
+            <span class="stars">★ 1.0k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（桌面装饰挂件）</span>
+            <span class="badge dep" title="纯前端 HTML/CSS/JS">纯前端 HTML/CSS/JS</span>
+          </div>
+          <p class="summary">质感极佳的复古机械翻页牌组件，可作为工作台极简时钟、重要节日/截止日倒计时或专注计时挂件。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/pqina/flip" target="_blank" rel="noopener">pqina/flip ↗</a>
+            <a class="demo-link" href="https://pqina.nl/flip/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="ambient-canvas" data-name="Ambient Canvas 5 款极简氛围背景" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://tympanus.net/codrops/wp-content/uploads/2018/12/Ambient_featured.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://tympanus.net/codrops/wp-content/uploads/2018/12/Ambient_featured.jpg" alt="Ambient Canvas 5 款极简氛围背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/codrops/AmbientCanvasBackgrounds'){this.src='https://opengraph.githubassets.com/1/codrops/AmbientCanvasBackgrounds';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="ambient-canvas" data-label="Ambient Canvas 5 款极简氛围背景 (codrops/AmbientCanvasBackgrounds)">
+              <span class="pick-title">🌌 Ambient Canvas 5 款极简氛围背景</span>
+            </label>
+            <span class="stars">★ 813</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 Canvas，零依赖">纯前端 Canvas，零依赖</span>
+          </div>
+          <p class="summary">精选极光、星流、流体旋涡与柔光 5 套低干扰氛围 Canvas 背景，克制优雅，完全不抢工作台主内容视觉。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/codrops/AmbientCanvasBackgrounds" target="_blank" rel="noopener">codrops/AmbientCanvasBackgrounds ↗</a>
+            <a class="demo-link" href="https://tympanus.net/Development/AmbientCanvasBackgrounds/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="peak-map" data-name="Peak Map 山脉等高线艺术壁纸" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/anvaka/peak-map/master/images/quick_demo.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/anvaka/peak-map/master/images/quick_demo.gif" alt="Peak Map 山脉等高线艺术壁纸" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/anvaka/peak-map'){this.src='https://opengraph.githubassets.com/1/anvaka/peak-map';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/anvaka/peak-map/master/images/quick_demo.gif" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/anvaka/peak-map/master/images/zazzle_mug.png" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="peak-map" data-label="Peak Map 山脉等高线艺术壁纸 (anvaka/peak-map)">
+              <span class="pick-title">🗻 Peak Map 山脉等高线艺术壁纸</span>
+            </label>
+            <span class="stars">★ 647</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（壁纸生成/内嵌）</span>
+            <span class="badge dep" title="纯前端 Canvas/SVG">纯前端 Canvas/SVG</span>
+          </div>
+          <p class="summary">将真实世界山脉海拔数据转化为极简等高线艺术画，黑白与大地色系高级耐看，一键定制专属背景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/anvaka/peak-map" target="_blank" rel="noopener">anvaka/peak-map ↗</a>
+            <a class="demo-link" href="https://anvaka.github.io/peak-map/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="decorative-backgrounds" data-name="Decorative WebGL 几何装饰背景" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://tympanus.net/codrops/wp-content/uploads/2017/11/DecorativeWebGLBackgrounds_Featured.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://tympanus.net/codrops/wp-content/uploads/2017/11/DecorativeWebGLBackgrounds_Featured.jpg" alt="Decorative WebGL 几何装饰背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/Mamboleoo/DecorativeBackgrounds'){this.src='https://opengraph.githubassets.com/1/Mamboleoo/DecorativeBackgrounds';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="decorative-backgrounds" data-label="Decorative WebGL 几何装饰背景 (Mamboleoo/DecorativeBackgrounds)">
+              <span class="pick-title">🔷 Decorative WebGL 几何装饰背景</span>
+            </label>
+            <span class="stars">★ 632</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 Three.js，零后端">纯前端 Three.js，零后端</span>
+          </div>
+          <p class="summary">Codrops 出品的 6 款高颜值有机几何波浪与光影线条背景，柔和微动，专为现代生产力工具界面设计。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/Mamboleoo/DecorativeBackgrounds" target="_blank" rel="noopener">Mamboleoo/DecorativeBackgrounds ↗</a>
+            <a class="demo-link" href="https://tympanus.net/Development/DecorativeBackgrounds/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="raindrop-fx" data-name="Raindrop FX 拟真雨滴玻璃窗背景" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/SardineFish/raindrop-fx/master/assets/img/demo.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/SardineFish/raindrop-fx/master/assets/img/demo.png" alt="Raindrop FX 拟真雨滴玻璃窗背景" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/SardineFish/raindrop-fx'){this.src='https://opengraph.githubassets.com/1/SardineFish/raindrop-fx';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="raindrop-fx" data-label="Raindrop FX 拟真雨滴玻璃窗背景 (SardineFish/raindrop-fx)">
+              <span class="pick-title">🌧️ Raindrop FX 拟真雨滴玻璃窗背景</span>
+            </label>
+            <span class="stars">★ 617</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 WebGL2，零依赖">纯前端 WebGL2，零依赖</span>
+          </div>
+          <p class="summary">WebGL2 实时模拟雨滴打在玻璃窗上的水雾凝结、重力滑落与光学折射，雨夜办公氛围感直接拉满。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/SardineFish/raindrop-fx" target="_blank" rel="noopener">SardineFish/raindrop-fx ↗</a>
+            <a class="demo-link" href="https://sardinefish.github.io/raindrop-fx/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="shader-web-bg" data-name="Shader Web Background 着色器引擎" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://xemantic.github.io/shader-web-background/media/shader-web-backgroung.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://xemantic.github.io/shader-web-background/media/shader-web-backgroung.jpg" alt="Shader Web Background 着色器引擎" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/xemantic/shader-web-background'){this.src='https://opengraph.githubassets.com/1/xemantic/shader-web-background';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="shader-web-bg" data-label="Shader Web Background 着色器引擎 (xemantic/shader-web-background)">
+              <span class="pick-title">✨ Shader Web Background 着色器引擎</span>
+            </label>
+            <span class="stars">★ 289</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯前端 GLSL，极低功耗">纯前端 GLSL，极低功耗</span>
+          </div>
+          <p class="summary">专为桌面/网页背景优化的低功耗 GLSL 着色器引擎，可丝滑加载极光、云海、水波纹等任意数学光影背景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/xemantic/shader-web-background" target="_blank" rel="noopener">xemantic/shader-web-background ↗</a>
+            <a class="demo-link" href="https://xemantic.github.io/shader-web-background/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="fluid-studio" data-name="Fluid Studio 零依赖流体光影画室" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/enonforetsam/fluid/master/assets/og.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/enonforetsam/fluid/master/assets/og.png" alt="Fluid Studio 零依赖流体光影画室" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/enonforetsam/fluid'){this.src='https://opengraph.githubassets.com/1/enonforetsam/fluid';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/enonforetsam/fluid/master/assets/og.png" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/enonforetsam/fluid/master/assets/gallery/x-aurora-flow.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/enonforetsam/fluid/master/assets/gallery/x-pulse.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="fluid-studio" data-label="Fluid Studio 零依赖流体光影画室 (enonforetsam/fluid)">
+              <span class="pick-title">🫧 Fluid Studio 零依赖流体光影画室</span>
+            </label>
+            <span class="stars">★ 94</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯 HTML/WebGL，零依赖">纯 HTML/WebGL，零依赖</span>
+          </div>
+          <p class="summary">零外部依赖的 WebGL 生成式动态背景工坊，可自由调配丝绒极光、液态金属与柔雾渐变的实时流动背景。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/enonforetsam/fluid" target="_blank" rel="noopener">enonforetsam/fluid ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="shanshui-webgl2" data-name="代码水墨十景（动态国画背景）" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/Leonxlnx/shanshui/main/docs/stills.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/Leonxlnx/shanshui/main/docs/stills.jpg" alt="代码水墨十景（动态国画背景）" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/Leonxlnx/shanshui'){this.src='https://opengraph.githubassets.com/1/Leonxlnx/shanshui';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="shanshui-webgl2" data-label="代码水墨十景（动态国画背景） (Leonxlnx/shanshui)">
+              <span class="pick-title">🖌️ 代码水墨十景（动态国画背景）</span>
+            </label>
+            <span class="stars">★ 90</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            
+            <span class="badge">形态 B（可内嵌背景）</span>
+            <span class="badge dep" title="纯 WebGL2 + Canvas，零资源">纯 WebGL2 + Canvas，零资源</span>
+          </div>
+          <p class="summary">十幅纯代码绘制的动态中国水墨山水画卷（松枝、云海、飞雪、涟漪），零外部图片且自带算法古琴氛围音。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/Leonxlnx/shanshui" target="_blank" rel="noopener">Leonxlnx/shanshui ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="koi-pond-garden" data-name="Koi Pond Garden 写实 3D 锦鲤池塘" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/souranyp-stack/koi-pond-garden/main/demo.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/souranyp-stack/koi-pond-garden/main/demo.gif" alt="Koi Pond Garden 写实 3D 锦鲤池塘" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/souranyp-stack/koi-pond-garden'){this.src='https://opengraph.githubassets.com/1/souranyp-stack/koi-pond-garden';}">
+          </a>
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/souranyp-stack/koi-pond-garden/main/demo.gif" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/souranyp-stack/koi-pond-garden/main/screenshot.jpg" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="koi-pond-garden" data-label="Koi Pond Garden 写实 3D 锦鲤池塘 (souranyp-stack/koi-pond-garden)">
+              <span class="pick-title">🐟 Koi Pond Garden 写实 3D 锦鲤池塘</span>
+            </label>
+            <span class="stars">★ 56</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景/养鱼）</span>
+            <span class="badge dep" title="单文件 Three.js，零资源包">单文件 Three.js，零资源包</span>
+          </div>
+          <p class="summary">单 HTML 文件 Three.js 打造的写实日式锦鲤庭院池塘，锦鲤悠然游弋、荷叶微晃、涟漪泛起，极度解压。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/souranyp-stack/koi-pond-garden" target="_blank" rel="noopener">souranyp-stack/koi-pond-garden ↗</a>
+            <a class="demo-link" href="https://souranyp-stack.github.io/koi-pond-garden/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="lofi-lamp" data-name="LofiLamp 复古熔岩灯氛围摆件" data-heavy="0" data-built="0" data-demo="0" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/e059d4a1-5440-4aa8-a937-62c30486d778" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/e059d4a1-5440-4aa8-a937-62c30486d778" alt="LofiLamp 复古熔岩灯氛围摆件" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/Saganaki22/LofiLamp'){this.src='https://opengraph.githubassets.com/1/Saganaki22/LofiLamp';}">
+          </a>
+          <div class="thumbs"><img src="https://github.com/user-attachments/assets/e059d4a1-5440-4aa8-a937-62c30486d778" alt="" class="active" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/498f5438-ebe8-4b3d-b141-2c47a52c408f" alt="" class="" loading="lazy" referrerpolicy="no-referrer" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="lofi-lamp" data-label="LofiLamp 复古熔岩灯氛围摆件 (Saganaki22/LofiLamp)">
+              <span class="pick-title">🛋️ LofiLamp 复古熔岩灯氛围摆件</span>
+            </label>
+            <span class="stars">★ 14</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            
+            <span class="badge">形态 B（桌面装饰挂件）</span>
+            <span class="badge dep" title="纯 SVG / CSS / JS，零依赖">纯 SVG / CSS / JS，零依赖</span>
+          </div>
+          <p class="summary">治愈系复古熔岩灯（Lava Lamp）桌面小摆件，柔和彩色液滴在玻璃灯柱内缓缓融聚浮沉，极适合放在侧栏角落。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/Saganaki22/LofiLamp" target="_blank" rel="noopener">Saganaki22/LofiLamp ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="koi-no-yume" data-name="Koi no Yume 清雅水墨锦鲤池" data-heavy="0" data-built="1" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/sloemo01/koi-no-yume/main/docs/hero.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/sloemo01/koi-no-yume/main/docs/hero.png" alt="Koi no Yume 清雅水墨锦鲤池" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/sloemo01/koi-no-yume'){this.src='https://opengraph.githubassets.com/1/sloemo01/koi-no-yume';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="koi-no-yume" data-label="Koi no Yume 清雅水墨锦鲤池 (sloemo01/koi-no-yume)">
+              <span class="pick-title">🪷 Koi no Yume 清雅水墨锦鲤池</span>
+            </label>
+            <span class="stars">★ 12</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景/养鱼）</span>
+            <span class="badge dep" title="纯 WebGL2，零图片素材">纯 WebGL2，零图片素材</span>
+          </div>
+          <p class="summary">WebGL2 程序化绘制的雅致锦鲤池塘，锦鲤游动轨迹、睡莲与水波皆由算法实时演算，鼠标轻点即起涟漪。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/sloemo01/koi-no-yume" target="_blank" rel="noopener">sloemo01/koi-no-yume ↗</a>
+            <a class="demo-link" href="https://koi-no-yume.vercel.app" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="web-flipclock" data-name="Web FlipClock 极简 Fliqlo 翻页钟" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/suica/web-flipclock/master/doc/screenshot.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/suica/web-flipclock/master/doc/screenshot.png" alt="Web FlipClock 极简 Fliqlo 翻页钟" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/suica/web-flipclock'){this.src='https://opengraph.githubassets.com/1/suica/web-flipclock';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="web-flipclock" data-label="Web FlipClock 极简 Fliqlo 翻页钟 (suica/web-flipclock)">
+              <span class="pick-title">⏱️ Web FlipClock 极简 Fliqlo 翻页钟</span>
+            </label>
+            <span class="stars">★ 9</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（桌面时钟挂件）</span>
+            <span class="badge dep" title="纯前端 HTML/CSS/JS">纯前端 HTML/CSS/JS</span>
+          </div>
+          <p class="summary">极简黑白机械翻页时钟（经典 Fliqlo 风格），清爽无冗余，适合作为工作台悬浮时钟或休息屏保。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/suica/web-flipclock" target="_blank" rel="noopener">suica/web-flipclock ↗</a>
+            <a class="demo-link" href="https://suica.github.io/web-flipclock/index.html" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="webgl-aquarium" data-name="WebGL Aquarium 3D 拟真桌面鱼缸" data-heavy="0" data-built="0" data-demo="1" data-cat="ui-background" data-sub="decor">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/meghprkh/webgl-aquarium/master/demo.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/meghprkh/webgl-aquarium/master/demo.gif" alt="WebGL Aquarium 3D 拟真桌面鱼缸" loading="lazy" referrerpolicy="no-referrer"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/meghprkh/webgl-aquarium'){this.src='https://opengraph.githubassets.com/1/meghprkh/webgl-aquarium';}">
+          </a>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="webgl-aquarium" data-label="WebGL Aquarium 3D 拟真桌面鱼缸 (meghprkh/webgl-aquarium)">
+              <span class="pick-title">🐠 WebGL Aquarium 3D 拟真桌面鱼缸</span>
+            </label>
+            <span class="stars">★ 1</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge decor-tag">🪴 工作台装饰</span>
+            <span class="badge demo">🌐 可在线预览</span>
+            <span class="badge">形态 B（可内嵌背景/养鱼）</span>
+            <span class="badge dep" title="纯前端 WebGL，零后端">纯前端 WebGL，零后端</span>
+          </div>
+          <p class="summary">经典 3D 拟真水族箱模拟，含动态水面光线折射、气泡上升与多物种鱼群游动，直接在工作台里“电子养鱼”。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/meghprkh/webgl-aquarium" target="_blank" rel="noopener">meghprkh/webgl-aquarium ↗</a>
+            <a class="demo-link" href="https://meghprkh.github.io/webgl-aquarium/" target="_blank" rel="noopener">在线预览 ↗</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+
+
+    <section class="cat-section" data-cat="ai-agent">
+      <div class="cat-head">
+        <h2>AI 与智能体</h2>
+        <span class="cat-cnt">12 款</span>
+      </div>
+      <div class="grid">
+      <article class="card is-heavy " data-id="open-webui" data-name="Open WebUI" data-heavy="1" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://cdn.openwebui.com/open-webui-demo.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://cdn.openwebui.com/open-webui-demo.gif" alt="Open WebUI" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/open-webui/open-webui'){this.src='https://opengraph.githubassets.com/1/open-webui/open-webui';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="open-webui" data-label="Open WebUI (open-webui)">
+              <span class="pick-title">🤖 Open WebUI</span>
+            </label>
+            <span class="stars">★ 157k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 A + D</span>
+            <span class="badge dep" title="依赖 Python（及可选 Ollama）">依赖 Python（及可选 Ollama）</span>
+          </div>
+          <p class="summary">GitHub 顶流 AI 交互前端，统一对接本地 Ollama 模型与外部 OpenAI/DeepSeek API，自带本地文档 RAG 问答。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/open-webui/open-webui" target="_blank" rel="noopener">open-webui/open-webui ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="cowagent" data-name="CowAgent 微信联动助手" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://cdn.jsdelivr.net/gh/zhayujie/cowagent-assets@main/screenshots/en/agent-team-overview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://cdn.jsdelivr.net/gh/zhayujie/cowagent-assets@main/screenshots/en/agent-team-overview.png" alt="CowAgent 微信联动助手" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/zhayujie/CowAgent'){this.src='https://opengraph.githubassets.com/1/zhayujie/CowAgent';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://cdn.jsdelivr.net/gh/zhayujie/cowagent-assets@main/screenshots/en/agent-team-overview.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://cdn.jsdelivr.net/gh/zhayujie/cowagent-assets@main/screenshots/en/web-console-chat.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://cdn.jsdelivr.net/gh/zhayujie/cowagent-assets@main/screenshots/en/web-console-memory.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="cowagent" data-label="CowAgent 微信联动助手 (cowagent)">
+              <span class="pick-title">💬 CowAgent 微信联动助手</span>
+            </label>
+            <span class="stars">★ 48k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C + A</span>
+            <span class="badge dep" title="Python">Python</span>
+          </div>
+          <p class="summary">原 chatgpt-on-wechat：打通微信、企微、飞书与钉钉的个人 AI Agent，在手机发消息即可远程调用工作台任务。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/zhayujie/CowAgent" target="_blank" rel="noopener">zhayujie/CowAgent ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="pixel-agents" data-name="Pixel Agents 像素工位" data-heavy="0" data-built="1" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/office.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/office.png" alt="Pixel Agents 像素工位" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/pixel-agents-hq/pixel-agents'){this.src='https://opengraph.githubassets.com/1/pixel-agents-hq/pixel-agents';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/office.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/characters.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/banner.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="pixel-agents" data-label="Pixel Agents 像素工位 (pixel-agents)">
+              <span class="pick-title">👾 Pixel Agents 像素工位</span>
+            </label>
+            <span class="stars">★ 10.5k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="开箱即用（已内置 pixel-agents 1.6.0，复用工作台内置 Node）">开箱即用（已内置 pixel-agents 1.6.0，复用工作台内置 Node）</span>
+          </div>
+          <p class="summary">把本机正在跑的 AI Coding Agent（如 Claude Code）实时映射成像素小人——写代码、读文件、跑命令都变成工位动作与气泡。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/pixel-agents-hq/pixel-agents" target="_blank" rel="noopener">pixel-agents-hq/pixel-agents ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="star-office-ui" data-name="Star-Office-UI 像素状态看板" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/ringhyacinth/Star-Office-UI/master/docs/screenshots/readme-cover-2.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/ringhyacinth/Star-Office-UI/master/docs/screenshots/readme-cover-2.jpg" alt="Star-Office-UI 像素状态看板" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/ringhyacinth/Star-Office-UI'){this.src='https://opengraph.githubassets.com/1/ringhyacinth/Star-Office-UI';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/ringhyacinth/Star-Office-UI/master/docs/screenshots/readme-cover-2.jpg" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/ringhyacinth/Star-Office-UI/master/docs/screenshots/readme-cover-1.jpg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="star-office-ui" data-label="Star-Office-UI 像素状态看板 (star-office-ui)">
+              <span class="pick-title">🏢 Star-Office-UI 像素状态看板</span>
+            </label>
+            <span class="stars">★ 7.5k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C / B</span>
+            <span class="badge dep" title="Web 前端 + 轻量本地状态接口">Web 前端 + 轻量本地状态接口</span>
+          </div>
+          <p class="summary">把多个黑盒 AI Agent 状态可视化成一座互动像素办公室：在线工作中、待命空闲、离线休息、访客串门与每日备忘录。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/ringhyacinth/Star-Office-UI" target="_blank" rel="noopener">ringhyacinth/Star-Office-UI ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="chatdev" data-name="ChatDev 虚拟软件公司" data-heavy="1" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/OpenBMB/ChatDev/main/visualizer/static/figures/reviewer.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/OpenBMB/ChatDev/main/visualizer/static/figures/reviewer.png" alt="ChatDev 虚拟软件公司" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/OpenBMB/ChatDev'){this.src='https://opengraph.githubassets.com/1/OpenBMB/ChatDev';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/OpenBMB/ChatDev/main/visualizer/static/figures/reviewer.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/OpenBMB/ChatDev/main/assets/workflow.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/OpenBMB/ChatDev/main/assets/launch.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="chatdev" data-label="ChatDev 虚拟软件公司 (chatdev)">
+              <span class="pick-title">🎮 ChatDev 虚拟软件公司</span>
+            </label>
+            <span class="stars">★ 35k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 C + A</span>
+            <span class="badge dep" title="Python + 大模型 API">Python + 大模型 API</span>
+          </div>
+          <p class="summary">清华团队开源经典项目：将多个 Agent 拟人化为 CEO、CTO、程序员、测试员像素小人，在虚拟公司里协作开发软件。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/OpenBMB/ChatDev" target="_blank" rel="noopener">OpenBMB/ChatDev ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="ai-town" data-name="AI Town 像素小镇沙盒" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://github.com/a16z-infra/ai-town/assets/3489963/a4c91f17-23ed-47ec-8c4e-9f9a8505057d" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/a16z-infra/ai-town/assets/3489963/a4c91f17-23ed-47ec-8c4e-9f9a8505057d" alt="AI Town 像素小镇沙盒" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/a16z-infra/ai-town'){this.src='https://opengraph.githubassets.com/1/a16z-infra/ai-town';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="ai-town" data-label="AI Town 像素小镇沙盒 (ai-town)">
+              <span class="pick-title">🏘️ AI Town 像素小镇沙盒</span>
+            </label>
+            <span class="stars">★ 10.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="TypeScript / Node.js（PixiJS 像素引擎）">TypeScript / Node.js（PixiJS 像素引擎）</span>
+          </div>
+          <p class="summary">a16z 开源的 2D RPG 像素小镇，多个拟人 AI 角色在地图里自由走动、对话与交互，是打造拟人化状态大屏的绝佳框架。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/a16z-infra/ai-town" target="_blank" rel="noopener">a16z-infra/ai-town ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="openhands" data-name="OpenHands (AI ADE)" data-heavy="1" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://assets.openhands.dev/screenshot/automation-preview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://assets.openhands.dev/screenshot/automation-preview.png" alt="OpenHands (AI ADE)" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/All-Hands-AI/OpenHands'){this.src='https://opengraph.githubassets.com/1/All-Hands-AI/OpenHands';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://assets.openhands.dev/screenshot/automation-preview.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/cb6de6f5-ac30-4d04-a76a-b5c259f0c163" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="openhands" data-label="OpenHands (AI ADE) (openhands)">
+              <span class="pick-title">🛠️ OpenHands (AI ADE)</span>
+            </label>
+            <span class="stars">★ 84k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 A + D</span>
+            <span class="badge dep" title="Docker / Python">Docker / Python</span>
+          </div>
+          <p class="summary">原 OpenDevin：开源界标杆级 AI 工程师平台，一屏观看 Agent 思考、终端执行、内置浏览器操作与代码 Diff。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/All-Hands-AI/OpenHands" target="_blank" rel="noopener">All-Hands-AI/OpenHands ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="vibe-kanban" data-name="Vibe Kanban 多 Agent 看板" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/BloopAI/vibe-kanban/main/packages/public/vibe-kanban-screenshot-overview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/BloopAI/vibe-kanban/main/packages/public/vibe-kanban-screenshot-overview.png" alt="Vibe Kanban 多 Agent 看板" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/BloopAI/vibe-kanban'){this.src='https://opengraph.githubassets.com/1/BloopAI/vibe-kanban';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/BloopAI/vibe-kanban/main/packages/public/vibe-kanban-screenshot-overview.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/BloopAI/vibe-kanban/main/packages/public/vibe-kanban-screenshot-workspace.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="vibe-kanban" data-label="Vibe Kanban 多 Agent 看板 (vibe-kanban)">
+              <span class="pick-title">📌 Vibe Kanban 多 Agent 看板</span>
+            </label>
+            <span class="stars">★ 28.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node / Rust（本地 Web 服务，支持 npx vibe-kanban）">Node / Rust（本地 Web 服务，支持 npx vibe-kanban）</span>
+          </div>
+          <p class="summary">像 Trello 看板一样管理多个并发 Coding Agent（Claude Code、Codex、Gemini CLI），任务流转与 Diff 一目了然。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/BloopAI/vibe-kanban" target="_blank" rel="noopener">BloopAI/vibe-kanban ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="paperclip" data-name="Paperclip 组织架构管理台" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/paperclipai/paperclip/1ec33ffd8b597f7e36aac3e2fbb4665b8c42dc3c/doc/assets/four-pillars-light.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/paperclipai/paperclip/1ec33ffd8b597f7e36aac3e2fbb4665b8c42dc3c/doc/assets/four-pillars-light.png" alt="Paperclip 组织架构管理台" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/paperclipai/paperclip'){this.src='https://opengraph.githubassets.com/1/paperclipai/paperclip';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/paperclipai/paperclip/1ec33ffd8b597f7e36aac3e2fbb4665b8c42dc3c/doc/assets/four-pillars-light.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/paperclipai/paperclip/master/ui/public/brands/codex-color.svg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/paperclipai/paperclip/master/ui/public/brands/adapters/cursor.svg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="paperclip" data-label="Paperclip 组织架构管理台 (paperclip)">
+              <span class="pick-title">📎 Paperclip 组织架构管理台</span>
+            </label>
+            <span class="stars">★ 20k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js / Web">Node.js / Web</span>
+          </div>
+          <p class="summary">把所有 AI Agent 当作“一家公司”来治理：设定岗位汇报树、目标工单、Token 成本上限与在线心跳监控。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/paperclipai/paperclip" target="_blank" rel="noopener">paperclipai/paperclip ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="paradev-superset" data-name="Paradev (Superset ADE)" data-heavy="0" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/superset-sh/superset/main/apps/marketing/public/images/readme/agents-working.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/superset-sh/superset/main/apps/marketing/public/images/readme/agents-working.gif" alt="Paradev (Superset ADE)" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/superset-sh/superset'){this.src='https://opengraph.githubassets.com/1/superset-sh/superset';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/superset-sh/superset/main/apps/marketing/public/images/readme/agents-working.gif" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/superset-sh/superset/main/apps/marketing/public/images/readme/agent-monitoring.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/superset-sh/superset/main/apps/marketing/public/images/readme/diff-viewer.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="paradev-superset" data-label="Paradev (Superset ADE) (paradev-superset)">
+              <span class="pick-title">🧩 Paradev (Superset ADE)</span>
+            </label>
+            <span class="stars">★ 11k–15k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js / Git Worktree">Node.js / Git Worktree</span>
+          </div>
+          <p class="summary">专治同时开多个 Claude Code / Codex / OpenCode 互相改乱代码：自动分配独立 Git Worktree，一屏看全部 Agent 状态。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/superset-sh/superset" target="_blank" rel="noopener">superset-sh/superset ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="dify" data-name="Dify Agent 编排平台" data-heavy="1" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/dcd086d1-af0f-471b-ae52-1ad2fa040595" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/dcd086d1-af0f-471b-ae52-1ad2fa040595" alt="Dify Agent 编排平台" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/langgenius/dify'){this.src='https://opengraph.githubassets.com/1/langgenius/dify';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://github.com/user-attachments/assets/dcd086d1-af0f-471b-ae52-1ad2fa040595" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/langgenius/dify/main/images/GitHub_README_if.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="dify" data-label="Dify Agent 编排平台 (dify)">
+              <span class="pick-title">🔮 Dify Agent 编排平台</span>
+            </label>
+            <span class="stars">★ 162k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 A + D</span>
+            <span class="badge dep" title="Docker Compose（较重）">Docker Compose（较重）</span>
+          </div>
+          <p class="summary">GitHub 星标最高的开源 Agent 编排与运营平台：拖拽画布编排多 Agent 工作流、统一管知识库与在线应用状态。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/langgenius/dify" target="_blank" rel="noopener">langgenius/dify ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="langfuse" data-name="Langfuse Agent 监控中心" data-heavy="1" data-built="0" data-demo="0" data-cat="ai-agent">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/8f6995b7-285f-441a-b52f-1331d13ceb45" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/8f6995b7-285f-441a-b52f-1331d13ceb45" alt="Langfuse Agent 监控中心" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/langfuse/langfuse'){this.src='https://opengraph.githubassets.com/1/langfuse/langfuse';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://github.com/user-attachments/assets/8f6995b7-285f-441a-b52f-1331d13ceb45" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/langfuse/langfuse/main/.github/watch-demo.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/0fad3dee-f3ad-423c-9f0d-7ccd0f26cc2d" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="langfuse" data-label="Langfuse Agent 监控中心 (langfuse)">
+              <span class="pick-title">📡 Langfuse Agent 监控中心</span>
+            </label>
+            <span class="stars">★ 38k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 A + D</span>
+            <span class="badge dep" title="Docker / Node.js">Docker / Node.js</span>
+          </div>
+          <p class="summary">实时可视化查看所有接入 AI Agent 的在线活跃度、调用链路 Trace 瀑布图、响应耗时、错误率与 Token 费用。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/langfuse/langfuse" target="_blank" rel="noopener">langfuse/langfuse ↗</a>
+            
+          </div>
+        </div>
+      </article></div>
+    </section>
+
+    <section class="cat-section" data-cat="dev">
+      <div class="cat-head">
+        <h2>编程与开发</h2>
+        <span class="cat-cnt">6 款</span>
+      </div>
+      <div class="grid">
+      <article class="card  " data-id="it-tools" data-name="IT-Tools" data-heavy="0" data-built="0" data-demo="1" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/CorentinTh/it-tools/main/.github/logo-dark.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/CorentinTh/it-tools/main/.github/logo-dark.png" alt="IT-Tools" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/CorentinTh/it-tools'){this.src='https://opengraph.githubassets.com/1/CorentinTh/it-tools';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="it-tools" data-label="IT-Tools (it-tools)">
+              <span class="pick-title">🧰 IT-Tools</span>
+            </label>
+            <span class="stars">★ 41.4k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">集成 80+ 开发者高频小工具（JSON、JWT、Cron、正则、哈希、色值转换、Docker 命令转换），一次装完等于多了 80 个工具。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/CorentinTh/it-tools" target="_blank" rel="noopener">CorentinTh/it-tools ↗</a>
+            <a class="demo-link" href="https://it-tools.tech/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="uptime-kuma" data-name="Uptime Kuma" data-heavy="0" data-built="0" data-demo="0" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://user-images.githubusercontent.com/1336778/212262296-e6205815-ad62-488c-83ec-a5b0d0689f7c.jpg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://user-images.githubusercontent.com/1336778/212262296-e6205815-ad62-488c-83ec-a5b0d0689f7c.jpg" alt="Uptime Kuma" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/louislam/uptime-kuma'){this.src='https://opengraph.githubassets.com/1/louislam/uptime-kuma';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://user-images.githubusercontent.com/1336778/212262296-e6205815-ad62-488c-83ec-a5b0d0689f7c.jpg" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://user-images.githubusercontent.com/1336778/134628766-a3fe0981-0926-4285-ab46-891a21c3e4cb.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/61415d47-c7b6-4a8d-bc7a-14f692697b86" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="uptime-kuma" data-label="Uptime Kuma (uptime-kuma)">
+              <span class="pick-title">📈 Uptime Kuma</span>
+            </label>
+            <span class="stars">★ 95k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js 生态">Node.js 生态</span>
+          </div>
+          <p class="summary">颜值天花板级的网站、API、数据库与个人服务健康监控面板，支持响应延迟曲线与多渠道告警。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/louislam/uptime-kuma" target="_blank" rel="noopener">louislam/uptime-kuma ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="json-crack" data-name="JSON Crack" data-heavy="0" data-built="0" data-demo="1" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/AykutSarac/jsoncrack.com/main/apps/www/public/assets/editor.webp" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/AykutSarac/jsoncrack.com/main/apps/www/public/assets/editor.webp" alt="JSON Crack" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/AykutSarac/jsoncrack.com'){this.src='https://opengraph.githubassets.com/1/AykutSarac/jsoncrack.com';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/AykutSarac/jsoncrack.com/main/apps/www/public/assets/editor.webp" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://hackernews-badge.vercel.app/api?id=32626873" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/AykutSarac/jsoncrack.com/main/apps/www/public/assets/192.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="json-crack" data-label="JSON Crack (json-crack)">
+              <span class="pick-title">🕸️ JSON Crack</span>
+            </label>
+            <span class="stars">★ 44.6k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端（Next.js 静态导出）">纯前端（Next.js 静态导出）</span>
+          </div>
+          <p class="summary">将嵌套极深的 JSON / YAML / XML / CSV 实时可视化成可缩放、可搜索的交互式关系图谱，支持导出高清图。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/AykutSarac/jsoncrack.com" target="_blank" rel="noopener">AykutSarac/jsoncrack.com ↗</a>
+            <a class="demo-link" href="https://jsoncrack.com/editor" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="cyberchef" data-name="CyberChef 数据瑞士军刀" data-heavy="0" data-built="0" data-demo="1" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/gchq/CyberChef" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/gchq/CyberChef" alt="CyberChef 数据瑞士军刀" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/gchq/CyberChef'){this.src='https://opengraph.githubassets.com/1/gchq/CyberChef';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="cyberchef" data-label="CyberChef 数据瑞士军刀 (cyberchef)">
+              <span class="pick-title">🔐 CyberChef 数据瑞士军刀</span>
+            </label>
+            <span class="stars">★ 36k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B</span>
+            <span class="badge dep" title="纯前端单包，零外部依赖">纯前端单包，零外部依赖</span>
+          </div>
+          <p class="summary">英国 GCHQ 开源的“数据与编码瑞士军刀”，300+ 操作拖拽成处理流水线（Base64/AES/正则/哈希/JWT/图片元数据）。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/gchq/CyberChef" target="_blank" rel="noopener">gchq/CyberChef ↗</a>
+            <a class="demo-link" href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="n8n" data-name="n8n 自动化中枢" data-heavy="1" data-built="0" data-demo="0" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/n8n-io/n8n/master/assets/n8n-screenshot-readme.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/n8n-io/n8n/master/assets/n8n-screenshot-readme.png" alt="n8n 自动化中枢" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/n8n-io/n8n'){this.src='https://opengraph.githubassets.com/1/n8n-io/n8n';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="n8n" data-label="n8n 自动化中枢 (n8n)">
+              <span class="pick-title">⚡ n8n 自动化中枢</span>
+            </label>
+            <span class="stars">★ 213k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js（npx n8n 一键启动）">Node.js（npx n8n 一键启动）</span>
+          </div>
+          <p class="summary">开源自动化工作流中枢，可视化串联飞书、钉钉、企微、Notion 与邮箱等 400+ 软件，与工作台双向联动。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/n8n-io/n8n" target="_blank" rel="noopener">n8n-io/n8n ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="apprise" data-name="Apprise 全渠道消息推送桥" data-heavy="0" data-built="0" data-demo="0" data-cat="dev">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/caronc/apprise/master/Apprise-overview.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/caronc/apprise/master/Apprise-overview.png" alt="Apprise 全渠道消息推送桥" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/caronc/apprise'){this.src='https://opengraph.githubassets.com/1/caronc/apprise';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/caronc/apprise/master/Apprise-overview.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/caronc/apprise/master/apprise/assets/themes/default/apprise-logo.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="apprise" data-label="Apprise 全渠道消息推送桥 (apprise)">
+              <span class="pick-title">📣 Apprise 全渠道消息推送桥</span>
+            </label>
+            <span class="stars">★ 13.3k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="Python CLI（pip install apprise）">Python CLI（pip install apprise）</span>
+          </div>
+          <p class="summary">工作台的通用“反向通知推送桥”：耗时任务跑完后，自动把结果推送到你的微信、飞书、钉钉或手机通知栏。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/caronc/apprise" target="_blank" rel="noopener">caronc/apprise ↗</a>
+            
+          </div>
+        </div>
+      </article></div>
+    </section>
+
+    <section class="cat-section" data-cat="office">
+      <div class="cat-head">
+        <h2>办公与学习</h2>
+        <span class="cat-cnt">18 款</span>
+      </div>
+      <div class="grid">
+      <article class="card  " data-id="excalidraw" data-name="Excalidraw" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/excalidraw/excalidraw/master/.github/assets/banner-light.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/excalidraw/excalidraw/master/.github/assets/banner-light.png" alt="Excalidraw" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/excalidraw/excalidraw'){this.src='https://opengraph.githubassets.com/1/excalidraw/excalidraw';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="excalidraw" data-label="Excalidraw (excalidraw)">
+              <span class="pick-title">✏️ Excalidraw</span>
+            </label>
+            <span class="stars">★ 133k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">手绘风格无限画布白板，画系统架构图、产品草图与流程图体验极佳，颜值与口碑双满分。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/excalidraw/excalidraw" target="_blank" rel="noopener">excalidraw/excalidraw ↗</a>
+            <a class="demo-link" href="https://excalidraw.com/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="bentopdf" data-name="BentoPDF" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/alam00000/bentopdf/main/public/images/bentopdf-tools.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/alam00000/bentopdf/main/public/images/bentopdf-tools.png" alt="BentoPDF" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/alam00000/bentopdf'){this.src='https://opengraph.githubassets.com/1/alam00000/bentopdf';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="bentopdf" data-label="BentoPDF (bentopdf)">
+              <span class="pick-title">📄 BentoPDF</span>
+            </label>
+            <span class="stars">★ 16.6k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端 WASM，零后端">纯前端 WASM，零后端</span>
+          </div>
+          <p class="summary">隐私优先的纯本地 PDF 全能工具箱（合并、拆分、压缩、旋转、加水印、转图片），无上传风险、无付费墙。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/alam00000/bentopdf" target="_blank" rel="noopener">alam00000/bentopdf ↗</a>
+            <a class="demo-link" href="https://bentopdf.com/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="memos" data-name="Memos" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-light.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-light.png" alt="Memos" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/usememos/memos'){this.src='https://opengraph.githubassets.com/1/usememos/memos';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="memos" data-label="Memos (memos)">
+              <span class="pick-title">📝 Memos</span>
+            </label>
+            <span class="stars">★ 64k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Go 单文件二进制">Go 单文件二进制</span>
+          </div>
+          <p class="summary">极简高颜值碎片笔记与知识卡片库，支持 Markdown、标签、图片与全文检索，数据落盘 SQLite 本地文件。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/usememos/memos" target="_blank" rel="noopener">usememos/memos ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="squoosh" data-name="Squoosh" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/GoogleChromeLabs/squoosh" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/GoogleChromeLabs/squoosh" alt="Squoosh" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/GoogleChromeLabs/squoosh'){this.src='https://opengraph.githubassets.com/1/GoogleChromeLabs/squoosh';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="squoosh" data-label="Squoosh (squoosh)">
+              <span class="pick-title">🖼️ Squoosh</span>
+            </label>
+            <span class="stars">★ 26.3k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端 WASM，零外部依赖">纯前端 WASM，零外部依赖</span>
+          </div>
+          <p class="summary">Google 开源离线图片极限压缩与格式转换（WebP/AVIF/MozJPEG），左右滑动实时对比画质与体积。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/GoogleChromeLabs/squoosh" target="_blank" rel="noopener">GoogleChromeLabs/squoosh ↗</a>
+            <a class="demo-link" href="https://squoosh.app/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="mind-map" data-name="思绪思维导图" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/wanglin2/mind-map/main/assets/client/client1.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/wanglin2/mind-map/main/assets/client/client1.png" alt="思绪思维导图" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/wanglin2/mind-map'){this.src='https://opengraph.githubassets.com/1/wanglin2/mind-map';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/wanglin2/mind-map/main/assets/client/client1.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/wanglin2/mind-map/main/assets/client/client2.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/wanglin2/mind-map/main/assets/client/client3.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="mind-map" data-label="思绪思维导图 (mind-map)">
+              <span class="pick-title">🧠 思绪思维导图</span>
+            </label>
+            <span class="stars">★ 13.2k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">国产高星中文原生 Web 思维导图，支持逻辑图、鱼骨图、组织架构与时间轴，导入导出 XMind/Markdown/PNG。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/wanglin2/mind-map" target="_blank" rel="noopener">wanglin2/mind-map ↗</a>
+            <a class="demo-link" href="https://wanglin2.github.io/mind-map/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="qwerty-learner" data-name="Qwerty Learner" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/RealKai42/qwerty-learner/master/docs/Screenshot.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/RealKai42/qwerty-learner/master/docs/Screenshot.png" alt="Qwerty Learner" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/RealKai42/qwerty-learner'){this.src='https://opengraph.githubassets.com/1/RealKai42/qwerty-learner';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/RealKai42/qwerty-learner/master/docs/Screenshot.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/Realkai42/qwerty-learner/master/docs/coder.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/Realkai42/qwerty-learner/master/docs/phonetic.jpeg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="qwerty-learner" data-label="Qwerty Learner (qwerty-learner)">
+              <span class="pick-title">⌨️ Qwerty Learner</span>
+            </label>
+            <span class="stars">★ 23k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">为键盘工作者打造的打字背单词神器，内置四六级、考研、雅思、托福及程序员专用词库，带发音与机械键盘音效。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/RealKai42/qwerty-learner" target="_blank" rel="noopener">RealKai42/qwerty-learner ↗</a>
+            <a class="demo-link" href="https://qwerty.kaiyi.cool/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="yt-dlp" data-name="yt-dlp 全网视频下载" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/yt-dlp/yt-dlp" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/yt-dlp/yt-dlp" alt="yt-dlp 全网视频下载" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/yt-dlp/yt-dlp'){this.src='https://opengraph.githubassets.com/1/yt-dlp/yt-dlp';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="yt-dlp" data-label="yt-dlp 全网视频下载 (yt-dlp)">
+              <span class="pick-title">🎬 yt-dlp 全网视频下载</span>
+            </label>
+            <span class="stars">★ 213k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="依赖 yt-dlp（可选 ffmpeg 合并高清流）">依赖 yt-dlp（可选 ffmpeg 合并高清流）</span>
+          </div>
+          <p class="summary">开源界公认最强的全网视频/音频/字幕下载器，支持 B 站、YouTube 等上千网站，彻底告别广告下载站。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp/yt-dlp ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="markitdown" data-name="MarkItDown 文档转 MD" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/microsoft/markitdown" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/microsoft/markitdown" alt="MarkItDown 文档转 MD" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/microsoft/markitdown'){this.src='https://opengraph.githubassets.com/1/microsoft/markitdown';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="markitdown" data-label="MarkItDown 文档转 MD (markitdown)">
+              <span class="pick-title">📑 MarkItDown 文档转 MD</span>
+            </label>
+            <span class="stars">★ 199k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="依赖 Python（pip install markitdown）">依赖 Python（pip install markitdown）</span>
+          </div>
+          <p class="summary">微软现象级开源工具：把 PDF、Word、PPT、Excel、HTML、音频一键转换为干净的 Markdown。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener">microsoft/markitdown ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card is-heavy " data-id="stirling-pdf" data-name="Stirling-PDF" data-heavy="1" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/images/home-light.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/images/home-light.png" alt="Stirling-PDF" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/Stirling-Tools/Stirling-PDF'){this.src='https://opengraph.githubassets.com/1/Stirling-Tools/Stirling-PDF';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="stirling-pdf" data-label="Stirling-PDF (stirling-pdf)">
+              <span class="pick-title">🔧 Stirling-PDF</span>
+            </label>
+            <span class="stars">★ 96k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge heavy">重型 · 建议留给 AI 按需拉取</span>
+            <span class="badge">形态 C / D</span>
+            <span class="badge dep" title="依赖 Java 或 Docker（较重）">依赖 Java 或 Docker（较重）</span>
+          </div>
+          <p class="summary">重度本地 PDF 瑞士军刀，包含 50+ 专业操作：扫描件 OCR 识别、手写签名、去密码、红涂抹脱敏与 Office 互转。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/Stirling-Tools/Stirling-PDF" target="_blank" rel="noopener">Stirling-Tools/Stirling-PDF ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="reactive-resume" data-name="Reactive Resume" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/reactive-resume/reactive-resume/main/docs/images/getting-started/editor-overview.webp" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/reactive-resume/reactive-resume/main/docs/images/getting-started/editor-overview.webp" alt="Reactive Resume" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/reactive-resume/reactive-resume'){this.src='https://opengraph.githubassets.com/1/reactive-resume/reactive-resume';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/reactive-resume/reactive-resume/main/docs/images/getting-started/editor-overview.webp" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/reactive-resume/reactive-resume/main/apps/web/public/templates/jpg/azurill.jpg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/reactive-resume/reactive-resume/main/apps/web/public/templates/jpg/bronzor.jpg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="reactive-resume" data-label="Reactive Resume (reactive-resume)">
+              <span class="pick-title">📋 Reactive Resume</span>
+            </label>
+            <span class="stars">★ 46.4k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 C / D</span>
+            <span class="badge dep" title="完整部署需 Docker/Node+DB；也可直接内嵌在线版">完整部署需 Docker/Node+DB；也可直接内嵌在线版</span>
+          </div>
+          <p class="summary">GitHub 公认颜值最高的开源简历制作器：拖拽排版、数十款现代模板、多语言与高清 PDF 导出。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/reactive-resume/reactive-resume" target="_blank" rel="noopener">reactive-resume/reactive-resume ↗</a>
+            <a class="demo-link" href="https://rxresu.me/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="doocs-md" data-name="Doocs/md 微信排版" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/md/images/demo1.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/md/images/demo1.gif" alt="Doocs/md 微信排版" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/doocs/md'){this.src='https://opengraph.githubassets.com/1/doocs/md';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/md/images/demo1.gif" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/md/images/demo2.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/md/images/demo3.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="doocs-md" data-label="Doocs/md 微信排版 (doocs-md)">
+              <span class="pick-title">✍️ Doocs/md 微信排版</span>
+            </label>
+            <span class="stars">★ 14k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">高颜值微信 Markdown 排版编辑器，支持自定义 CSS、代码高亮、数学公式、Mermaid 图表与一键带样式复制。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/doocs/md" target="_blank" rel="noopener">doocs/md ↗</a>
+            <a class="demo-link" href="https://md.doocs.org/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="koodo-reader" data-name="Koodo Reader" data-heavy="0" data-built="0" data-demo="1" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://dl.koodoreader.com/screenshots/7.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://dl.koodoreader.com/screenshots/7.png" alt="Koodo Reader" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/koodo-reader/koodo-reader'){this.src='https://opengraph.githubassets.com/1/koodo-reader/koodo-reader';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://dl.koodoreader.com/screenshots/7.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://dl.koodoreader.com/screenshots/8.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://dl.koodoreader.com/screenshots/1.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="koodo-reader" data-label="Koodo Reader (koodo-reader)">
+              <span class="pick-title">📚 Koodo Reader</span>
+            </label>
+            <span class="stars">★ 22.1k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端 Web 版零外部依赖">纯前端 Web 版零外部依赖</span>
+          </div>
+          <p class="summary">全格式开源电子书阅读器（EPUB/PDF/MOBI/AZW3/FB2/TXT），支持双页阅读、划线批注、听书与护眼模式。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/koodo-reader/koodo-reader" target="_blank" rel="noopener">koodo-reader/koodo-reader ↗</a>
+            <a class="demo-link" href="https://web.koodoreader.com/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="whisper-cpp" data-name="Whisper.cpp 离线转写" data-heavy="0" data-built="1" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://user-images.githubusercontent.com/1991296/235238348-05d0f6a4-da44-4900-a1de-d0707e75b763.jpeg" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://user-images.githubusercontent.com/1991296/235238348-05d0f6a4-da44-4900-a1de-d0707e75b763.jpeg" alt="Whisper.cpp 离线转写" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/ggml-org/whisper.cpp'){this.src='https://opengraph.githubassets.com/1/ggml-org/whisper.cpp';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://user-images.githubusercontent.com/1991296/235238348-05d0f6a4-da44-4900-a1de-d0707e75b763.jpeg" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://user-images.githubusercontent.com/1991296/197356445-311c8643-9397-4e5e-b46e-0b4b4daa2530.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="whisper-cpp" data-label="Whisper.cpp 离线转写 (whisper-cpp)">
+              <span class="pick-title">🎙️ Whisper.cpp 离线转写</span>
+            </label>
+            <span class="stars">★ 55.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="开箱即用（已内置 whisper-cli 与 ggml-tiny 多语言模型）">开箱即用（已内置 whisper-cli 与 ggml-tiny 多语言模型）</span>
+          </div>
+          <p class="summary">纯 C/C++ 离线语音转文字引擎，把会议录音、课堂录像一键转成逐字稿或 .srt 字幕，无需联网不花 API 费。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">ggml-org/whisper.cpp ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="slidev" data-name="Slidev 演示幻灯片" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/slidevjs/slidev" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/slidevjs/slidev" alt="Slidev 演示幻灯片" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/slidevjs/slidev'){this.src='https://opengraph.githubassets.com/1/slidevjs/slidev';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="slidev" data-label="Slidev 演示幻灯片 (slidev)">
+              <span class="pick-title">📽️ Slidev 演示幻灯片</span>
+            </label>
+            <span class="stars">★ 48k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A + C</span>
+            <span class="badge dep" title="Node.js">Node.js</span>
+          </div>
+          <p class="summary">用 Markdown 写高颜值可交互技术 PPT（代码高亮动画、内置绘图、演讲者备注、导出 PDF/PPTX），答辩神器。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/slidevjs/slidev" target="_blank" rel="noopener">slidevjs/slidev ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="pandoc" data-name="Pandoc 万能文档转换" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/jgm/pandoc" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/jgm/pandoc" alt="Pandoc 万能文档转换" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/jgm/pandoc'){this.src='https://opengraph.githubassets.com/1/jgm/pandoc';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="pandoc" data-label="Pandoc 万能文档转换 (pandoc)">
+              <span class="pick-title">🔄 Pandoc 万能文档转换</span>
+            </label>
+            <span class="stars">★ 47.2k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="单文件二进制 pandoc">单文件二进制 pandoc</span>
+          </div>
+          <p class="summary">学术与工程界通用的文档格式万能转换器（Markdown ↔ Word .docx / PDF / HTML / LaTeX / EPUB）。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/jgm/pandoc" target="_blank" rel="noopener">jgm/pandoc ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="singlefile" data-name="SingleFile 网页离线剪藏" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/gildas-lormeau/SingleFile" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/gildas-lormeau/SingleFile" alt="SingleFile 网页离线剪藏" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/gildas-lormeau/SingleFile'){this.src='https://opengraph.githubassets.com/1/gildas-lormeau/SingleFile';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="singlefile" data-label="SingleFile 网页离线剪藏 (singlefile)">
+              <span class="pick-title">🗂️ SingleFile 网页离线剪藏</span>
+            </label>
+            <span class="stars">★ 23k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A + B</span>
+            <span class="badge dep" title="浏览器扩展 + CLI（single-file-cli）">浏览器扩展 + CLI（single-file-cli）</span>
+          </div>
+          <p class="summary">把浏览器或 App 网页（公众号、小红书、携程攻略、机酒订单）一键完整压成单个离线 HTML 归档进工作台。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/gildas-lormeau/SingleFile" target="_blank" rel="noopener">gildas-lormeau/SingleFile ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="douk-downloader" data-name="DouK-Downloader 抖音归档" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/JoeanAmier/TikTokDownloader/master/docs/screenshot/终端交互模式截图CN1.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/JoeanAmier/TikTokDownloader/master/docs/screenshot/终端交互模式截图CN1.png" alt="DouK-Downloader 抖音归档" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/JoeanAmier/TikTokDownloader'){this.src='https://opengraph.githubassets.com/1/JoeanAmier/TikTokDownloader';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/JoeanAmier/TikTokDownloader/master/docs/screenshot/终端交互模式截图CN1.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/JoeanAmier/TikTokDownloader/master/docs/screenshot/终端交互模式截图CN2.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/JoeanAmier/TikTokDownloader/master/docs/screenshot/终端交互模式截图CN3.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="douk-downloader" data-label="DouK-Downloader 抖音归档 (douk-downloader)">
+              <span class="pick-title">🎞️ DouK-Downloader 抖音归档</span>
+            </label>
+            <span class="stars">★ 17.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 A / C</span>
+            <span class="badge dep" title="Python">Python</span>
+          </div>
+          <p class="summary">原 TikTokDownloader：把抖音/TikTok 分享链接或个人收藏夹无水印视频、文案与封面批量归档到本机素材库。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/JoeanAmier/TikTokDownloader" target="_blank" rel="noopener">JoeanAmier/TikTokDownloader ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="bilinote" data-name="BiliNote 视频转图文笔记" data-heavy="0" data-built="0" data-demo="0" data-cat="office">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/JefferyHcool/BiliNote/master/doc/image1.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/JefferyHcool/BiliNote/master/doc/image1.png" alt="BiliNote 视频转图文笔记" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/JefferyHcool/BiliNote'){this.src='https://opengraph.githubassets.com/1/JefferyHcool/BiliNote';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/JefferyHcool/BiliNote/master/doc/image1.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/JefferyHcool/BiliNote/master/doc/image3.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/JefferyHcool/BiliNote/master/doc/image.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="bilinote" data-label="BiliNote 视频转图文笔记 (bilinote)">
+              <span class="pick-title">📓 BiliNote 视频转图文笔记</span>
+            </label>
+            <span class="stars">★ 7.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Python + 前端 + FFmpeg">Python + 前端 + FFmpeg</span>
+          </div>
+          <p class="summary">粘贴 B站/抖音/YouTube 视频链接，AI 自动提取音视频并生成带时间戳与关键帧截图的 Markdown 图文笔记。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/JefferyHcool/BiliNote" target="_blank" rel="noopener">JefferyHcool/BiliNote ↗</a>
+            
+          </div>
+        </div>
+      </article></div>
+    </section>
+
+    <section class="cat-section" data-cat="life">
+      <div class="cat-head">
+        <h2>生活与效率</h2>
+        <span class="cat-cnt">13 款</span>
+      </div>
+      <div class="grid">
+      <article class="card  " data-id="pairdrop" data-name="PairDrop" data-heavy="0" data-built="0" data-demo="1" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/schlagmichdoch/PairDrop/master/docs/pairdrop_screenshot_mobile.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/schlagmichdoch/PairDrop/master/docs/pairdrop_screenshot_mobile.gif" alt="PairDrop" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/schlagmichdoch/PairDrop'){this.src='https://opengraph.githubassets.com/1/schlagmichdoch/PairDrop';}">
+          </a>
+          
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="pairdrop" data-label="PairDrop (pairdrop)">
+              <span class="pick-title">📡 PairDrop</span>
+            </label>
+            <span class="stars">★ 12k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="仅需 Node.js（可复用宿主内置 Node）">仅需 Node.js（可复用宿主内置 Node）</span>
+          </div>
+          <p class="summary">局域网跨设备（iOS/Android/Mac/Win）隔空投送文件，支持配对码与扫码互联，原图无损不压缩。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/schlagmichdoch/PairDrop" target="_blank" rel="noopener">schlagmichdoch/PairDrop ↗</a>
+            <a class="demo-link" href="https://pairdrop.net/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="glance" data-name="Glance" data-heavy="0" data-built="0" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/glanceapp/glance/main/docs/images/readme-main-image.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/glanceapp/glance/main/docs/images/readme-main-image.png" alt="Glance" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/glanceapp/glance'){this.src='https://opengraph.githubassets.com/1/glanceapp/glance';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/glanceapp/glance/main/docs/images/readme-main-image.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/glanceapp/glance/main/docs/images/mobile-preview.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/glanceapp/glance/main/docs/images/themes-example.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="glance" data-label="Glance (glance)">
+              <span class="pick-title">🗞️ Glance</span>
+            </label>
+            <span class="stars">★ 38.5k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Go 单文件二进制">Go 单文件二进制</span>
+          </div>
+          <p class="summary">极简高颜值个人每日聚合看板：一屏查看天气、RSS、HackerNews、GitHub 动态、日程与书签。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/glanceapp/glance" target="_blank" rel="noopener">glanceapp/glance ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="actual-budget" data-name="Actual Budget" data-heavy="0" data-built="0" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/actualbudget/actual/master/demo.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/actualbudget/actual/master/demo.png" alt="Actual Budget" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/actualbudget/actual'){this.src='https://opengraph.githubassets.com/1/actualbudget/actual';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/actualbudget/actual/master/demo.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://hosted.weblate.org/widget/actualbudget/actual/287x66-grey.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://depot.dev/badges/built-with-depot.svg" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="actual-budget" data-label="Actual Budget (actual-budget)">
+              <span class="pick-title">💰 Actual Budget</span>
+            </label>
+            <span class="stars">★ 31k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js">Node.js</span>
+          </div>
+          <p class="summary">本地优先的开源个人记账与信封预算管理工具，支持账单 CSV 导入、分类规则、月度报表与净资产追踪。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/actualbudget/actual" target="_blank" rel="noopener">actualbudget/actual ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="changedetection" data-name="changedetection.io" data-heavy="0" data-built="0" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/dgtlmoon/changedetection.io/master/docs/json-filter-field-example.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/dgtlmoon/changedetection.io/master/docs/json-filter-field-example.png" alt="changedetection.io" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/dgtlmoon/changedetection.io'){this.src='https://opengraph.githubassets.com/1/dgtlmoon/changedetection.io';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/dgtlmoon/changedetection.io/master/docs/json-filter-field-example.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/dgtlmoon/changedetection.io/master/docs/json-diff-example.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/dgtlmoon/changedetection.io/master/docs/screenshot.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="changedetection" data-label="changedetection.io (changedetection)">
+              <span class="pick-title">🔔 changedetection.io</span>
+            </label>
+            <span class="stars">★ 35.6k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="依赖 Python">依赖 Python</span>
+          </div>
+          <p class="summary">网页内容与价格变动监控助手：自动盯商品降价、教务/考试官网通知、余票或补货，变化立刻标红 Diff 提醒。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/dgtlmoon/changedetection.io" target="_blank" rel="noopener">dgtlmoon/changedetection.io ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="czkawka" data-name="Czkawka 磁盘清理" data-heavy="0" data-built="1" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/3cc7ec6a-3d6a-42cb-9d33-4b0f0c547af6" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/3cc7ec6a-3d6a-42cb-9d33-4b0f0c547af6" alt="Czkawka 磁盘清理" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/qarmin/czkawka'){this.src='https://opengraph.githubassets.com/1/qarmin/czkawka';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://github.com/user-attachments/assets/3cc7ec6a-3d6a-42cb-9d33-4b0f0c547af6" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/b0409515-1bec-4e13-8fac-7bdfa15f5848" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://user-images.githubusercontent.com/41945903/102616149-66490400-4137-11eb-9cd6-813b2b070834.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="czkawka" data-label="Czkawka 磁盘清理 (czkawka)">
+              <span class="pick-title">🧹 Czkawka 磁盘清理</span>
+            </label>
+            <span class="stars">★ 35.8k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 A</span>
+            <span class="badge dep" title="开箱即用（已内置 czkawka_cli 12.0.2 原生二进制）">开箱即用（已内置 czkawka_cli 12.0.2 原生二进制）</span>
+          </div>
+          <p class="summary">Rust 打造的极速磁盘清理神器：找出电脑里重复文件、视觉相似照片、超大文件、空目录与损坏图片。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/qarmin/czkawka" target="_blank" rel="noopener">qarmin/czkawka ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="newsnow" data-name="NewsNow 实时热榜" data-heavy="0" data-built="0" data-demo="1" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://testmnbbs.oss-cn-zhangjiakou.aliyuncs.com/pic/20250328172146_rec_.gif?x-oss-process=base_webp" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://testmnbbs.oss-cn-zhangjiakou.aliyuncs.com/pic/20250328172146_rec_.gif?x-oss-process=base_webp" alt="NewsNow 实时热榜" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/newsnext/newsnow'){this.src='https://opengraph.githubassets.com/1/newsnext/newsnow';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://testmnbbs.oss-cn-zhangjiakou.aliyuncs.com/pic/20250328172146_rec_.gif?x-oss-process=base_webp" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/newsnext/newsnow/main/screenshots/reward.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/newsnext/newsnow/main/public/og-image.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="newsnow" data-label="NewsNow 实时热榜 (newsnow)">
+              <span class="pick-title">🔥 NewsNow 实时热榜</span>
+            </label>
+            <span class="stars">★ 22.7k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 C / D</span>
+            <span class="badge dep" title="Node.js（也可直接内嵌官方在线版）">Node.js（也可直接内嵌官方在线版）</span>
+          </div>
+          <p class="summary">设计极度克制优雅的全网实时热榜聚合器（知乎、微博、GitHub Trending、HN、36Kr、V2EX 等）。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/newsnext/newsnow" target="_blank" rel="noopener">newsnext/newsnow ↗</a>
+            <a class="demo-link" href="https://newsnow.busiyi.world/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="moodist" data-name="Moodist 专注白噪音" data-heavy="0" data-built="0" data-demo="1" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://opengraph.githubassets.com/1/remvze/moodist" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://opengraph.githubassets.com/1/remvze/moodist" alt="Moodist 专注白噪音" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/remvze/moodist'){this.src='https://opengraph.githubassets.com/1/remvze/moodist';}">
+          </a>
+          <span class="shot-note">README 无直接截图，展示仓库卡片</span>
+          
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="moodist" data-label="Moodist 专注白噪音 (moodist)">
+              <span class="pick-title">🌧️ Moodist 专注白噪音</span>
+            </label>
+            <span class="stars">★ 4k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B</span>
+            <span class="badge dep" title="纯前端，零外部依赖">纯前端，零外部依赖</span>
+          </div>
+          <p class="summary">治愈系开源白噪音与专注环境音混音台：雨声、雷声、森林、咖啡馆、打字机等 70+ 声音自由混音，内置番茄钟。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/remvze/moodist" target="_blank" rel="noopener">remvze/moodist ↗</a>
+            <a class="demo-link" href="https://moodist.mvze.net/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="yesplaymusic" data-name="YesPlayMusic" data-heavy="0" data-built="1" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/qier222/YesPlayMusic/main/docs/screenshots/en/library_bcb62.webp" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/qier222/YesPlayMusic/main/docs/screenshots/en/library_bcb62.webp" alt="YesPlayMusic" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/qier222/YesPlayMusic'){this.src='https://opengraph.githubassets.com/1/qier222/YesPlayMusic';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/qier222/YesPlayMusic/main/docs/screenshots/en/library_bcb62.webp" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/qier222/YesPlayMusic/main/docs/screenshots/en/coverflow_1d44c.webp" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/qier222/YesPlayMusic/main/docs/screenshots/en/album_e416f.webp" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="yesplaymusic" data-label="YesPlayMusic (yesplaymusic)">
+              <span class="pick-title">🎵 YesPlayMusic</span>
+            </label>
+            <span class="stars">★ 33k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="开箱即用（已内置 YesPlayMusic 3.1.1 原生应用包）">开箱即用（已内置 YesPlayMusic 3.1.1 原生应用包）</span>
+          </div>
+          <p class="summary">GitHub 极高人气的苹果风高颜值音乐播放器，流畅歌词滚动、毛玻璃视觉与歌单同步，带来生活陪伴感。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/qier222/YesPlayMusic" target="_blank" rel="noopener">qier222/YesPlayMusic ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="super-productivity" data-name="Super Productivity" data-heavy="0" data-built="0" data-demo="1" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/johannesjo/super-productivity/master/docs/screens/reel.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/johannesjo/super-productivity/master/docs/screens/reel.gif" alt="Super Productivity" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/johannesjo/super-productivity'){this.src='https://opengraph.githubassets.com/1/johannesjo/super-productivity';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/johannesjo/super-productivity/master/docs/screens/reel.gif" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/johannesjo/super-productivity/master/docs/screens/get-it-on-github.webp" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/johannesjo/super-productivity/master/docs/screens/blacksmith-powered-wob.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="super-productivity" data-label="Super Productivity (super-productivity)">
+              <span class="pick-title">✅ Super Productivity</span>
+            </label>
+            <span class="stars">★ 24k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge demo">🌐 原在线版 · 纯前端主力候选</span>
+            <span class="badge">形态 B / C</span>
+            <span class="badge dep" title="纯前端 Web 构建">纯前端 Web 构建</span>
+          </div>
+          <p class="summary">集待办清单、番茄钟、专注时间追踪、每日复盘与久坐休息提醒于一体的本地优先生产力工具。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/johannesjo/super-productivity" target="_blank" rel="noopener">johannesjo/super-productivity ↗</a>
+            <a class="demo-link" href="https://app.super-productivity.com/" target="_blank" rel="noopener">在线版 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="wallos" data-name="Wallos 订阅账单管家" data-heavy="0" data-built="1" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/ellite/Wallos/main/screenshots/wallos-subscriptions-light.png" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/ellite/Wallos/main/screenshots/wallos-subscriptions-light.png" alt="Wallos 订阅账单管家" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/ellite/Wallos'){this.src='https://opengraph.githubassets.com/1/ellite/Wallos';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/ellite/Wallos/main/screenshots/wallos-subscriptions-light.png" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/ellite/Wallos/main/screenshots/wallos-subscriptions-dark.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/ellite/Wallos/main/screenshots/wallos-subscriptions-popup.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="wallos" data-label="Wallos 订阅账单管家 (wallos)">
+              <span class="pick-title">💳 Wallos 订阅账单管家</span>
+            </label>
+            <span class="stars">★ 8.9k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="开箱即用（已内置 Wallos 5.13.1 与独立 PHP 运行时）">开箱即用（已内置 Wallos 5.13.1 与独立 PHP 运行时）</span>
+          </div>
+          <p class="summary">专治“忘记关自动续费”的个人订阅管家：统一管理视频会员、AI 订阅、云盘与服务器账单，自动换算汇率提醒。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/ellite/Wallos" target="_blank" rel="noopener">ellite/Wallos ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="rsshub" data-name="RSSHub 万物订阅桥" data-heavy="0" data-built="0" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://github.com/user-attachments/assets/68c66528-8c79-4a8a-8e43-ade7d936ab80" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://github.com/user-attachments/assets/68c66528-8c79-4a8a-8e43-ade7d936ab80" alt="RSSHub 万物订阅桥" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/DIYgod/RSSHub'){this.src='https://opengraph.githubassets.com/1/DIYgod/RSSHub';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://github.com/user-attachments/assets/68c66528-8c79-4a8a-8e43-ade7d936ab80" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://github.com/user-attachments/assets/23b68f68-959c-4176-aa6c-ff3b2e4ebfdf" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://i.imgur.com/7Ph27Fq.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="rsshub" data-label="RSSHub 万物订阅桥 (rsshub)">
+              <span class="pick-title">📶 RSSHub 万物订阅桥</span>
+            </label>
+            <span class="stars">★ 47.6k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Node.js / Docker">Node.js / Docker</span>
+          </div>
+          <p class="summary">将分散在小红书、B站、微博、知乎、抖音与公众号里的关注博主、热榜与折扣统一转成标准订阅源导入工作台。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/DIYgod/RSSHub" target="_blank" rel="noopener">DIYgod/RSSHub ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  " data-id="xiaohongshu-mcp" data-name="xiaohongshu-mcp 小红书联动" data-heavy="0" data-built="0" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://raw.githubusercontent.com/xpzouying/xiaohongshu-mcp/main/assets/check_login.gif" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://raw.githubusercontent.com/xpzouying/xiaohongshu-mcp/main/assets/check_login.gif" alt="xiaohongshu-mcp 小红书联动" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/xpzouying/xiaohongshu-mcp'){this.src='https://opengraph.githubassets.com/1/xpzouying/xiaohongshu-mcp';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://raw.githubusercontent.com/xpzouying/xiaohongshu-mcp/main/assets/check_login.gif" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/xpzouying/xiaohongshu-mcp/main/assets/inspect_mcp_publish.gif" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/xpzouying/xiaohongshu-mcp/main/assets/vscode_search_demo.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="xiaohongshu-mcp" data-label="xiaohongshu-mcp 小红书联动 (xiaohongshu-mcp)">
+              <span class="pick-title">📕 xiaohongshu-mcp 小红书联动</span>
+            </label>
+            <span class="stars">★ 17.5k</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge candidate">可评估 · 候选本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="Go 单二进制 / 浏览器内核">Go 单二进制 / 浏览器内核</span>
+          </div>
+          <p class="summary">小红书双向联动服务：按关键词拉取旅游攻略/探店笔记导出本地，也能把工作台创作好的图文同步发布。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/xpzouying/xiaohongshu-mcp" target="_blank" rel="noopener">xpzouying/xiaohongshu-mcp ↗</a>
+            
+          </div>
+        </div>
+      </article>
+
+      <article class="card  is-built" data-id="ezbookkeeping" data-name="ezBookkeeping 账单导入记账" data-heavy="0" data-built="1" data-demo="0" data-cat="life">
+        <div class="shot-wrap">
+          <a href="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=ded5af09da574ec1811ddb154f1b2093&amp;claim_uid=LT7EZxeBukCnh0K" target="_blank" rel="noopener" class="shot-link" title="点击查看大图">
+            <img class="shot-main" src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=ded5af09da574ec1811ddb154f1b2093&amp;claim_uid=LT7EZxeBukCnh0K" alt="ezBookkeeping 账单导入记账" loading="lazy"
+                 onerror="if(this.src!=='https://opengraph.githubassets.com/1/mayswind/ezbookkeeping'){this.src='https://opengraph.githubassets.com/1/mayswind/ezbookkeeping';}">
+          </a>
+          
+          <div class="thumbs"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=ded5af09da574ec1811ddb154f1b2093&amp;claim_uid=LT7EZxeBukCnh0K" alt="" class="active" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/wiki/mayswind/ezbookkeeping/img/desktop/en.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"><img src="https://raw.githubusercontent.com/wiki/mayswind/ezbookkeeping/img/mobile/en.png" alt="" class="" loading="lazy" onclick="switchShot(this)" onerror="this.remove()"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <label class="pick-wrap">
+              <input type="checkbox" class="pick-box" value="ezbookkeeping" data-label="ezBookkeeping 账单导入记账 (ezbookkeeping)">
+              <span class="pick-title">🧾 ezBookkeeping 账单导入记账</span>
+            </label>
+            <span class="stars">★ 6.1k+</span>
+          </div>
+          <div class="meta-row">
+            <span class="badge built">✓ 已本地打包</span>
+            <span class="badge">形态 C</span>
+            <span class="badge dep" title="开箱即用（已内置 Go 单文件二进制 + Web UI + SQLite）">开箱即用（已内置 Go 单文件二进制 + Web UI + SQLite）</span>
+          </div>
+          <p class="summary">高颜值自托管记账面板，原生支持直接导入微信支付和支付宝导出的 CSV 账单，一键汇总美团外卖与携程消费。</p>
+          <div class="card-foot">
+            <a class="gh-link" href="https://github.com/mayswind/ezbookkeeping" target="_blank" rel="noopener">mayswind/ezbookkeeping ↗</a>
+            
+          </div>
+        </div>
+      </article></div>
+    </section></main>
+<div class="bar">
+  <span id="pickCount">已勾选 0 款</span>
+  <button class="copy-btn" id="btnCopy">复制已选清单</button>
+  <button class="clear-btn" id="btnClear">清空</button>
+</div>
+<script>
+function switchShot(el){
+  const wrap = el.closest('.shot-wrap');
+  const main = wrap.querySelector('.shot-main');
+  const link = wrap.querySelector('.shot-link');
+  main.src = el.src;
+  link.href = el.src;
+  wrap.querySelectorAll('.thumbs img').forEach(i => i.classList.toggle('active', i === el));
+}
+function syncCount(){
+  const boxes = [...document.querySelectorAll('.pick-box:checked')];
+  document.getElementById('pickCount').textContent = '已勾选 ' + boxes.length + ' 款';
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('picked', c.querySelector('.pick-box').checked);
+  });
+}
+document.addEventListener('change', e => {
+  if (e.target.classList.contains('pick-box')) syncCount();
+});
+function applyFilter(f){
+  document.querySelectorAll('.card').forEach(c => {
+    const heavy = c.dataset.heavy === '1';
+    const built = c.dataset.built === '1';
+    const demo = c.dataset.demo === '1';
+    const cat = c.dataset.cat || '';
+    const sub = c.dataset.sub || '';
+    let show = true;
+    if (f === 'ui-background') show = cat === 'ui-background';
+    else if (f === 'ui-holiday') show = cat === 'ui-background' && sub === 'holiday';
+    else if (f === 'ui-ip') show = cat === 'ui-background' && sub === 'ip';
+    else if (f === 'ui-decor') show = cat === 'ui-background' && sub === 'decor';
+    else if (f === 'demo') show = demo;
+    else if (f === 'unbuilt') show = !heavy && !built;
+    else if (f === 'built') show = built;
+    else if (f === 'heavy') show = heavy;
+    c.classList.toggle('hidden', !show);
+  });
+  document.querySelectorAll('.cat-section').forEach(sec => {
+    const vis = sec.querySelectorAll('.card:not(.hidden)').length;
+    sec.classList.toggle('hidden', vis === 0);
+  });
+}
+document.querySelectorAll('.pill').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b === btn));
+    applyFilter(btn.dataset.filter);
+  };
+});
+applyFilter('ui-background');
+document.getElementById('btnCopy').onclick = async () => {
+  const list = [...document.querySelectorAll('.pick-box:checked')].map(b => b.dataset.label);
+  if (!list.length) { alert('请先勾选至少 1 款插件'); return; }
+  const text = '我选中的本地打包候选插件（' + list.length + ' 款）：\n- ' + list.join('\n- ');
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById('btnCopy').textContent = '✓ 已复制！';
+    setTimeout(() => { document.getElementById('btnCopy').textContent = '复制已选清单'; }, 1600);
+  } catch (_) {
+    prompt('请手动复制以下清单：', text);
+  }
+};
+document.getElementById('btnClear').onclick = () => {
+  document.querySelectorAll('.pick-box:checked').forEach(b => { b.checked = false; });
+  syncCount();
+};
+</script>
+</body>
+</html>
