@@ -1,6 +1,8 @@
 name: Portable plugins
 
 on:
+  push:
+    branches: ['codex/portable-plugin-runtimes']
   pull_request:
     paths:
       - '.github/workflows/portable-plugins.yml'
