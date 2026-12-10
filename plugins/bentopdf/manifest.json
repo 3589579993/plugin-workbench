@@ -9,6 +9,7 @@
   "repo": "alam00000/bentopdf",
   "homepage": "https://github.com/alam00000/bentopdf",
   "actions": [
+    { "id": "pdf-to-word", "title": "PDF to Word (offline)", "platforms": ["win32"], "script": "scripts/pdf-to-word.js" },
     { "id": "start", "title": "启动 BentoPDF 本地服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
     { "id": "open-ui", "title": "内嵌打开 BentoPDF 工具箱", "icon": "🌐", "command": "http://127.0.0.1:18450", "web": "http://127.0.0.1:18450" },
     { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }

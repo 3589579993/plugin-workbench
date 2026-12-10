@@ -1,0 +1,11 @@
+Offline PDF to Word for Windows
+
+One-time setup in PowerShell with Python 3.12:
+
+$runtime = Join-Path $env:LOCALAPPDATA 'Plugin Workbench/runtimes/pdf-to-word'
+py -3.12 -m venv $runtime
+& (Join-Path $runtime 'Scripts/python.exe') -m pip install pdf2docx==0.5.8 "numpy<2" "pymupdf<1.26" "opencv-python-headless<4.12"
+
+Select PDF to Word (offline) in the BentoPDF workspace, then choose a PDF.
+The DOCX is saved beside the PDF. Existing files keep their original contents.
+Text-based PDFs work best. Image-only scans require separate OCR for editable text.

@@ -116,7 +116,9 @@ window.mountSplugin = (openCandidate, openInstalled) => {
 
     lastSearch = output;
     const bubble = message('assistant');
-    bubble.append(element('p', '', githubOnly
+    bubble.append(element('p', '', result.localOnly
+      ? 'BentoPDF 可以把 PDF 转成 Word。点击下方 BentoPDF，再点 Install。安装后选择 PDF to Word (offline)，生成的 DOCX 会保存在原 PDF 旁边。离线转换需要 Windows 和本机的 pdf2docx 运行环境。'
+      : githubOnly
       ? 'Searching GitHub for open-source projects using your previous request.'
       : 'I used these requirements to search the Plugin Store and GitHub.'));
     const keywords = element('div', 'splugin-keywords');
@@ -140,6 +142,7 @@ window.mountSplugin = (openCandidate, openInstalled) => {
         bubble.append(button);
       }
     }
+    if (result.localOnly) { scrollToLatest(); return; }
     bubble.append(element('h3', '', 'Open-source GitHub matches'));
     if (githubError) bubble.append(element('p', '', github.length
       ? 'Live search failed. Previously verified repositories are shown below. ' + githubError

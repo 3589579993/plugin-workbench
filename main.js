@@ -967,6 +967,17 @@ ipcMain.handle('wb:spluginAsk', async (event, input) => {
       return { ok: true, output: { action: 'clarify', question: 'What should the plugin do? I can search GitHub for open-source options.' } };
     }
     const result = prior ? { ok: true, output: prior } : await splugin.ask(input);
+    // A bundled converter is installable even if GitHub or the model is unavailable.
+    const simplePdfConversion = /^(?:请|帮我|我想要?|我要|找|安装|推荐|给我|一个|把|将|可以|能|\s)*pdf\s*(?:转(?:换)?(?:成|为)?|to|2)\s*(?:word|docx)(?:文档|文件|的|插件|工具|[\s。？?!！])*$/i.test(request);
+    if (!currentSearch.signal.aborted && simplePdfConversion) {
+      const converter = storeItems().find(item => item.id === 'bentopdf' && item.localAvailable);
+      if (converter) return {
+        ok: true, localOnly: true,
+        output: result.ok && result.output.action === 'search' ? result.output
+          : { action: 'search', keywords: ['PDF to Word'], must_have: [], question: null },
+        matches: [{ id: converter.id, name: converter.name, summary: converter.summary }]
+      };
+    }
     if (result.ok && result.output.action === 'clarify' && repeatsQuestion(result.output.question, input.context)) {
       return { ok: true, output: {
         action: 'answer',

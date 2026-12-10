@@ -263,7 +263,16 @@ def hf_predict(text, adapter):
     if adapter:
         model = load_adapter(model, adapter)
     model.eval()
-    return validate_output(json.loads(generate_answer(model, tokenizer, text)))
+    return parse_prediction(generate_answer(model, tokenizer, text))
+
+
+def parse_prediction(raw):
+    output = json.loads(raw)
+    if isinstance(output, dict):
+        for field in ("keywords", "must_have"):
+            if nonempty_string(output.get(field)):
+                output[field] = [output[field].strip()]
+    return validate_output(output)
 
 
 def serve(adapter):
@@ -281,7 +290,7 @@ def serve(adapter):
                     f"先前的对话：\n{previous}\n用户的最新消息：{text}\n"
                     "最新消息是独立需求时只分析新需求，是补充时结合前面的相关内容。"
                 )
-            output = validate_output(json.loads(generate_answer(model, tokenizer, text)))
+            output = parse_prediction(generate_answer(model, tokenizer, text))
             result = {"ok": True, "output": output}
         except (ValueError, KeyError, TypeError) as error:
             print(f"Splugin: {error}", file=sys.stderr, flush=True)
