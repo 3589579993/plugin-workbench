@@ -7,6 +7,8 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
+// Treat .asar files inside plugin application bundles as opaque files.
+process.noAsar = true;
 const { spawn, exec } = require('child_process');
 const { randomUUID } = require('node:crypto');
 
@@ -19,6 +21,7 @@ if (app.getPath('userData') === defaultProfile && !fs.existsSync(defaultProfile)
 }
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
+const { copyWorkspace, installWorkspace, portablePluginIds, restoreWorkspaceBackups } = require('./lib/workspace-install');
 const { createNotifier } = require('./lib/notify');
 const { createBackground } = require('./lib/background');
 const { refreshBundledEnglish } = require('./lib/bundled-english');
@@ -108,19 +111,16 @@ function pdfOutputPreference() {
 
 /** 把工作区包整份复制进软件目录（跳过开发残留目录，避免复制一堆无用文件） */
 function copyPackageInto(srcDir, wsId) {
-  const root = MANAGED_DIR();
-  fs.mkdirSync(root, { recursive: true });
-  const target = path.join(root, wsId);
-  if (fs.existsSync(target)) fs.rmSync(target, { recursive: true, force: true });
-  fs.cpSync(srcDir, target, {
-    recursive: true,
-    filter: (src) => {
-      const b = path.basename(src);
-      return b !== 'node_modules' && b !== '.git' && b !== '.DS_Store'
-          && b !== '__MACOSX' && b !== '.vscode';
-    }
-  });
-  return target;
+  if (wsId !== path.basename(wsId) || wsId === '.' || wsId === '..' || wsId.startsWith('.workbench-') || /[\\/:]/.test(wsId)) {
+    throw new Error('Invalid workspace ID');
+  }
+  const target = path.join(MANAGED_DIR(), wsId);
+  return installWorkspace(target, staging => copyWorkspace(srcDir, staging, wsId), validateStagedPackage);
+}
+
+function validateStagedPackage(dir) {
+  const result = readPackage(dir);
+  if (!result.ok) throw new Error(result.error);
 }
 
 // ── 清单校验与读取 ──────────────────────────────────────────────
@@ -172,6 +172,7 @@ function scanDir(dir) {
   let names = [];
   try { names = fs.readdirSync(dir); } catch (e) { return out; }
   for (const name of names) {
+    if (name.startsWith('.workbench-')) continue;
     const sub = path.join(dir, name);
     try { if (!fs.statSync(sub).isDirectory()) continue; } catch (e) { continue; }
     const r = readPackage(sub);
@@ -234,10 +235,8 @@ function compareVersion(a, b) {
 
 /** 复制到 staging 后整体替换目标目录，避免复制一半留下损坏副本。 */
 function replacePackage(source, target, name, id) {
-  const staging = fs.mkdtempSync(path.join(path.dirname(target), '.workspace-'));
-  try {
-    const copy = path.join(staging, name);
-    fs.cpSync(source, copy, { recursive: true });
+  installWorkspace(target, copy => {
+    copyWorkspace(source, copy, id);
     if (path.basename(target) !== name) {
       const file = path.join(copy, 'manifest.json');
       const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -246,11 +245,7 @@ function replacePackage(source, target, name, id) {
         fs.writeFileSync(file, JSON.stringify(manifest, null, 2), 'utf8');
       }
     }
-    fs.rmSync(target, { recursive: true, force: true });
-    fs.renameSync(copy, target);
-  } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
-  }
+  }, validateStagedPackage);
 }
 
 /** 把默认固定的左侧栏插件安装到用户目录；本地内置包版本升级时同步已安装副本。 */
@@ -269,12 +264,15 @@ function initializeWorkspaces() {
     seeded = new Set(fs.existsSync(marker) ? DEFAULT_SIDEBAR_PLUGIN_IDS : []);
   }
 
+  restoreWorkspaceBackups(root);
   refreshBundledEnglish(__dirname, root, scanDir(root));
   const installedById = new Map(allWorkspaces().map(w => [w.id, w]));
-  for (const id of DEFAULT_SIDEBAR_PLUGIN_IDS) {
+  for (const id of new Set([...DEFAULT_SIDEBAR_PLUGIN_IDS, ...portablePluginIds])) {
+    const defaultPlugin = DEFAULT_SIDEBAR_PLUGIN_IDS.includes(id);
     const current = installedById.get(id);
     if (current) {
-      seeded.add(id);
+      if (defaultPlugin) seeded.add(id);
+      else if (current.storeId !== id || path.dirname(path.resolve(current.dir)) !== path.resolve(root)) continue;
       // 本地 plugins/<id> 存在且版本号更高时才同步覆盖，平时对副本的改动不会被重置。
       const localDir = path.join(LOCAL_PLUGINS_DIR, id);
       const localPkg = readPackage(localDir);
@@ -287,13 +285,14 @@ function initializeWorkspaces() {
       }
       continue;
     }
-    if (seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
+    if (!defaultPlugin || seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
 
     const res = pluginStore.installStorePlugin({
       itemId: id,
       managedDir: root,
       localPluginsDir: LOCAL_PLUGINS_DIR,
-      preserveExisting: true
+      preserveExisting: true,
+      validate: validateStagedPackage
     });
     if (res.ok) {
       installedById.set(id, res.workspace);
@@ -1015,12 +1014,12 @@ ipcMain.handle('wb:storeInstall', (e, itemId) => {
   const res = pluginStore.installStorePlugin({
     itemId,
     managedDir: MANAGED_DIR(),
-    localPluginsDir: LOCAL_PLUGINS_DIR
+    localPluginsDir: LOCAL_PLUGINS_DIR,
+    validate: validateStagedPackage
   });
   if (!res.ok) return res;
   const check = readPackage(res.workspace.dir);
   if (!check.ok) {
-    try { fs.rmSync(res.workspace.dir, { recursive: true, force: true }); } catch (_) {}
     return { ok: false, error: 'Could not read the installed plugin: ' + check.error };
   }
   return { ...res, manifest: check.manifest };

@@ -1,20 +1,20 @@
 {
   "id": "yt-dlp",
-  "name": "yt-dlp Web-wide video download",
+  "name": "yt-dlp 全网视频下载",
   "icon": "🎬",
-  "description": "Open-sourced top-of-the-line video/audio/subtitle downloader, supporting thousands of sites such as Station B, YouTube, built-in macos download engine and Apple Silicon version of FFmpeg",
-  "version": "2026.12.06",
+  "description": "Download media or subtitles using official yt-dlp binaries, with FFmpeg and FFprobe for audio and video.",
+  "version": "2026.12.6.1",
   "permissions": ["exec"],
   "storeId": "yt-dlp",
   "repo": "yt-dlp/yt-dlp",
   "homepage": "https://github.com/yt-dlp/yt-dlp",
   "actions": [
-    { "id": "download-video", "title": "Download Quality Video", "icon": "🎬", "script": "scripts/actions.js", "args": ["download-video"], "platforms": ["darwin"] },
-    { "id": "download-audio", "title": "Only extract audio", "icon": "🎵", "script": "scripts/actions.js", "args": ["download-audio"], "platforms": ["darwin"] },
-    { "id": "download-subs", "title": "Download subtitles only", "icon": "📝", "script": "scripts/actions.js", "args": ["download-subs"], "platforms": ["darwin"] },
-    { "id": "list-formats", "title": "View a list of available graphics", "icon": "🔍", "script": "scripts/actions.js", "args": ["list-formats"], "platforms": ["darwin"] },
-    { "id": "login-source", "title": "Use browser login status", "icon": "🔑", "script": "scripts/actions.js", "args": ["login-source"], "platforms": ["darwin"] },
-    { "id": "pick-dir", "title": "Set Download Save Directory", "icon": "📁", "script": "scripts/actions.js", "args": ["pick-dir"], "platforms": ["darwin"] },
-    { "id": "open-dir", "title": "Open Download Directory", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"], "platforms": ["darwin"] }
+    { "id": "download-video", "title": "下载高清视频", "icon": "🎬", "script": "scripts/actions.js", "args": ["download-video"] },
+    { "id": "download-audio", "title": "仅提取音频", "icon": "🎵", "script": "scripts/actions.js", "args": ["download-audio"] },
+    { "id": "download-subs", "title": "仅下载字幕", "icon": "📝", "script": "scripts/actions.js", "args": ["download-subs"] },
+    { "id": "list-formats", "title": "查看可用画质列表", "icon": "🔍", "script": "scripts/actions.js", "args": ["list-formats"] },
+    { "id": "login-source", "title": "使用浏览器登录状态", "icon": "🔑", "script": "scripts/actions.js", "args": ["login-source"] },
+    { "id": "pick-dir", "title": "设置下载保存目录", "icon": "📁", "script": "scripts/actions.js", "args": ["pick-dir"] },
+    { "id": "open-dir", "title": "打开下载目录", "icon": "📂", "script": "scripts/actions.js", "args": ["open-dir"] }
   ]
 }

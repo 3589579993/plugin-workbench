@@ -1,53 +1,67 @@
 'use strict';
+
 const path = require('node:path');
-const http = require('node:http');
 const { spawn } = require('node:child_process');
+const { setTimeout: wait } = require('node:timers/promises');
 const sdk = require(process.env.WB_SDK_PATH);
+const { actions } = require('../manifest.json');
 
-const PORT = 18405;
-const URL = `http://127.0.0.1:${PORT}/stage.html`;
-const APP_DIR = path.join(__dirname, '..', 'app');
+const url = new URL(actions.find(action => action.id === 'open-ui').web);
+const readyUrl = new URL('/__workbench_barehands_ready', url);
+const appDir = path.join(__dirname, '..', 'app');
 
-function ping() {
-  return new Promise((resolve) => {
-    const req = http.get(URL, { timeout: 1200 }, (res) => {
-      res.resume();
-      resolve(res.statusCode >= 200 && res.statusCode < 400);
-    });
-    req.on('error', () => resolve(false));
-    req.on('timeout', () => { req.destroy(); resolve(false); });
-  });
+async function ready() {
+  try {
+    const response = await fetch(readyUrl, { signal: AbortSignal.timeout(800), redirect: 'error' });
+    return response.ok && await response.text() === 'barehands-workbench';
+  } catch {
+    return false;
+  }
 }
 
 sdk.main(async () => {
-  const cmd = process.argv[2] || 'start';
-  if (cmd === 'open-browser') {
-    await sdk.request('openUrl', { url: URL });
-    console.log('Opened on system browser:' + URL);
+  if (process.argv[2] === 'open-browser') {
+    if (!await ready()) throw new Error('Start BareHands Holo before opening the camera view.');
+    await sdk.request('openUrl', { url: url.href });
     return;
   }
-  if (await ping()) {
-    console.log('[OK] Barehands service is already running:' + URL);
+  if (await ready()) {
+    console.log('[OK] BareHands Holo is running at ' + url.href);
     return;
   }
-  const py = process.platform === 'win32' ? 'python' : 'python3';
-  console.log('Starting the holographic service of the Iron Man (localhost):' + PORT + '）…');
-  const child = spawn(py, ['server.py'], {
-    cwd: APP_DIR,
-    env: { ...process.env, BAREHANDS_PORT: String(PORT) },
-    stdio: ['ignore', 'pipe', 'pipe'],
+
+  const python = await sdk.runtime.python(path.join(__dirname, 'python.lock'));
+  const child = spawn(python, ['server.py'], {
+    cwd: appDir,
+    env: { ...process.env, BAREHANDS_PORT: url.port },
+    stdio: ['ignore', 'inherit', 'inherit'],
     windowsHide: true
   });
-  child.stdout.on('data', d => process.stdout.write(d));
-  child.stderr.on('data', d => process.stderr.write(d));
-  const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(0); };
-  process.on('SIGTERM', quit);
-  process.on('SIGINT', quit);
-  await new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('Failed to start Python, please confirm that this machine is installed Python 3:30:' + err.message)));
-    child.on('exit', code => {
-      if (code && code !== 0) reject(new Error('Barehands Service Unusual Exit (code=' + code + '）'));
-      else resolve();
+  const stop = () => child.kill();
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  process.once('disconnect', stop);
+  const exited = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('exit', (code, signal) => {
+      if (code === 0 || signal === 'SIGTERM') resolve();
+      else reject(new Error('BareHands Holo stopped before or during service: ' + (signal || code)));
     });
   });
+  try {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      if (await Promise.race([ready(), exited.then(() => false)])) {
+        console.log('[OK] BareHands Holo is ready at ' + url.href);
+        await exited;
+        return;
+      }
+      await Promise.race([wait(200), exited.then(() => { throw new Error('BareHands Holo stopped before it was ready'); })]);
+    }
+    throw new Error('BareHands Holo did not become ready on port ' + url.port);
+  } finally {
+    stop();
+    process.off('SIGTERM', stop);
+    process.off('SIGINT', stop);
+    process.off('disconnect', stop);
+  }
 });

@@ -221,6 +221,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path == "/__workbench_barehands_ready":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"barehands-workbench")
+            return
         if self.path == "/config":
             # the page builds its ring name + orb bloom from this
             self._json({"name": CONFIG.get("name", "Assistant"),
@@ -387,7 +393,9 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     (HERE / "state").mkdir(exist_ok=True)   # the ring's runtime files land here
     port = int(os.environ.get("BAREHANDS_PORT", CONFIG.get("port", 8794)))
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    port = server.server_address[1]
     print(f"barehands up: http://127.0.0.1:{port}/stage.html", flush=True)
     print("  tracker (camera): open that URL in Chrome", flush=True)
     print("  render (overlay): same URL + ?role=render", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    server.serve_forever()
