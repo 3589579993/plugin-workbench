@@ -501,7 +501,7 @@ const homeOps = {
   async inboxOpen(id) { const why = await shell.openPath(home.inboxFile(id)); if (why) throw new Error(why); },
   inboxReveal: id => shell.showItemInFolder(home.inboxFile(id)),
   inboxNext: v => handOver(home.inboxNext(v)),
-  deskSet(v) { const d = home.deskSet({ on: v?.on, top: v?.top }); deskPet.sync(); return d; }
+  deskSet(v) { const d = home.deskSet({ on: v?.on, top: v?.top, walk: v?.walk }); deskPet.sync(); return d; }
 };
 /** 把一个文件交给插件动作，自动回答它“选择文件”的那一问 */
 function handOver({ file, uid }) {

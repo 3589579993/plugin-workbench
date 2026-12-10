@@ -30,7 +30,7 @@ app.whenReady().then(async () => {
     assert.ok(pet.isAlwaysOnTop(), '默认总在最前'); assert.equal(pet.isFocused(), false, '出现时不抢焦点');
     const [px, py] = pet.getPosition(), wa = require('electron').screen.getPrimaryDisplay().workArea;
     assert.ok(px > wa.x + wa.width / 2 && py > wa.y + wa.height / 2, '默认在右下角');
-    await until(() => js("document.querySelectorAll('[data-m=inbox]').length===1 && document.querySelector('[data-m=inbox]').innerText.includes('on the desktop')"), '首页有空的存储箱');
+    await until(() => js("document.querySelectorAll('[data-m=inbox]').length===1 && document.querySelector('[data-m=inbox]').innerText.includes('Drop files on')"), '首页有空的存储箱');
 
     // 拖文件到身上：张嘴；拿不到路径的（比如网页里拖来的）会摇头
     await pj("(()=>{const t=new DataTransfer();t.items.add(new File(['x'],'a.txt'));window.dispatchEvent(new DragEvent('dragenter',{dataTransfer:t,bubbles:true}))})()");
@@ -43,15 +43,17 @@ app.whenReady().then(async () => {
     const r = await pj(`window.desk.feed(${JSON.stringify([video, note, files])})`);
     assert.deepEqual(r.added, ['周会 录像.mp4', '读书笔记.txt']); assert.equal(r.skipped[0].why, 'Folders cannot go in');
     await until(() => js("document.querySelectorAll('[data-m=inbox] .rows li').length===2"), '存储箱里有两个');
-    assert.match(await js("document.querySelector('[data-m=inbox]').innerText"), /3\.2 MB/);
+    assert.equal(await js("document.querySelector('[data-m=inbox]').dataset.s"), 'S');
+    await js("window.wb.home('state').then(r => { const l = r.value.layout; l.items.find(x => x.m === 'inbox').s = 'M'; return window.wb.home('setLayout', l); })");
+    await until(() => js("document.querySelector('[data-m=inbox]').innerText.includes('3.2 MB')"), '中号存储箱显示文件大小');
     // 吃的动作
     await pj("document.querySelector('.cat').dataset.mood='eat'"); await shot(pet, '2-eat');
 
     // 点桌宠：主窗口回来，并且在首页
     await js("selectWorkspace('demo')"); await sleep(200);
-    const b = await pj("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('.cat').getBoundingClientRect())");
-    pet.webContents.sendInputEvent({ type: 'mouseDown', x: b[0], y: b[1], button: 'left', clickCount: 1 });
-    pet.webContents.sendInputEvent({ type: 'mouseUp', x: b[0], y: b[1], button: 'left', clickCount: 1 });
+    await pj("document.querySelector('.cat').dispatchEvent(new PointerEvent('pointerdown', {button: 0}))");
+    await sleep(80);
+    await pj("document.querySelector('.cat').dispatchEvent(new PointerEvent('pointerup', {button: 0}))");
     await until(() => main.isVisible() && js("document.documentElement.dataset.view==='home'"), '点桌宠打开工作台首页');
 
     // 存储箱：处理（只列对口的插件）、文件被删
