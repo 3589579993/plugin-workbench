@@ -1,0 +1,470 @@
+{
+  "uv": {
+    "version": "0.9.28",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-aarch64-apple-darwin.tar.gz",
+          "sha256": "12163fe09eb292d3ad1ea0f132a84485c902e2ff360d57562bf676e6615fcba0",
+          "output": "uv",
+          "format": "tar",
+          "entry": "uv"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-x86_64-apple-darwin.tar.gz",
+          "sha256": "3a8030881d13b824e5168f5e4d060e715e40753249766bda3d52d6771d93b169",
+          "output": "uv",
+          "format": "tar",
+          "entry": "uv"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "382c342735ff29f8ba4574d88e39bca798bcbac50bff6742710ca9cd8143e7d2",
+          "output": "uv",
+          "format": "tar",
+          "entry": "uv"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "66ad1822dd9cf96694b95c24f25bc05cff417a65351464da01682a91796d1f2b",
+          "output": "uv",
+          "format": "tar",
+          "entry": "uv"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-aarch64-pc-windows-msvc.zip",
+          "sha256": "081703fa19ae05a49f486f97468f7792e1cdacda403a091b151af7f5bd6f4595",
+          "output": "uv.exe",
+          "format": "zip",
+          "entry": "uv.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.9.28/uv-x86_64-pc-windows-msvc.zip",
+          "sha256": "9cb567fcd92f31431220ce620787043b946c30b9bb46ca213780e5ef471453be",
+          "output": "uv.exe",
+          "format": "zip",
+          "entry": "uv.exe"
+        }
+      ]
+    }
+  },
+  "glance": {
+    "version": "0.8.8",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-darwin-arm64.tar.gz",
+          "sha256": "03e295be98e1f70cc8a6a2aa1900de37ebc2a09700412f95e80a668c19b45c1b",
+          "output": "glance",
+          "format": "tar",
+          "entry": "glance"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-darwin-amd64.tar.gz",
+          "sha256": "0ad5d935975bdbcd049d110444f6ade47835eec286efe060665d8b30e4d7fd21",
+          "output": "glance",
+          "format": "tar",
+          "entry": "glance"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-linux-arm64.tar.gz",
+          "sha256": "3aee9fee61b9c5ce9a2b68f415db0806a5e0096e335d0bb4f1fee064932d2124",
+          "output": "glance",
+          "format": "tar",
+          "entry": "glance"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-linux-amd64.tar.gz",
+          "sha256": "396b1ee30337afd5cac8d2e744dd449674d9691156536363096c1b92d96b291b",
+          "output": "glance",
+          "format": "tar",
+          "entry": "glance"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-windows-arm64.zip",
+          "sha256": "d27ab0982c52c0e0d8d8922332d72a99a5c1b6a6a329367ce832dd9cf7663514",
+          "output": "glance.exe",
+          "format": "zip",
+          "entry": "glance.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-windows-amd64.zip",
+          "sha256": "e14a9efccb845e9f6abce363302eafdc915a8cb348be1d8423269b75ef66bfe7",
+          "output": "glance.exe",
+          "format": "zip",
+          "entry": "glance.exe"
+        }
+      ]
+    }
+  },
+  "memos": {
+    "version": "26.11.3",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_darwin_arm64.tar.gz",
+          "sha256": "bfb9a69d71b109bac9d5f4f5240dfe3610ddf35fff02f8fdcceceb0ddaf4d458",
+          "output": "memos",
+          "format": "tar",
+          "entry": "memos"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_darwin_amd64.tar.gz",
+          "sha256": "086612418537586ee8cecab1f3c162a4c2d6c889b5b9fbfbc0ab780a060fb53d",
+          "output": "memos",
+          "format": "tar",
+          "entry": "memos"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_linux_arm64.tar.gz",
+          "sha256": "96a31f7a22a30b2a1164b3242467fdc1c2f21b0342599b5337b91729a04793e1",
+          "output": "memos",
+          "format": "tar",
+          "entry": "memos"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_linux_amd64.tar.gz",
+          "sha256": "971f68a2ecd5ab97a42d058deec8b2e91a52eb43de7d3128b16b7b04fa5b5590",
+          "output": "memos",
+          "format": "tar",
+          "entry": "memos"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_windows_arm64.zip",
+          "sha256": "51be390f6f8ea0a84ded265933156480ab8b410856063218ca336d92351531f0",
+          "output": "memos.exe",
+          "format": "zip",
+          "entry": "memos.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/usememos/memos/releases/download/26.11.3/memos_26.11.3_windows_amd64.zip",
+          "sha256": "e888cedcaa5460f02f9c5c829ca39a7fdac38459a487360f0c0293bdd64150b1",
+          "output": "memos.exe",
+          "format": "zip",
+          "entry": "memos.exe"
+        }
+      ]
+    }
+  },
+  "vibe-kanban": {
+    "version": "0.1.48.1796459290",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/macos-arm64-vibe-kanban.zip",
+          "sha256": "d2168db72381d00ceeb4d6dbf21ea77e87e0362c337140f44e0796034dc1d2dc",
+          "output": "vibe-kanban",
+          "format": "zip",
+          "entry": "vibe-kanban"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/macos-x64-vibe-kanban.zip",
+          "sha256": "f4c62bff90d3de6ccd98a00182b89e2b1f040dd7c599a1047c5d09436cfa02d1",
+          "output": "vibe-kanban",
+          "format": "zip",
+          "entry": "vibe-kanban"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/linux-arm64-vibe-kanban.zip",
+          "sha256": "b98f08e93a0ae5b44cde0c27df07d8253d459d2f9ccfb2ff6b54b923c2088a6e",
+          "output": "vibe-kanban",
+          "format": "zip",
+          "entry": "vibe-kanban"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/linux-x64-vibe-kanban.zip",
+          "sha256": "52cca674684a29ce16ebbb44691ceae2091cab449751ad9bf7df02de857a4a0d",
+          "output": "vibe-kanban",
+          "format": "zip",
+          "entry": "vibe-kanban"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/windows-arm64-vibe-kanban.zip",
+          "sha256": "12f616a78485067b7e4184613f21c825f1f6bc5b2517c90d71324dce0b3a801c",
+          "output": "vibe-kanban.exe",
+          "format": "zip",
+          "entry": "vibe-kanban.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/BloopAI/vibe-kanban/releases/download/v0.1.48.1796459290/windows-x64-vibe-kanban.zip",
+          "sha256": "c6354a20e4f09b9b1d39fdf5028092d226bad18f67fbb281954ed7c6e7fcc974",
+          "output": "vibe-kanban.exe",
+          "format": "zip",
+          "entry": "vibe-kanban.exe"
+        }
+      ]
+    }
+  },
+  "pandoc": {
+    "version": "3.14",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-arm64-macOS.zip",
+          "sha256": "58d6593884fec9d4424b641b92503c316d9c36decb2891ff8d73ae74dd3b6304",
+          "output": "pandoc",
+          "format": "zip",
+          "entry": "pandoc"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-x86_64-macOS.zip",
+          "sha256": "891708579061e7b1c1a6ce0df30ebb3cb2b6d0ca045ed3c8554ab830c1e0c270",
+          "output": "pandoc",
+          "format": "zip",
+          "entry": "pandoc"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-linux-arm64.tar.gz",
+          "sha256": "c692f3d78a415741bbbac4cdbbbe26fa7edca1f43d2301b982fbf4009cc8cf7f",
+          "output": "pandoc",
+          "format": "tar",
+          "entry": "pandoc"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-linux-amd64.tar.gz",
+          "sha256": "c5f4720cdefb3f7bdc5d07202ef579feef0d1370773c873804dd8fdaa8c4f1b8",
+          "output": "pandoc",
+          "format": "tar",
+          "entry": "pandoc"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+          "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+          "output": "pandoc.exe",
+          "format": "zip",
+          "entry": "pandoc.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+          "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+          "output": "pandoc.exe",
+          "format": "zip",
+          "entry": "pandoc.exe"
+        }
+      ]
+    }
+  },
+  "yt-dlp": {
+    "version": "2026.12.06",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_macos",
+          "sha256": "4cc85940e10e5d7f8705d1461dba87fda6d9f703fc3ea3de978349c4492c1417",
+          "output": "yt-dlp",
+          "format": "raw"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_macos",
+          "sha256": "4cc85940e10e5d7f8705d1461dba87fda6d9f703fc3ea3de978349c4492c1417",
+          "output": "yt-dlp",
+          "format": "raw"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux_aarch64",
+          "sha256": "08f4e51c5b8ed97db1a9ee4b0a30d4865472223f8ebb8684dc343f726e2cac31",
+          "output": "yt-dlp",
+          "format": "raw"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux",
+          "sha256": "babeaad74de6d6457ea026b3934fff8de57e0d65a353d93895957af07c427046",
+          "output": "yt-dlp",
+          "format": "raw"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_arm64.exe",
+          "sha256": "c573b573e0a12d6889ab9c39a96377026cfb31b50503499f9793cca69c0f6c82",
+          "output": "yt-dlp.exe",
+          "format": "raw"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe",
+          "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5",
+          "output": "yt-dlp.exe",
+          "format": "raw"
+        }
+      ]
+    }
+  },
+  "paradev": {
+    "version": "2.0.16",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/ParadevAI/Paradev/releases/download/desktop-v2.0.16/Paradev-2.0.16-arm64-mac.zip",
+          "sha256": "072d7da74c080b932d625dae4013a36cf478f3237fe10cabcca219a829f3d3bf",
+          "output": "Paradev.app",
+          "format": "zip",
+          "entry": "Paradev.app"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/ParadevAI/Paradev/releases/download/desktop-v2.0.16/Paradev-2.0.16-mac.zip",
+          "sha256": "03dab9b7e04ba67d69ab3caa6b510028625fee4781d60e201347b736d276b463",
+          "output": "Paradev.app",
+          "format": "zip",
+          "entry": "Paradev.app"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/ParadevAI/Paradev/releases/download/desktop-v2.0.16/paradev-2.0.16-x86_64.AppImage",
+          "sha256": "d8ab2d1c9ba83cb44f91cbee28860011c525259e79b13a001c9ece21eb5fff76",
+          "output": "paradev.AppImage",
+          "format": "raw"
+        }
+      ]
+    }
+  },
+  "ffmpeg": {
+    "version": "b6.0",
+    "platforms": {
+      "darwin-arm64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-darwin-arm64.gz",
+          "sha256": "6be74d6f449889c2e87a75873894f8520cad56c08ac76f2a628d85b0519daaca",
+          "format": "gz",
+          "output": "ffmpeg"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-darwin-arm64.gz",
+          "sha256": "a4db76bafdb8529312e138fb55aaf143cad21b6d672e2634c9dd07ae83c6a310",
+          "format": "gz",
+          "output": "ffprobe"
+        }
+      ],
+      "darwin-x64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-darwin-x64.gz",
+          "sha256": "a12354fce7eb62361473bbe10d53a1893695babd35869ec8e92e5dfea8d0440b",
+          "format": "gz",
+          "output": "ffmpeg"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-darwin-x64.gz",
+          "sha256": "b75d816c5658bd417a2a05e174957963e2f9f85be3eb731b2a04467545a665dc",
+          "format": "gz",
+          "output": "ffprobe"
+        }
+      ],
+      "linux-arm64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-arm64.gz",
+          "sha256": "2b708b2d15041d2a192c1db24c7a8a1d24f645a8242dce1c744ff2392b86ada1",
+          "format": "gz",
+          "output": "ffmpeg"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-linux-arm64.gz",
+          "sha256": "dede9087c8ac8dfe48457f1aa33eab560a1c66c91a6a6a540c3bd6cfc5f9abc4",
+          "format": "gz",
+          "output": "ffprobe"
+        }
+      ],
+      "linux-x64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-x64.gz",
+          "sha256": "17c1ae10b52ac499180679fe6ba77e17642390c4eedb0f1e3b0ac045da55128f",
+          "format": "gz",
+          "output": "ffmpeg"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-linux-x64.gz",
+          "sha256": "88ca6818d82a70e87de2bb6166026ad411528c72eda0e4e11ed25d185116ee17",
+          "format": "gz",
+          "output": "ffprobe"
+        }
+      ],
+      "win32-arm64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-win32-x64.gz",
+          "sha256": "450d66226c79405c724e821f291cab0911e934bfa9fa2231adcab587f3e07b50",
+          "format": "gz",
+          "output": "ffmpeg.exe"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-win32-x64.gz",
+          "sha256": "3f33adbad509f324e6f72449a5e8428fd655fb2b2eebf1d782c7ef23c44eed6a",
+          "format": "gz",
+          "output": "ffprobe.exe"
+        }
+      ],
+      "win32-x64": [
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-win32-x64.gz",
+          "sha256": "450d66226c79405c724e821f291cab0911e934bfa9fa2231adcab587f3e07b50",
+          "format": "gz",
+          "output": "ffmpeg.exe"
+        },
+        {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-win32-x64.gz",
+          "sha256": "3f33adbad509f324e6f72449a5e8428fd655fb2b2eebf1d782c7ef23c44eed6a",
+          "format": "gz",
+          "output": "ffprobe.exe"
+        }
+      ]
+    }
+  }
+}

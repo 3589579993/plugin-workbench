@@ -1,9 +1,9 @@
 {
   "id": "barehands-holo",
-  "name": "Barehands Iron Man's All-Assort Interface",
+  "name": "Barehands 钢铁侠全息悬浮界面",
   "icon": "🦾",
-  "description": "Tribute to the Iron Man's lab browser holographically floating interface, supporting camera air-scrambled 3D sphere and suspended glass note cards",
-  "version": "1.0.2",
+  "description": "Run the local hand-tracking stage. Requires a supported camera and camera permission.",
+  "version": "1.0.3",
   "permissions": [
     "exec"
   ],
@@ -20,7 +20,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "Start Barehands Iron Man's All-Assort Interface, local service.",
+      "title": "启动 Barehands 钢铁侠全息悬浮界面 本地服务",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -30,14 +30,14 @@
     },
     {
       "id": "open-ui",
-      "title": "Embedded open the Barehands Iron Man all-round.",
+      "title": "内嵌打开 Barehands 钢铁侠全息悬浮界面",
       "icon": "🌐",
       "command": "http://127.0.0.1:18405/stage.html",
       "web": "http://127.0.0.1:18405/stage.html"
     },
     {
       "id": "open-browser",
-      "title": "Open in System Browser",
+      "title": "在系统浏览器打开",
       "icon": "🧭",
       "script": "scripts/server.js",
       "args": [

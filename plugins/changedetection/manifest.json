@@ -2,16 +2,16 @@
   "id": "changedetection",
   "name": "changedetection.io",
   "icon": "🔔",
-  "description": "Web Content and Price Change Monitor Assistant: Auto-Tracked Price Downs, Pedagogical/Examination Officer Network Notifications, Residues or Replenishments. Change Redeem Diff Alerts, built-in dependency needs Apple Silicon Macos and Python 3.13",
-  "version": "0.71.1",
+  "description": "Monitor web-page changes. Creates a managed Python environment on first launch, with an optional Docker backend.",
+  "version": "0.71.2",
   "permissions": ["exec"],
   "storeId": "changedetection",
   "repo": "dgtlmoon/changedetection.io",
   "homepage": "https://github.com/dgtlmoon/changedetection.io",
   "actions": [
-    { "id": "start", "title": "Activate web change monitoring services", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "Embedded open monitor manager", "icon": "🌐", "command": "http://127.0.0.1:18410", "web": "http://127.0.0.1:18410" },
-    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
-    { "id": "open-data", "title": "Open monitor data directory", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
+    { "id": "start", "title": "启动网页变动监控服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "内嵌打开监控管理台", "icon": "🌐", "command": "http://127.0.0.1:18410", "web": "http://127.0.0.1:18410" },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
+    { "id": "open-data", "title": "打开监控数据目录", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
   ]
 }

@@ -15,20 +15,6 @@
       "ui/index.html": "5243fb2a5fd3717acb75fddd2c5a58bc005fd7ae3caaa31c1788b590a2408b43"
     }
   },
-  "barehands-holo": {
-    "source": "plugins/barehands-holo",
-    "files": {
-      "manifest.json": "cda2a2e81f63efbfff52b2a7e0dd3c0de729383a0e96e480060f85c51476696e",
-      "scripts/server.js": "2decd18001274ac14db56935a3f32c14014a412a499df76b4629b478fd8f0616"
-    }
-  },
-  "bilinote": {
-    "source": "plugins/bilinote",
-    "files": {
-      "manifest.json": "15edbb17cda98a3b27710c7f24e6a5437c3aab28cb62c11bce343e11bb097d1c",
-      "scripts/server.js": "a36e71a54533cbb895132e3a8a1b8caa520c56b61c3cc5902688926b0f86fde0"
-    }
-  },
   "canvas-confetti": {
     "source": "plugins/canvas-confetti",
     "files": {
@@ -37,25 +23,11 @@
       "ui/index.html": "a023bb381c87d52aeea37ee803fcd9851493311934cc88b3ef49d856ffae8db2"
     }
   },
-  "changedetection": {
-    "source": "plugins/changedetection",
-    "files": {
-      "manifest.json": "529f6d7122df2d84679dd0a2fbef80a206b9dcab65555be850ed815fda569185",
-      "scripts/server.js": "1c9e87fb711de09566742cdd68a211eeaec1ac7cfe26de096b696545157f5793"
-    }
-  },
   "city-roads": {
     "source": "plugins/city-roads",
     "files": {
       "manifest.json": "f70399babad370a8856cd33648c2c43693295e0c86be4d35a60ab146e4b4c533",
       "scripts/server.js": "f652b55b720510ab48e003ac17c3045751b6c474f5a7dfb764cf143abfc945f3"
-    }
-  },
-  "cowagent": {
-    "source": "plugins/cowagent",
-    "files": {
-      "manifest.json": "a1cf1fb89a56d51b4d3392b2841bbd7b1661503fbe538d54f7e462ddc732d0ca",
-      "scripts/server.js": "e90293228a2e2fc5a859caa2fa815497c59da7c33f0371d2397650acf806c635"
     }
   },
   "czkawka": {
@@ -117,13 +89,6 @@
       "scripts/server.js": "bd576cc67f86a1ad83a52c85bbc5171bcf5a4ebcd5e038ca7cdc078a8d1ee25f"
     }
   },
-  "glance": {
-    "source": "plugins/glance",
-    "files": {
-      "manifest.json": "ed55c3ba619023011b92576ec2fe51b9ca93fd4df8b16992216d26f529eb6883",
-      "scripts/server.js": "0bd23ea84124760965e71e0b2495f464c4bd171e18dbcf98e3eab4addb5ac00c"
-    }
-  },
   "image-studio": {
     "source": "plugins/image-studio",
     "files": {
@@ -159,13 +124,6 @@
       "scripts/server.js": "912f6ea04a333a2804d73e589f6ca387685ff6bb1468110ae866714602f21d5e"
     }
   },
-  "memos": {
-    "source": "plugins/memos",
-    "files": {
-      "manifest.json": "2553e47a1e7c21aa5f44cd12b002004fba442d594a7f720f1a64734648f4301a",
-      "scripts/server.js": "221e2a7db6a3fef71d4bd601f5f791402107c803985d0a31cb1c7c22e6324526"
-    }
-  },
   "moments-agent": {
     "source": "plugins/moments-agent",
     "files": {
@@ -188,20 +146,6 @@
     "files": {
       "manifest.json": "f672d22abd8f9063bb7d804e74def575547b5132d9092a0b4807a887e0f4fb55",
       "scripts/server.js": "f4c669f63279d65ca86030f64176085ca9771a7fa0ea83fe2f3e2aaa4d3935db"
-    }
-  },
-  "pandoc": {
-    "source": "plugins/pandoc",
-    "files": {
-      "manifest.json": "10ec3935d73bb9f37994d7d39bb55e914d108ab5d5a3a3a7b135d397acbb26c7",
-      "scripts/actions.js": "a61cf28946e31be7b34cbad5247c11296420c636239a3cc5347ace8423225466"
-    }
-  },
-  "paradev-superset": {
-    "source": "plugins/paradev-superset",
-    "files": {
-      "manifest.json": "68f2f90e826fa205cc353fed16fbca5d81615957d3b70dd154c4eb2b52659a5c",
-      "scripts/actions.js": "8156c1c2d7083f43ec88431088a5b0d60ac4e434db256c0bad8186f429235109"
     }
   },
   "pixel-agents": {
@@ -257,13 +201,6 @@
       "ui/index.html": "bdb5c69c56aeef7bfff89bb64f6fe8ea4700fa994f92ea4feaf6814c72c5ddf0"
     }
   },
-  "vibe-kanban": {
-    "source": "plugins/vibe-kanban",
-    "files": {
-      "manifest.json": "30f2e8a6b0231e9e9df89c319e2ea22149f54044b78ff7cf6f4a442680e7380d",
-      "scripts/server.js": "74373d60bcbf7d2380f3dc24107815dd9fe54fa153b9f15df29438870529038b"
-    }
-  },
   "wallos": {
     "source": "plugins/wallos",
     "files": {
@@ -292,36 +229,29 @@
       "scripts/actions.js": "96ca2827e16d28108e8f3abab5ca2d33103b36693e5ec4e6b967714267db4167"
     }
   },
-  "yt-dlp": {
-    "source": "plugins/yt-dlp",
-    "files": {
-      "manifest.json": "a2a6c5df6563c1114e4df2e4e5d2343efae5598b7216dd1530c9c3e7d2c7ed85",
-      "scripts/actions.js": "3fe3b8d396a9e4390331213e1081539599bdcaf5886a0923a03fc95965c32735"
-    }
-  },
   "ai-assistant": {
-    "source": "workspaces/AI\u52a9\u624b",
+    "source": "workspaces/AI助手",
     "files": {
       "manifest.json": "8272ba5117560e8ec52f30ffadd72f49e0aed3770613682a29a918387f4a83e6",
       "open-ai.ps1": "a302d56e1f03127c74c8ec0d78fb21ce43b7e8f3f4020b9bd1cb060f3caf3b5e"
     }
   },
   "custom-portal": {
-    "source": "workspaces/\u5e94\u7528\u95e8\u6237",
+    "source": "workspaces/应用门户",
     "files": {
       "manifest.json": "d15c6e2a82558fe0a5927c73f7a560ea7d8fef945b605865d9f1c685e08b380b",
       "ui/index.html": "626478221ff8dafe893b7638c0c8f4e8848581c299bffb7d6923a29783bd99c3"
     }
   },
-  "\u8def\u5f84\u793a\u4f8b": {
-    "source": "workspaces/\u8def\u5f84\u793a\u4f8b",
+  "路径示例": {
+    "source": "workspaces/路径示例",
     "files": {
       "manifest.json": "5650ab9b9ed2acb13af5a3d73d568926808fde7b88e12971277f3c5ade1ef4ca",
       "pick-folder.ps1": "443226108c40b98301e760b11138f6eeaff984ca451cbee6183d7b37f0467341"
     }
   },
-  "\u9713\u8679\u770b\u677f": {
-    "source": "workspaces/\u9713\u8679\u770b\u677f",
+  "霓虹看板": {
+    "source": "workspaces/霓虹看板",
     "files": {
       "manifest.json": "4b0d2d078fd22dc5d457666205964b10dde2729e9b8abb5e0375f2ed0b1cca3e",
       "ui/index.html": "f85a6e67b20da8917b57f93d2f9270a76aeced14e7467e5902b526c5d4bc25e8"

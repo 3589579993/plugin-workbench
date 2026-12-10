@@ -2,16 +2,16 @@
   "id": "glance",
   "name": "Glance",
   "icon": "🗞️",
-  "description": "An extremely simple and high-coloured individual day-to-day aggregator viewer board: a screen view of the weather, RSS, HackerNews, GitHub dynamics and bookmarks, built-in Go single-file engine open",
-  "version": "0.8.8",
+  "description": "A local dashboard for feeds, weather and releases. Downloads the matching official executable.",
+  "version": "0.8.9",
   "permissions": ["exec"],
   "storeId": "glance",
   "repo": "glanceapp/glance",
   "homepage": "https://github.com/glanceapp/glance",
   "actions": [
-    { "id": "start", "title": "Start Glance Watching Service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "Embedded to open the polymer viewing board", "icon": "🌐", "command": "http://127.0.0.1:18350", "web": "http://127.0.0.1:18350" },
-    { "id": "edit-config", "title": "Open Profile Directory", "icon": "📝", "script": "scripts/server.js", "args": ["open-config"] },
-    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "start", "title": "启动 Glance 看板服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "内嵌打开聚合看板", "icon": "🌐", "command": "http://127.0.0.1:18350", "web": "http://127.0.0.1:18350" },
+    { "id": "edit-config", "title": "打开配置文件目录", "icon": "📝", "script": "scripts/server.js", "args": ["open-config"] },
+    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

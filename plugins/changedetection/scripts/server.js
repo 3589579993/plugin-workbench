@@ -2,51 +2,33 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const { pipeline } = require('node:stream/promises');
 const { spawn, spawnSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const sdk = require(process.env.WB_SDK_PATH);
 
 const PORT = 18410;
 const URL = `http://127.0.0.1:${PORT}`;
-const RUNTIME_DIR = path.join(__dirname, '..', 'runtime');
-const RUNTIME_PARTS = ['aa', 'ab', 'ac', 'ad'];
+const image = 'ghcr.io/dgtlmoon/changedetection.io:0.71.1@sha256:abac7e59b7dd891e25b4f9aba264335fc382c4bfd0fea57c33b0aca336784351';
 
-function findPython() {
-  if (process.platform !== 'darwin' || process.arch !== 'arm64') {
-    throw new Error('Imposition changetesection.io Dependency Needs Apple Silicon macos');
+async function backend(dir) {
+  if (process.env.WB_CHANGEDETECTION_CONTAINER !== '1') {
+    try {
+      const python = await sdk.runtime.python(path.join(__dirname, 'python.lock'), ['changedetectionio']);
+      return { command: python, args: ['-c', 'from changedetectionio import main; main()', '-d', dir, '-h', '127.0.0.1', '-p', String(PORT)] };
+    } catch (error) {
+      if (spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { windowsHide: true, timeout: 5000 }).status !== 0) throw error;
+      console.log('Native dependencies could not be prepared. Starting the pinned Docker backend.');
+    }
   }
-  const candidates = ['python3.13', '/opt/homebrew/bin/python3.13', '/usr/local/bin/python3.13', 'python3'];
-  for (const command of candidates) {
-    const check = spawnSync(command, ['-c', 'import platform,sys; sys.exit(sys.version_info[:2] != (3, 13) or platform.machine() != "arm64")'], { stdio: 'ignore' });
-    if (check.status === 0) return command;
-  }
-  throw new Error('Please install Apple Silicon version Python 3.13 and make sure that python 3.13 is found on the workbench.');
-}
-
-async function* runtimeArchive() {
-  for (const part of RUNTIME_PARTS) {
-    yield* fs.createReadStream(path.join(RUNTIME_DIR, 'python313-arm64.tar.gz.' + part));
-  }
-}
-
-async function ensureRuntime() {
-  const runtime = sdk.dataFile('runtime-0.71.1-python313-arm64');
-  const packages = path.join(runtime, 'site-packages');
-  if (fs.existsSync(packages)) return packages;
-
-  const staging = await fs.promises.mkdtemp(path.join(path.dirname(runtime), '.runtime-'));
-  try {
-    console.log('The first run is decompressing the movement.io depends on...');
-    const archive = path.join(staging, 'runtime.tar.gz');
-    const extracted = path.join(staging, 'extracted');
-    await fs.promises.mkdir(extracted);
-    await pipeline(runtimeArchive(), fs.createWriteStream(archive));
-    await sdk.run('/usr/bin/tar', ['-xzf', archive, '-C', extracted]);
-    if (!fs.existsSync(packages)) await fs.promises.rename(extracted, runtime);
-    return packages;
-  } finally {
-    await fs.promises.rm(staging, { recursive: true, force: true });
-  }
+  const name = 'workbench-changedetection-' + randomUUID();
+  return {
+    command: 'docker',
+    args: ['run', '--rm', '--name', name, '-p', `127.0.0.1:${PORT}:5000`,
+      '--mount', `type=bind,source=${dir},target=/datastore`, image],
+    stop() {
+      spawnSync('docker', ['stop', '--time', '3', name], { timeout: 8000, windowsHide: true, stdio: 'ignore' });
+    }
+  };
 }
 
 function dataDir() {
@@ -67,52 +49,51 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('Opened in browser:' + URL);
+    console.log('已在浏览器打开：' + URL);
     return;
   }
   if (cmd === 'open-data') {
     const d = dataDir();
     await sdk.request('openPath', { path: d });
-    console.log('Monitored data directory opened:' + d);
+    console.log('已打开监控数据目录：' + d);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Changesection.io is running:' + URL);
+    console.log('[OK] changedetection.io 已在运行：' + URL);
     return;
   }
-  const python = findPython();
-  const packages = await ensureRuntime();
-
   const d = dataDir();
-  console.log('Launching changesection.io web change monitoring service...');
-  console.log('Data storage directory:' + d);
-  const child = spawn(python, ['-S', '-c', 'from changedetectionio import main; main()', '-d', d, '-h', '127.0.0.1', '-p', String(PORT)], {
+  const engine = await backend(d);
+  console.log('正在启动 changedetection.io 网页变动监控服务…');
+  console.log('数据存储目录：' + d);
+  const child = spawn(engine.command, engine.args, {
     stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-    env: { ...process.env, PYTHONPATH: packages, PYTHONNOUSERSITE: '1' }
+    windowsHide: true
   });
   child.stdout.on('data', d => process.stdout.write(d));
   child.stderr.on('data', d => process.stderr.write(d));
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('服务启动失败：' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('服务进程异常退出（' + (signal || code) + '）')));
   });
   exited.catch(() => {});
-  const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
+  const quit = () => { try { engine.stop?.(); child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);
   const hostPid = Number(process.env.WB_HOST_PID);
   if (hostPid) setInterval(() => { try { process.kill(hostPid, 0); } catch (_) { quit(); } }, 5000).unref();
 
   for (let i = 0; i < 400; i++) {
     if (await ping()) {
-      console.log('[OK] Changesection.io ready:' + URL);
-      console.log('Nintendo: Clicking on the   e-Base Opens Control Manager to add the monitor website; dot    Stops the service.');
+      console.log('[OK] changedetection.io 已就绪：' + URL);
+      console.log('提示：点击「🌐 内嵌打开监控管理台」即可添加监控网址；点「■ 停止」关闭服务。');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('服务进程提前退出'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('Check port for start timeout. ' + PORT);
+  engine.stop?.();
+  child.kill();
+  throw new Error('changedetection.io 启动超时，请检查端口 ' + PORT);
 });
