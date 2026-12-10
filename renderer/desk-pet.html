@@ -1,50 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'">
-<title>Desktop pet</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>桌宠</title>
+<link rel="stylesheet" href="pet-art.css">
 <style>
   html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;
     font:12px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
   .say{position:absolute;left:50%;top:4px;transform:translateX(-50%) translateY(4px);width:max-content;max-width:140px;padding:4px 10px;border-radius:12px;
     background:rgba(255,253,249,.96);color:#2B2622;box-shadow:0 2px 8px rgba(60,50,30,.18);text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
   .say.on{opacity:1;transform:translateX(-50%)}
-  .cat{position:absolute;left:50%;bottom:6px;width:112px;margin-left:-56px;padding:0;border:0;background:none;cursor:grab;transform-origin:50% 100%;
-    filter:drop-shadow(0 4px 6px rgba(50,40,25,.22))}
+  .cat{position:absolute;left:50%;bottom:4px;width:124px;margin-left:-62px;padding:0;border:0;background:none;cursor:grab;
+    filter:drop-shadow(0 4px 5px rgba(50,40,25,.25))}
   .cat:active{cursor:grabbing}.cat:focus-visible{outline:2px solid #C77B6C;outline-offset:2px;border-radius:12px}
-  .cat svg{display:block;width:100%;overflow:visible}
-  .tail{transform-origin:88px 82px;animation:tail 3s ease-in-out infinite alternate}
-  .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
-  .shut,.zz,.gulp{display:none}
-  .cat.sleep .look{display:none}.cat.sleep .shut{display:block}.cat.sleep .zz{display:block;animation:zz 3s ease-in-out infinite}
-  .cat.sleep svg{animation:breath 3.4s ease-in-out infinite;transform-origin:50% 100%}
-  /* 文件拖到身上：张大嘴等着 */
-  .cat.open .gulp{display:block}.cat.open .mouth{display:none}.cat.open .look{display:block}.cat.open .shut,.cat.open .zz{display:none}
-  .cat.open svg{animation:none;transform:scale(1.06);transition:transform .15s}
-  /* 吃：嚼两下 */
-  .cat.eat .gulp{display:block;opacity:0;animation:chew .9s steps(1)}.cat.eat .mouth{animation:chew2 .9s steps(1)}
-  .cat.eat svg{animation:munch .9s ease-in-out}
-  .cat.joy{animation:joy .6s}.cat.sad{animation:sad .7s}
   .crumb{position:absolute;width:26px;height:30px;left:50%;top:50%;border-radius:4px;background:#FFFDF8;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none;
     animation:gobble .5s ease-in forwards}
   .crumb::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:2px;background:#C9C1B4;box-shadow:0 5px #C9C1B4,0 10px #C9C1B4}
-  @keyframes tail{to{transform:rotate(9deg)}}
-  @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
-  @keyframes breath{50%{transform:scale(1.02,.97)}}
-  @keyframes zz{0%{opacity:0;transform:none}40%{opacity:.9}100%{opacity:0;transform:translate(6px,-12px)}}
-  @keyframes joy{30%{transform:translateY(-14px) scale(.97,1.04)}60%{transform:scale(1.05,.94)}}
-  @keyframes sad{20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(3deg)}}
-  @keyframes munch{0%{transform:scale(1.06)}20%{transform:scale(1.02,.95)}40%{transform:scale(1.05,1.02)}60%{transform:scale(1.01,.96)}100%{transform:none}}
-  @keyframes chew{0%,40%{opacity:1}20%,60%,100%{opacity:0}}
-  @keyframes chew2{0%,40%{opacity:0}20%,60%,100%{opacity:1}}
   @keyframes gobble{0%{transform:translate(-50%,-160%) rotate(-12deg) scale(1)}100%{transform:translate(-50%,10%) rotate(8deg) scale(.15);opacity:.2}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="say" role="status"></div>
-<button class="cat" type="button" aria-label="Desktop pet: click to open the workbench, drop files on it to put them in the inbox, right-click for more"></button>
+<button class="cat" type="button" aria-label="桌宠：点一下打开工作台，把文件拖到身上就放进存储箱，右键有更多"></button>
 <script src="pet-art.js"></script>
 <script src="desk-pet.js"></script>
 </body>

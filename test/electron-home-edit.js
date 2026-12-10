@@ -35,7 +35,7 @@ app.whenReady().then(async () => {
     const center = m => js(`(r=>[Math.round(r.left+r.width/2),Math.round(r.top+r.height*.3)])(document.querySelector('[data-m="${m}"]').getBoundingClientRect())`);
     const mouse = (type, [x, y]) => win.webContents.sendInputEvent({ type, x, y, button: 'left', clickCount: 1, modifiers: ['leftButtonDown'] });
     await until("document.querySelectorAll('.home .w').length===8 && document.querySelector('.qa,.quick .none')", '首页');
-    const first = await order(); assert.equal(first, 'tasks/L pet/T hot/T quick/M music/M heat/S inbox/M auto/S');
+    const first = await order(); assert.equal(first, 'tasks/L pet/T hot/T quick/M music/M heat/M inbox/S auto/S');
     for (const t of ['交软件工程作业', '整理实验截图', '复习第三章']) await js(`window.wb.home('todoAdd',{text:'${t}'})`);
 
     // 拖动
@@ -47,7 +47,7 @@ app.whenReady().then(async () => {
     mouse('mouseUp', b); await until("!document.querySelector('.w.drag')", '松手');
     assert.ok(/^tasks\/L music\/M pet\/T/.test(await order()), await order());
     // 键盘、改大小、移除，然后取消：全部还原
-    await js("document.querySelector('[data-m=heat] .ed').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))"); assert.ok(/inbox\/M heat\/S auto\/S$/.test(await order()), await order());
+    await js("document.querySelector('[data-m=heat] .ed').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))"); assert.ok(/inbox\/S heat\/M auto\/S$/.test(await order()), await order());
     await click('[data-a=edSize][data-v=tasks][data-s=XL]'); await until("document.querySelectorAll('.kan section').length===3", '任务板');
     await click('[data-a=edRemove][data-v=hot]'); assert.ok(!/hot/.test(await order()));
     await press('Cancel'); await until("!document.querySelector('.ed')", '退出'); assert.equal(await order(), first); assert.equal(saved(), null);

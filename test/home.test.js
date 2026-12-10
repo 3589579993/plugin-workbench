@@ -10,15 +10,16 @@ test('桌宠：完成任务得小鱼干和经验，升级解锁', () => {
   const p = pets.normalize({}, T0);
   let up = null;
   for (let i = 0; i < 6; i++) up = pets.taskDone(p, T0).up || up;
-  assert.equal(p.fish, 9); assert.equal(up.level, 2); assert.deepEqual(up.unlocked, ['Bow']);
-  pets.dress(p, 'outfit', 'bow');
-  assert.throws(() => pets.dress(p, 'outfit', 'crown'), /level 8/);
+  assert.equal(p.fish, 9); assert.equal(up.level, 2); assert.deepEqual(up.unlocked, []);
+  pets.dress(p, 'kind', 'corgi');
+  assert.equal(p.kind, 'corgi');
+  assert.throws(() => pets.dress(p, 'scene', 'snow'), /level 6/);
 });
 test('桌宠：久不来只会饿，不会归零；系统时间倒退也不出错', () => {
   const p = pets.normalize({}, T0);
   pets.settle(p, T0 + 365 * DAY); assert.equal(p.food, 10); assert.equal(p.mood, 20);
   pets.settle(p, T0); assert.equal(p.food, 10);
-  assert.equal(pets.normalize({ food: 'x', level: NaN, outfit: 'crown' }, T0).outfit, 'none');
+  assert.equal(pets.normalize({ food: 'x', level: NaN, outfit: 'crown' }, T0).kind, 'bear');
 });
 test('桌宠：没鱼干不能喂；每天摸摸的经验有上限', () => {
   const p = pets.normalize({ fish: 0 }, T0);
@@ -141,5 +142,32 @@ test('存储箱：自己排过首页的老用户也补上一次，删掉后不�
   a.setLayout({ items: [{ m: 'music', s: 'M' }] });
   assert.deepEqual(make({ file }).h.state().layout.items.map(x => x.m), ['music']);
   assert.equal(make().h.state().layout.items.some(x => x.m === 'inbox'), true, '新用户默认就有');
-  const b = make({ file }).h; b.deskSet({ on: false, x: 10.4, y: 20 }); assert.deepEqual(make({ file }).h.state().desk, { on: false, top: true, x: 10, y: 20 });
+  const b = make({ file }).h; b.deskSet({ on: false, x: 10.4, y: 20 }); assert.deepEqual(make({ file }).h.state().desk, { on: false, top: true, walk: true, x: 10, y: 20 });
+});
+
+
+test('legacy outfits migrate to a crochet companion without losing progress or custom layout', () => {
+  const Layout = require('../renderer/home-layout');
+  const old = { name: 'Old friend', level: 8, xp: 17, food: 65, mood: 70, fish: 9, scene: 'snow', outfit: 'crown' };
+  const migrated = pets.normalize(old, T0);
+  assert.equal(migrated.kind, 'bear');
+  assert.equal(Object.hasOwn(migrated, 'outfit'), false);
+  for (const key of ['name', 'level', 'xp', 'food', 'mood', 'fish', 'scene']) assert.equal(migrated[key], old[key]);
+  assert.equal(pets.normalize({ ...old, kind: 'seal' }, T0).kind, 'seal');
+  assert.deepEqual(Layout.normalize(null).items.filter(x => x.m === 'inbox' || x.m === 'heat'), [
+    { m: 'heat', s: 'M' }, { m: 'inbox', s: 'S' }
+  ]);
+  const custom = { items: [{ m: 'heat', s: 'S' }, { m: 'inbox', s: 'M' }] };
+  assert.deepEqual(Layout.normalize(custom).items, custom.items);
+});
+
+test('all ten crochet companions ship with five valid WebP moods', () => {
+  assert.equal(pets.KINDS.length, 10);
+  for (const { id } of pets.KINDS) {
+    for (const mood of ['normal', 'happy', 'sleep', 'sad', 'eat']) {
+      const b = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'pets', id, mood + '.webp'));
+      assert.equal(b.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(b.toString('ascii', 8, 12), 'WEBP');
+    }
+  }
 });

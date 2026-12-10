@@ -226,7 +226,7 @@
     menu(b, [...(next.length ? next : [['No plugin can handle it yet; check the store', () => openStore()]]), null,
       ['Open file', () => tryDo(() => call('inboxOpen', id))], ['Show in folder', () => tryDo(() => call('inboxReveal', id))], ['Remove from inbox', out]]);
   }
-  const fed = r => { if (!r) return; if (r.added.length) { act('joy'); say('Ate ' + r.added.length + ' file(s)'); } toast(r.added.length ? 'Added to inbox: ' + (r.added.length === 1 ? r.added[0] : r.added.length + ' file(s)') + (r.skipped.length ? ' (' + r.skipped.length + ' could not be added: ' + r.skipped[0].why + ')' : '') : r.skipped[0]?.why || 'Nothing was added'); };
+  const fed = r => { if (!r) return; if (r.added.length) { act('eat'); say('Ate ' + r.added.length + ' file(s)'); } else if (r.skipped.length) act('sad'); toast(r.added.length ? 'Added to inbox: ' + (r.added.length === 1 ? r.added[0] : r.added.length + ' file(s)') + (r.skipped.length ? ' (' + r.skipped.length + ' could not be added: ' + r.skipped[0].why + ')' : '') : r.skipped[0]?.why || 'Nothing was added'); };
   const inboxPick = () => tryDo(async () => fed(await call('inboxPick')));
   /* 文件直接拖到存储箱模块上 */
   const dropBox = e => [...(e.dataTransfer?.types || [])].includes('Files') && e.target.closest?.('[data-m="inbox"]');
@@ -401,65 +401,124 @@
   });
 
   /* ── 桌宠 ── */
+  /* 背景做成和卷卷组一样的手工钩织感：毛线针脚纹理、平针缝线、毛毡太阳和小地垫；颜色仍是首页的淡雅色，不抢模块的玻璃感 */
+  const KNIT = n => `<defs><pattern id="pk-knit" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5 3 4.300 6 .5" fill="none" stroke="#fff" stroke-opacity="${n ? .06 : .24}" stroke-width="1.300" stroke-linecap="round"/><path d="M0 2 3 5.800 6 2" fill="none" stroke="#000" stroke-opacity="${n ? .12 : .045}" stroke-width="1"/></pattern>
+    <filter id="pk-fuzz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
+  /** 一片毛线地：底色 + 针脚纹理 + 沿上沿的一道缝线 */
+  const yarn = (top, fill, n, d = 6) => `<path d="${top}V200H0Z" fill="${fill}"/><path d="${top}V200H0Z" fill="url(#pk-knit)"/><path d="${top}" transform="translate(0 ${d})" fill="none" stroke="${n ? '#E9E3D0' : '#FFFDF6'}" stroke-opacity="${n ? .28 : .75}" stroke-width="1.300" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+  const sun = (x, y, n) => `<g class="sun"><circle cx="${x}" cy="${y}" r="19" fill="${n ? '#E3DCC6' : '#F2C996'}"/><circle cx="${x}" cy="${y}" r="19" fill="url(#pk-knit)"/><circle cx="${x}" cy="${y}" r="14.500" fill="none" stroke="${n ? '#B9B19A' : '#FFF6E6'}" stroke-width="1.200" stroke-dasharray="3 3" stroke-linecap="round"/></g>`;
+  const puff = (x, y, k, n) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${n ? '#3B4553' : '#FBF8F1'}" stroke="${n ? '#5A6574' : '#E7DFCF'}" stroke-width="1" stroke-dasharray="2.500 2.500"><path d="M-22 6a9 9 0 0 1 6-15 12 12 0 0 1 22-3 10 10 0 0 1 16 8 7 7 0 0 1 0 10Z"/></g>`;
+  /** 宠物脚下的钩针小地垫，让照片“站”在场景里 */
+  const rug = n => `<g transform="translate(200 187)"><ellipse rx="66" ry="10.500" fill="${n ? '#4A4038' : '#F1E3CF'}" opacity=".9"/><ellipse rx="66" ry="10.500" fill="url(#pk-knit)"/>${[58, 44, 30].map((r, i) => `<ellipse rx="${r}" ry="${r * .16}" fill="none" stroke="${n ? '#8B7A66' : i % 2 ? '#E2A99A' : '#FFFBF3'}" stroke-width="1.300" stroke-dasharray="4 3" opacity=".8"/>`).join('')}</g>`;
+  const fuzz = '<rect width="400" height="200" fill="#000" filter="url(#pk-fuzz)"/>';
   const SCENE = {
-    hill: n => `<circle cx="142" cy="84" r="20" fill="${n ? '#E9E3D0' : '#F4CE9B'}"/><path d="M0 138Q70 92 150 130T300 112T400 128V200H0Z" fill="${n ? '#2B3846' : '#DDE3CF'}"/><path d="M0 160Q100 122 210 150T400 140V200H0Z" fill="${n ? '#26333B' : '#C6D2B7'}"/><path d="M0 178Q200 164 400 176V200H0Z" fill="${n ? '#202C30' : '#AFC09F'}"/>`,
-    sea: n => `<circle cx="142" cy="92" r="20" fill="${n ? '#E9E3D0' : '#F3C29A'}"/><path d="M0 126H400V200H0Z" fill="${n ? '#243A4A' : '#BCD6DF'}"/><path d="M0 144Q50 138 100 144T200 144T300 144T400 144V200H0Z" fill="${n ? '#1F3342' : '#A5C8D4'}"/><path d="M0 172Q200 158 400 170V200H0Z" fill="${n ? '#3A352C' : '#EADBBB'}"/>`,
-    snow: n => `<path d="M40 170 150 66 260 170Z" fill="${n ? '#36404E' : '#CBD6E0'}"/><path d="M150 66 122 92 140 100 152 90 166 102 178 92Z" fill="${n ? '#9FAAB8' : '#fff'}"/><path d="M180 170 280 88 390 170Z" fill="${n ? '#2E3744' : '#DAE2E9'}"/><path d="M280 88 258 106 276 112 290 104 304 108Z" fill="${n ? '#8C97A6' : '#fff'}"/><path d="M0 170Q200 154 400 168V200H0Z" fill="${n ? '#4A5361' : '#EEF2F5'}"/>${[[70, 60], [120, 40], [210, 54], [250, 36], [160, 130], [230, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.600" fill="${n ? '#C6D0DC' : '#C9D5DF'}"/>`).join('')}`
+    hill: n => KNIT(n) + sun(142, 84, n) + puff(282, 52, 1, n) + puff(70, 70, .7, n) +
+      yarn('M0 138Q70 92 150 130T300 112T400 128', n ? '#2E3B48' : '#DCE2CC', n) + yarn('M0 160Q100 122 210 150T400 140', n ? '#28353D' : '#C7D3B5', n) +
+      yarn('M0 178Q200 164 400 176', n ? '#222E32' : '#B3C3A2', n, 5) + rug(n) + fuzz,
+    sea: n => KNIT(n) + sun(142, 92, n) + puff(300, 56, .9, n) +
+      yarn('M0 126H400', n ? '#26394A' : '#C0D6DD', n, 9) + yarn('M0 144Q25 138 50 144T100 144T150 144T200 144T250 144T300 144T350 144T400 144', n ? '#213443' : '#A9C8D2', n) +
+      yarn('M0 172Q200 158 400 170', n ? '#3C362D' : '#EBDDBF', n, 5) + rug(n) + fuzz,
+    snow: n => KNIT(n) + puff(310, 40, .8, n) +
+      `<path d="M40 170 150 66 260 170Z" fill="${n ? '#36404E' : '#CED8E0'}"/><path d="M40 170 150 66 260 170Z" fill="url(#pk-knit)"/><path d="M180 170 280 88 390 170Z" fill="${n ? '#2E3744' : '#DCE3EA'}"/><path d="M180 170 280 88 390 170Z" fill="url(#pk-knit)"/>` +
+      `<path d="M150 66 122 92 140 100 152 90 166 102 178 92Z" fill="${n ? '#9FAAB8' : '#FFFDF8'}" stroke="${n ? '#C6D0DC' : '#D7DEE5'}" stroke-dasharray="2.500 2.500"/><path d="M280 88 258 106 276 112 290 104 304 108Z" fill="${n ? '#8C97A6' : '#FFFDF8'}" stroke="${n ? '#C6D0DC' : '#D7DEE5'}" stroke-dasharray="2.500 2.500"/>` +
+      [[70, 60], [120, 40], [210, 54], [250, 36], [160, 130], [230, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${n ? '#C6D0DC' : '#fff'}" stroke="${n ? '#8C97A6' : '#D2DBE3'}" stroke-width=".8"/>`).join('') +
+      yarn('M0 170Q200 154 400 168', n ? '#4A5361' : '#EFF3F6', n) + rug(n) + fuzz
   };
-  const catSvg = window.PetArt.catSvg;
-  let sayTimer = null, sayText = '', awake = 0;
-  const asleep = () => { const h = new Date().getHours(); return (h >= 23 || h < 6) && Date.now() > awake; };
+  let sayTimer = null, sayText = '', spot = 0.5;
+  /** 神态和走动的规则在 pet-art.js；首页里它只在小场景里左右走走 */
+  const pm = window.PetArt.mind(() => q('.cat'), {
+    idleSleep: true,
+    food: () => S ? S.pet.food : 100,
+    walk: dir => new Promise(done => {
+      const c = q('.cat');
+      if (!c || !isHome() || board.editing() || !board.has('pet')) return done();
+      let to = spot + dir * (0.12 + Math.random() * 0.14);
+      if (to < 0.3 || to > 0.7) { to = spot - dir * 0.15; c.classList.toggle('left', dir > 0); }
+      to = Math.max(0.3, Math.min(0.7, to));
+      const ms = Math.round(Math.abs(to - spot) * 9000) + 300;
+      spot = to; c.style.transition = `left ${ms}ms linear`; c.style.left = spot * 100 + '%';
+      setTimeout(() => { c.style.transition = ''; done(); }, ms);
+    })
+  });
   function drawPet() {
     if (!board.has('pet')) return;
     const p = S.pet, night = currentTheme() === 'dark';
-    put('pet', `<div class="scene"><svg class="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[p.scene](night)}</svg><div class="ptag">${esc(p.name)}<span class="sub">Lv.${p.level}</span></div><button type="button" class="cat" data-a="pat" data-k="cat" aria-label="Pet ${esc(p.name)}"><span class="hrt">♥</span>${catSvg(p.outfit)}</button><div class="say" role="status"></div></div><div class="pinfo"></div>`);
+    put('pet', `<div class="scene"><svg class="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[p.scene](night)}</svg><div class="ptag">${esc(p.name)}<span class="sub">Lv.${p.level}</span></div><button type="button" class="cat" data-a="pat" data-k="cat" data-mood="${pm.mood()}" style="left:${spot * 100}%" aria-label="摸摸${esc(p.name)}（${esc(window.PetArt.nameOf(p.kind))}）"><span class="hrt">♥</span>${window.PetArt.html(p.kind)}</button><div class="say" role="status"></div></div><div class="pinfo"></div>`);
     // 状态单独画，免得打断小猫的动作
-    const info = `<div class="st">Food<div class="bar"><i style="width:${p.food}%"></i></div></div><div class="st">Mood<div class="bar"><i style="width:${p.mood}%"></i></div></div><div class="pbtn"><button type="button" class="chip" data-a="feed" data-k="feed" title="${p.fish} fish snacks left; finish tasks to earn more">Feed ${p.fish}</button><button type="button" class="chip" data-a="dress" data-k="dress">Dress up</button></div>`;
+    const info = `<div class="st">饱食<div class="bar"><i style="width:${p.food}%"></i></div></div><div class="st">心情<div class="bar"><i style="width:${p.mood}%"></i></div></div><div class="pbtn"><button type="button" class="chip" data-a="feed" data-k="feed" title="还有 ${p.fish} 条小鱼干，完成任务会再得">喂食 ${p.fish}</button><button type="button" class="chip" data-a="dress" data-k="dress">装扮</button></div>`;
     const n = q('.pinfo'), st = n.querySelectorAll('.bar i');
-    if (st.length) { st[0].style.width = p.food + '%'; st[1].style.width = p.mood + '%'; const f = q('[data-a="feed"]', n); f.textContent = 'Feed ' + p.fish; f.title = `${p.fish} fish snacks left; finish tasks to earn more`; } else n.innerHTML = info;
-    q('.cat').classList.toggle('sleep', asleep());
+    if (st.length) { st[0].style.width = p.food + '%'; st[1].style.width = p.mood + '%'; const f = q('[data-a="feed"]', n); f.textContent = '喂食 ' + p.fish; f.title = `还有 ${p.fish} 条小鱼干，完成任务会再得`; } else n.innerHTML = info;
     showSay();
   }
   function showSay() { const s = q('.say'); if (s) { s.textContent = sayText || s.textContent; s.classList.toggle('on', !!sayText); } }
   function say(text) { if (!text) return; sayText = text; clearTimeout(sayTimer); sayTimer = setTimeout(() => { sayText = ''; showSay(); }, 4200); showSay(); }
-  function act(...cls) { awake = Date.now() + 60e3; const c = q('.cat'); if (!c) return; c.classList.remove('sleep', 'joy', 'sad', 'love'); void c.offsetWidth; c.classList.add(...cls); }
-  const upText = up => 'Reached level ' + up.level + '!' + (up.unlocked.length ? ' Unlocked ' + up.unlocked.join(', ') : '');
-  const PURR = ['Meow~', 'So comfy', 'More pats', 'Purr purr', 'You got this today'];
-  async function pat() { act('joy', 'love'); const r = await tryDo(() => call('petPat')); if (r) say(r.up ? upText(r.up) : PURR[Math.floor(Math.random() * PURR.length)]); }
-  async function feed() { const r = await tryDo(() => call('petFeed')); if (!r) return; if (r.ok) act('joy'); say(r.up ? upText(r.up) : r.say); }
+  /** act('happy', 'love')：换个神态，love 再冒个小心心 */
+  function act(mood, love) {
+    pm.show(mood);
+    const c = q('.cat');
+    if (love && c) { c.classList.remove('love'); void c.offsetWidth; c.classList.add('love'); }
+  }
+  const upText = up => '升到 ' + up.level + ' 级啦！' + (up.unlocked.length ? '解锁了' + up.unlocked.join('、') : '');
+  const PURR = ['That feels nice', 'More pets?', 'Glad you are here', 'Ready to work together'];
+  async function pat() { act('happy', 'love'); const r = await tryDo(() => call('petPat')); if (r) say(r.up ? upText(r.up) : PURR[Math.floor(Math.random() * PURR.length)]); }
+  async function feed() { const r = await tryDo(() => call('petFeed')); if (!r) return; if (r.ok) act('eat'); say(r.up ? upText(r.up) : r.say); }
   function react(m) {
-    if (m.ok) { act('joy', 'love'); say(m.up ? upText(m.up) : 'Done! Fish snack +1'); }
+    if (m.ok) { act('happy', 'love'); say(m.up ? upText(m.up) : 'Done! Fish snack +1'); }
     else { act('sad'); say('“' + m.title.replace(/\s*[(（].*$/, '') + '” failed. Try again?'); }
   }
+  /** 装扮：左边实时预览（和首页同一个场景），右边选伙伴、背景，下面是桌面桌宠开关 */
   function dressUp() {
-    const p = S.pet, body = el('div', 'hm-list');
-    const nick = el('input', 'hm-input', { type: 'text', value: p.name, maxLength: 12 });
-    nick.setAttribute('aria-label', 'Pet name');
-    const m = modal(p.name + '’s outfit', [body], [el('span', 'auto-intro', { textContent: `Lv.${p.level} · XP ${Math.round(p.xp)} / ${p.need}` + (p.streak > 1 ? ` · ${p.streak}-day streak` : '') }),
+    const p = S.pet, night = () => currentTheme() === 'dark';
+    const nick = el('input', 'hm-input', { type: 'text', value: p.name, maxLength: 12, placeholder: '给它起个名字' });
+    nick.setAttribute('aria-label', '桌宠的名字');
+    const stage = el('div', 'hm-prev'), side = el('div', 'hm-side');
+    const body = el('div', 'hm-st');
+    body.append(el('div', 'hm-left', {}), side);
+    body.firstChild.append(stage, el('label', 'hm-lab', { textContent: '名字' }), nick);
+    const xp = el('div', 'hm-xp');
+    xp.innerHTML = `<span>Lv.${p.level}</span><i><b style="width:${Math.min(100, p.xp / p.need * 100)}%"></b></i><small>${Math.round(p.xp)} / ${p.need} 经验${p.streak > 1 ? ' · 连续见面 ' + p.streak + ' 天' : ''}</small>`;
+    const m = modal(p.name + '的小窝', [body], [xp,
       btn('Done', 'primary', async () => { if (nick.value.trim() && nick.value.trim() !== p.name) await tryDo(() => call('petName', nick.value)); m.close(); })]);
-    function draw() {
-      const group = (label, kind, list) => {
-        const line = el('div', 'hm-opts');
-        for (const x of list) {
-          const lock = x.level > S.pet.level, b = el('button', 'btn small', { type: 'button', textContent: lock ? x.name + ' · Lv.' + x.level : x.name, disabled: lock });
-          if (S.pet[kind] === x.id) b.classList.add('primary');
-          b.setAttribute('aria-pressed', S.pet[kind] === x.id);
-          b.onclick = async () => { await tryDo(() => call('petDress', { kind, id: x.id })); await load(); draw(); };
-          line.append(b);
-        }
-        return [el('div', 'hm-sec', { textContent: label }), line];
-      };
-      const desk = el('div', 'hm-opts');
-      for (const [on, t] of [[true, 'Keep me on the desktop'], [false, 'Home only']]) {
-        const x = el('button', 'btn small' + (S.desk.on === on ? ' primary' : ''), { type: 'button', textContent: t });
-        x.setAttribute('aria-pressed', S.desk.on === on);
-        x.onclick = async () => { await tryDo(() => call('deskSet', { on })); await load(); draw(); };
-        desk.append(x);
-      }
-      body.replaceChildren(el('div', 'hm-sec', { textContent: 'Name' }), nick, ...group('Wear', 'outfit', S.pet.outfits), ...group('Scene', 'scene', S.pet.scenes),
-        el('div', 'hm-sec', { textContent: 'Desktop pet (stays when the main window closes; files dropped on it go to the inbox)' }), desk);
+    document.querySelector('.store-modal-backdrop:last-child .store-modal')?.classList.add('hm-studio');
+    let cheer = 0;
+    const scene = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[id](night())}</svg>`;
+    function paintStage(happy) {
+      const k = S.pet.kind;
+      stage.innerHTML = scene(S.pet.scene) + `<div class="pv" data-mood="${happy ? 'happy' : 'normal'}">${window.PetArt.html(k)}</div><div class="cap"><b>${esc(window.PetArt.nameOf(k))}</b></div>`;
+      if (happy) { clearTimeout(cheer); cheer = setTimeout(() => { const v = stage.querySelector('.pv'); if (v) v.dataset.mood = 'normal'; }, 1300); }
     }
-    draw();
+    async function choose(kind, id) { await tryDo(() => call('petDress', { kind, id })); await load(); draw(); paintStage(true); }
+    function draw() {
+      const kinds = el('div', 'hm-grid');
+      for (const x of S.pet.kinds) {
+        const on = S.pet.kind === x.id, b = el('button', 'hm-tile', { type: 'button', title: x.name });
+        b.setAttribute('aria-pressed', on);
+        b.innerHTML = `<img src="pets/${x.id}/normal.webp" alt=""><span>${esc(x.name)}</span>`;
+        b.onmouseenter = () => { b.firstChild.src = `pets/${x.id}/happy.webp`; };
+        b.onmouseleave = () => { b.firstChild.src = `pets/${x.id}/normal.webp`; };
+        b.onclick = () => { if (!on) choose('kind', x.id); };
+        kinds.append(b);
+      }
+      const scenes = el('div', 'hm-scenes');
+      for (const x of S.pet.scenes) {
+        const lock = x.level > S.pet.level, on = S.pet.scene === x.id, b = el('button', 'hm-scn', { type: 'button', disabled: lock });
+        b.setAttribute('aria-pressed', on);
+        b.innerHTML = scene(x.id) + `<span>${esc(x.name)}${lock ? `<small>${x.level} 级解锁</small>` : ''}</span>`;
+        b.onclick = () => { if (!on) choose('scene', x.id); };
+        scenes.append(b);
+      }
+      const sw = el('button', 'hm-sw', { type: 'button' });
+      sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', !!S.desk.on); sw.setAttribute('aria-label', '在桌面上陪我');
+      sw.onclick = async () => { await tryDo(() => call('deskSet', { on: !S.desk.on })); await load(); draw(); };
+      const desk = el('div', 'hm-row');
+      desk.innerHTML = '<div><b>在桌面上陪我</b><small>主窗口关了也在；把文件拖给它，就放进存储箱</small></div>';
+      desk.append(sw);
+      side.replaceChildren(el('div', 'hm-sec', { textContent: '伙伴' }), kinds, el('div', 'hm-sec', { textContent: '背景' }), scenes, desk);
+    }
+    draw(); paintStage(false);
+    // 窗口开着时切换深浅色：预览和背景缩略图跟着换；窗口关了就停
+    const mo = new MutationObserver(() => { if (!stage.isConnected) return mo.disconnect(); paintStage(false); draw(); });
+    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
   /* ── 弹窗与菜单 ── */
@@ -517,7 +576,7 @@
   const ACT = {
     palette: () => window.wb.openPalette(), rename: b => rename(b), tab: b => { tab = b.dataset.v; pref.set('tab', tab); drawTasks(); },
     stop: b => window.wb.stop(b.dataset.v), goto: b => selectWorkspace(b.dataset.v), again: b => again(b.dataset.v), product: b => productMenu(b, b.dataset.v),
-    check: b => tryDo(async () => { const r = await call('todoToggle', b.dataset.v); if (r.ok) { act('joy', 'love'); say(r.up ? upText(r.up) : 'One done!'); } }), drop: b => tryDo(() => call('todoRemove', b.dataset.v)),
+    check: b => tryDo(async () => { const r = await call('todoToggle', b.dataset.v); if (r.ok) { act('happy', 'love'); say(r.up ? upText(r.up) : 'One done!'); } }), drop: b => tryDo(() => call('todoRemove', b.dataset.v)),
     launch: b => launch(b.dataset.v), quickEdit, todoNew,
     edit: board.start, edAdd: board.add, edRemove: b => board.remove(b.dataset.v), edSize: b => board.size(b.dataset.v, b.dataset.s), autoNew: () => window.AutoTasks.create(),
     auto: b => tryDo(async () => { const r = await window.wb.autoToggle(b.dataset.v, b.getAttribute('aria-checked') !== 'true'); if (!r.ok) throw new Error(r.error); await loadAutos(); }),
@@ -567,6 +626,7 @@
       shown = isHome();
       loadAutos(); loadTracks(); loadHot(); ypmPoll();
       const p = S.pet;
+      if (hello.up || hello.say) act('happy');
       say(hello.up ? upText(hello.up) : hello.say || (p.food < 30 ? 'Getting a bit hungry…' : ''));
     });
   })();
