@@ -15,11 +15,11 @@
     music: ['Music', 'Play music from this computer', ['S', 'M'], 'M'],
     heat: ['Footprints', 'Tasks finished each day', ['S', 'M'], 'M'],
     auto: ['Automations', 'Plugins that run on a schedule', ['S', 'M', 'L'], 'M'],
-    inbox: ['Inbox', 'Files fed to the pet, ready to hand to plugins', ['S', 'M', 'T', 'L'], 'M']
+    inbox: ['Inbox', 'Files fed to the pet, ready to hand to plugins', ['S', 'M', 'T', 'L'], 'S']
   };
   const t = (id, name, desc, list, calm = false) => ({ id, name, desc, calm, items: list.split(' ').map(x => { const [m, s] = x.split('/'); return { m, s }; }) });
   const TEMPLATES = [
-    t('balance', 'Balanced', 'Every module on one screen', 'tasks/L pet/T hot/T quick/M music/M heat/S inbox/M auto/S'),
+    t('balance', 'Balanced', 'Every module on one screen', 'tasks/L pet/T hot/T quick/M music/M heat/M inbox/S auto/S'),
     t('calm', 'Minimal', 'Just the greeting and your favorites', 'quick/W tasks/S music/M pet/S', true),
     t('buddy', 'Companion', 'The pet takes center stage', 'pet/XL tasks/L music/M quick/M heat/M auto/S hot/S'),
     t('news', 'Morning', 'See what is happening today first', 'hot/H tasks/L music/S quick/S heat/M auto/S pet/S'),

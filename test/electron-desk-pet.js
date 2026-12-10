@@ -26,15 +26,15 @@ app.whenReady().then(async () => {
     for (const w of [main, pet]) { w.webContents.setBackgroundThrottling(false); w.webContents.on('console-message', e => { if (e.level === 'error') errors.push(e.message); }); }
     const js = c => main.webContents.executeJavaScript(c), pj = c => pet.webContents.executeJavaScript(c);
     const shot = async (w, n) => { if (!shots) return; await sleep(400); fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, n + '.png'), (await w.webContents.capturePage()).toPNG()); };
-    await until(() => pj("!!document.querySelector('.cat svg')"), '桌宠画出来');
+    await until(() => pj("document.querySelectorAll('.cat img').length===5 && document.querySelector('.cat img').naturalWidth>0"), '桌宠画出来');
     assert.ok(pet.isAlwaysOnTop(), '默认总在最前'); assert.equal(pet.isFocused(), false, '出现时不抢焦点');
     const [px, py] = pet.getPosition(), wa = require('electron').screen.getPrimaryDisplay().workArea;
     assert.ok(px > wa.x + wa.width / 2 && py > wa.y + wa.height / 2, '默认在右下角');
-    await until(() => js("document.querySelectorAll('[data-m=inbox]').length===1 && document.querySelector('[data-m=inbox]').innerText.includes('on the desktop')"), '首页有空的存储箱');
+    await until(() => js("document.querySelectorAll('[data-m=inbox]').length===1 && document.querySelector('[data-m=inbox]').innerText.includes('Drop files on')"), '首页有空的存储箱');
 
     // 拖文件到身上：张嘴；拿不到路径的（比如网页里拖来的）会摇头
     await pj("(()=>{const t=new DataTransfer();t.items.add(new File(['x'],'a.txt'));window.dispatchEvent(new DragEvent('dragenter',{dataTransfer:t,bubbles:true}))})()");
-    await until(() => pj("document.querySelector('.cat').classList.contains('open') && getComputedStyle(document.querySelector('.gulp')).display==='block'"), '张嘴'); await shot(pet, '1-open');
+    await until(() => pj("document.querySelector('.cat').dataset.mood==='eat'"), '张嘴'); await shot(pet, '1-open');
     await pj("(()=>{const t=new DataTransfer();t.items.add(new File(['x'],'a.txt'));window.dispatchEvent(new DragEvent('drop',{dataTransfer:t,bubbles:true,cancelable:true}))})()");
     await until(() => pj("document.querySelector('.say').textContent==='I cannot eat that'"), '吃不了');
 
@@ -43,15 +43,17 @@ app.whenReady().then(async () => {
     const r = await pj(`window.desk.feed(${JSON.stringify([video, note, files])})`);
     assert.deepEqual(r.added, ['周会 录像.mp4', '读书笔记.txt']); assert.equal(r.skipped[0].why, 'Folders cannot go in');
     await until(() => js("document.querySelectorAll('[data-m=inbox] .rows li').length===2"), '存储箱里有两个');
-    assert.match(await js("document.querySelector('[data-m=inbox]').innerText"), /3\.2 MB/);
+    assert.equal(await js("document.querySelector('[data-m=inbox]').dataset.s"), 'S');
+    await js("window.wb.home('state').then(r => { const l = r.value.layout; l.items.find(x => x.m === 'inbox').s = 'M'; return window.wb.home('setLayout', l); })");
+    await until(() => js("document.querySelector('[data-m=inbox]').innerText.includes('3.2 MB')"), '中号存储箱显示文件大小');
     // 吃的动作
-    await pj("document.querySelector('.cat').classList.add('eat')"); await shot(pet, '2-eat');
+    await pj("document.querySelector('.cat').dataset.mood='eat'"); await shot(pet, '2-eat');
 
     // 点桌宠：主窗口回来，并且在首页
     await js("selectWorkspace('demo')"); await sleep(200);
-    const b = await pj("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('.cat').getBoundingClientRect())");
-    pet.webContents.sendInputEvent({ type: 'mouseDown', x: b[0], y: b[1], button: 'left', clickCount: 1 });
-    pet.webContents.sendInputEvent({ type: 'mouseUp', x: b[0], y: b[1], button: 'left', clickCount: 1 });
+    await pj("document.querySelector('.cat').dispatchEvent(new PointerEvent('pointerdown', {button: 0}))");
+    await sleep(80);
+    await pj("document.querySelector('.cat').dispatchEvent(new PointerEvent('pointerup', {button: 0}))");
     await until(() => main.isVisible() && js("document.documentElement.dataset.view==='home'"), '点桌宠打开工作台首页');
 
     // 存储箱：处理（只列对口的插件）、文件被删
@@ -72,6 +74,16 @@ app.whenReady().then(async () => {
     const home = (op, arg) => js(`window.wb.home(${JSON.stringify(op)},${JSON.stringify(arg)}).then(r=>r.ok)`);
     await home('deskSet', { on: false }); await until(() => !find(u => u.endsWith('desk-pet.html')), '藏起来');
     await home('deskSet', { on: true }); await until(() => find(u => u.endsWith('desk-pet.html')), '回来');
+    const reopened = find(u => u.endsWith('desk-pet.html'));
+    await until(() => reopened.webContents.executeJavaScript('!!window.desk'), '桌宠接口');
+    await home('deskSet', { walk: false });
+    const stationary = reopened.getPosition();
+    await reopened.webContents.executeJavaScript('window.desk.walk(-1)');
+    assert.deepEqual(reopened.getPosition(), stationary, '关闭走动不移动');
+    await home('deskSet', { walk: true });
+    await reopened.webContents.executeJavaScript('window.desk.walk(-1)');
+    assert.notDeepEqual(reopened.getPosition(), stationary, '自主走动移动窗口');
+
     for (const z of ['S', 'M', 'T', 'L']) {
       await js(`window.wb.home('state').then(r=>{const l=r.value.layout;l.items.find(x=>x.m==='inbox').s='${z}';return window.wb.home('setLayout',l)})`); await sleep(500);
       assert.equal(await js("(x=>x.scrollWidth<=x.clientWidth+1)(document.querySelector('[data-m=inbox]>.in'))"), true, z + ' 不横向溢出');
