@@ -67,7 +67,8 @@ def load_config():
            # saying goodbye; see the note in /orb.
            "state_timeout_s": 600}
     try:
-        cfg.update(json.loads((HERE / "barehands.json").read_text()))
+        config_file = Path(os.environ.get("BAREHANDS_CONFIG") or (HERE / "barehands.json"))
+        cfg.update(json.loads(config_file.read_text(encoding="utf-8-sig")))
     except Exception:
         pass
     if not cfg.get("orbs"):
@@ -222,10 +223,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/__workbench_barehands_ready":
+            body = b"barehands-workbench"
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(b"barehands-workbench")
+            self.wfile.write(body)
             return
         if self.path == "/config":
             # the page builds its ring name + orb bloom from this

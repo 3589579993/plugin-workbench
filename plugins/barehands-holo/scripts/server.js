@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
@@ -30,10 +31,16 @@ sdk.main(async () => {
     return;
   }
 
+  const config = sdk.dataFile('barehands.json');
+  const legacy = path.join(appDir, 'barehands.json');
+  if (fs.existsSync(legacy) && !fs.existsSync(config)) {
+    try { fs.copyFileSync(legacy, config, fs.constants.COPYFILE_EXCL); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+  }
   const python = await sdk.runtime.python(path.join(__dirname, 'python.lock'));
   const child = spawn(python, ['server.py'], {
     cwd: appDir,
-    env: { ...process.env, BAREHANDS_PORT: url.port },
+    env: { ...process.env, BAREHANDS_PORT: url.port, BAREHANDS_CONFIG: config },
     stdio: ['ignore', 'inherit', 'inherit'],
     windowsHide: true
   });

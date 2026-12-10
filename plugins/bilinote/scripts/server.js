@@ -60,7 +60,7 @@ sdk.main(async () => {
     console.log('[OK] BiliNote 服务已在运行：' + URL);
     return;
   }
-  const python = await sdk.runtime.python(path.join(__dirname, 'python.lock'), ['uvicorn']);
+  const python = await sdk.runtime.python(path.join(__dirname, 'python.lock'), ['uvicorn', 'av', 'chromadb', 'faster_whisper']);
 
   const binDir = await sdk.runtime.toolDirectory('ffmpeg');
   console.log('正在启动 BiliNote 视频转图文笔记后端服务…（首次启动要加载大量依赖，可能需要 1–3 分钟）');

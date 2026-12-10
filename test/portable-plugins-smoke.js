@@ -3,11 +3,25 @@
 const assert = require('node:assert/strict');
 const { execFileSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
+const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { once } = require('node:events');
 const { setTimeout: wait } = require('node:timers/promises');
 const { tool, toolDirectory, executable, python } = require('../lib/plugin-runtime');
+
+function readLocalPage(url) {
+  return new Promise((resolve, reject) => {
+    const request = http.get(url, { timeout: 5000 }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('error', reject);
+      response.on('end', () => resolve({ status: response.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    request.on('error', reject);
+    request.on('timeout', () => request.destroy(new Error('Timed out waiting for ' + url)));
+  });
+}
 
 async function barehands(binary) {
   const child = spawn(binary, ['server.py'], {
@@ -25,11 +39,12 @@ async function barehands(binary) {
       if (!address) await wait(100);
     }
     assert.ok(address, 'BareHands published its actual address');
-    const health = await fetch(address + '/__workbench_barehands_ready');
-    assert.equal(await health.text(), 'barehands-workbench');
-    assert.equal((await fetch(address + '/stage.html')).status, 200);
+    const health = await readLocalPage(address + '/__workbench_barehands_ready');
+    assert.equal(health.status, 200);
+    assert.equal(health.body, 'barehands-workbench');
+    assert.equal((await readLocalPage(address + '/stage.html')).status, 200);
   } finally {
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
       const closed = once(child, 'exit');
       child.kill();
       await closed;

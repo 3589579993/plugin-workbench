@@ -80,3 +80,22 @@ test('managed dependencies are excluded from installed copies and authors retain
   assert.deepEqual(fs.readdirSync(path.join(dir, 'dest')), ['scripts']);
   assert.equal(fs.statSync(path.join(dir, 'dest', 'scripts', 'python.lock')).mtimeMs, 1700000000000);
 });
+
+test('BareHands upgrades preserve the custom configuration and media', t => {
+  const dir = temporary(t);
+  const target = path.join(dir, 'barehands-holo');
+  const app = path.join(target, 'app');
+  const manifest = { id: 'barehands-holo', name: 'BareHands Holo', actions: [] };
+  installWorkspace(target, stage => {
+    fs.writeFileSync(path.join(stage, 'manifest.json'), JSON.stringify(manifest));
+    fs.mkdirSync(path.join(stage, 'app', 'media'), { recursive: true });
+    fs.writeFileSync(path.join(stage, 'app', 'barehands.json'), '{"name":"Custom UI"}');
+    fs.writeFileSync(path.join(stage, 'app', 'media', 'prop.txt'), 'custom prop');
+  });
+  installWorkspace(target, stage => {
+    fs.writeFileSync(path.join(stage, 'manifest.json'), JSON.stringify({ ...manifest, version: '2' }));
+    fs.mkdirSync(path.join(stage, 'app', 'media'), { recursive: true });
+  });
+  assert.equal(fs.readFileSync(path.join(app, 'barehands.json'), 'utf8'), '{"name":"Custom UI"}');
+  assert.equal(fs.readFileSync(path.join(app, 'media', 'prop.txt'), 'utf8'), 'custom prop');
+});
