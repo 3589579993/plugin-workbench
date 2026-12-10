@@ -83,7 +83,10 @@ app.whenReady().then(async () => {
     await click('[data-a=feed]'); await sleep(200);
     const fed = saved().pet; assert.ok(fed.fish === before.fish - 1 && fed.food > before.food, '喂食');
     await click('[data-a=pat]'); await txt('.say', ''); await click('[data-a=dress]');
-    await until("document.querySelectorAll('.hm-opts button:disabled').length>3", '没到等级的锁着');
+    await until("document.querySelectorAll('.hm-grid button').length===10 && document.querySelectorAll('.hm-scenes button:disabled').length===2", '没到等级的锁着');
+    await click('.hm-tile[title="袜套柯基"]');
+    await until("document.querySelector('.hm-prev img').getAttribute('src') === 'pets/corgi/normal.webp'", '预览伙伴');
+    assert.equal(saved().pet.kind, 'corgi');
     await js("document.querySelector('.hm-input').value='豆豆'; [...document.querySelectorAll('.store-modal .btn')].find(b=>b.textContent==='Done').click()"); await txt('.ptag', '豆豆');
 
     // 音乐：能播、能拖、切页面不断
