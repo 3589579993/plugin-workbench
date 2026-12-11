@@ -1,7 +1,7 @@
 'use strict';
 // 到期提醒的判断：提前 N 天提醒一次，当天再提醒一次，同一期不重复
 
-const VERB = { pay: '扣费', expire: '到期', cancel: '该取消了' };
+const VERB = { pay: 'is charged', expire: 'expires', cancel: 'cancel' };
 
 function dayKey(d) {
   const p = n => String(n).padStart(2, '0');
@@ -18,15 +18,15 @@ function pick(items, sent, today) {
 }
 
 function line(i) {
-  const when = i.left === 0 ? '今天' : i.left === 1 ? '明天' : i.left + ' 天后';
-  return i.kind === 'cancel' ? `${i.name}：${when}${VERB.cancel}` : `${i.name}：${when}${VERB[i.kind]} ${i.price}`;
+  const when = i.left === 0 ? 'today' : i.left === 1 ? 'tomorrow' : 'in ' + i.left + ' days';
+  return i.kind === 'cancel' ? `${i.name}: ${VERB.cancel} ${when}` : `${i.name} ${VERB[i.kind]} ${when} (${i.price})`;
 }
 
 function message(todo) {
-  if (todo.length === 1) return { title: '订阅提醒', body: line(todo[0]) };
+  if (todo.length === 1) return { title: 'Subscription reminder', body: line(todo[0]) };
   const shown = todo.slice(0, 5).map(line);
-  if (todo.length > 5) shown.push(`还有 ${todo.length - 5} 笔，打开订阅管家查看`);
-  return { title: `${todo.length} 笔订阅快到期了`, body: shown.join('\n') };
+  if (todo.length > 5) shown.push(`${todo.length - 5} more; open Wallos to see them`);
+  return { title: `${todo.length} subscriptions are due soon`, body: shown.join('\n') };
 }
 
 function remember(sent, todo, today) {

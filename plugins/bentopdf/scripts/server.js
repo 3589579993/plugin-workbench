@@ -42,14 +42,14 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser: ' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] BentoPDF 本地服务已在运行：' + URL);
+    console.log('[OK] BentoPDF is already running: ' + URL);
     return;
   }
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('未找到 BentoPDF 构建产物：' + DIST);
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('BentoPDF build not found: ' + DIST);
 
   const server = http.createServer((req, res) => {
     let full = null;
@@ -64,8 +64,8 @@ sdk.main(async () => {
   });
 
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(PORT, '127.0.0.1', resolve); });
-  console.log('[OK] BentoPDF 工具箱已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开 BentoPDF 工具箱」处理文件；部分工具首次使用要联网下载组件；点「■ 停止」关闭。');
+  console.log('[OK] BentoPDF toolbox is ready: ' + URL);
+  console.log('Tip: click "🌐 Open BentoPDF toolbox (embedded)" to work on files; some tools download components on first use; click "■ Stop" to stop.');
 
   const quit = () => { server.close(); process.exit(0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

@@ -8,10 +8,9 @@ const { normalizeDecor, resolveDecorFile, injectHtml } = require('../lib/decor')
 const PLUGINS = path.join(__dirname, '..', 'plugins');
 const IDS = ['win98-css', 'arwes-scifi', 'firework-simulator', 'canvas-confetti', 'barehands-holo', 'shan-shui-inf',
   'city-roads', 'ez-tree', 'pqina-flip', 'koi-no-yume', 'koi-pond-garden', 'snowflakes-js',
-  'nes-css', 'system-css', 'doodle-css', 'meteocons', 'aora-bot',
-  'oneko-js', 'web-esheep', 'pet-pet', 'vscode-pets', 'dsh-pet'];
+  'meteocons', 'nes-css', 'system-css', 'doodle-css', 'vscode-pets', 'dsh-pet', 'oneko-js', 'aora-bot', 'web-esheep', 'pet-pet'];
 
-test('每款装饰插件都声明了可用的 decor，且文件齐全', () => {
+test('22 款装饰插件都声明了可用的 decor，且文件齐全', () => {
   for (const id of IDS) {
     const dir = path.join(PLUGINS, id);
     const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));

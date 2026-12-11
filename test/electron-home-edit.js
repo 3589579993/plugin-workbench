@@ -25,8 +25,8 @@ app.whenReady().then(async () => {
     const win = BrowserWindow.getAllWindows()[0], errors = [];
     win.webContents.setBackgroundThrottling(false);
     win.webContents.on('console-message', e => { if (e.level === 'error') errors.push(e.message); });
-    const js = c => win.webContents.executeJavaScript(c);
-    const until = async (c, what) => { for (let i = 0; i < 120; i++) { try { if (await js(c)) return; } catch (_) {} await sleep(80); } throw Error('等待超时：' + what); };
+    const js = require('./lib/page-js').pageJs(win.webContents);
+    const until = async (c, what) => { for (let i = 0; i < 120; i++) { try { if (await js.raw(c)) return; } catch (_) {} await sleep(80); } throw Error('等待超时：' + what); };
     const shot = async n => { if (!shots) return; await sleep(700); fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, n + '.png'), (await win.webContents.capturePage()).toPNG()); };
     const click = s => js(`document.querySelector(${JSON.stringify(s)}).click()`);
     const press = t => js(`[...document.querySelectorAll('.tools button,.store-modal button')].find(b=>b.textContent===${JSON.stringify(t)}).click()`);
@@ -34,20 +34,21 @@ app.whenReady().then(async () => {
     const saved = () => JSON.parse(fs.readFileSync(path.join(tmp, 'home.json'))).layout;
     const center = m => js(`(r=>[Math.round(r.left+r.width/2),Math.round(r.top+r.height*.3)])(document.querySelector('[data-m="${m}"]').getBoundingClientRect())`);
     const mouse = (type, [x, y]) => win.webContents.sendInputEvent({ type, x, y, button: 'left', clickCount: 1, modifiers: ['leftButtonDown'] });
-    await until("document.querySelectorAll('.home .w').length===8 && document.querySelector('.qa,.quick .none')", '首页');
-    const first = await order(); assert.equal(first, 'tasks/L pet/T hot/T quick/M music/M heat/M inbox/S auto/S');
+    await until("document.querySelectorAll('.home .w').length===9 && document.querySelector('.qa,.quick .none')", '首页');
+    const first = await order(); assert.equal(first, 'tasks/L pet/T hot/T pipes/W quick/M music/M heat/M inbox/S auto/S');
     for (const t of ['交软件工程作业', '整理实验截图', '复习第三章']) await js(`window.wb.home('todoAdd',{text:'${t}'})`);
 
     // 拖动
-    await click('[data-a=edit]'); await until("document.querySelectorAll('.ed').length===8", '进入编辑'); await shot('1-edit');
+    await click('[data-a=edit]'); await until("document.querySelectorAll('.ed').length===9", '进入编辑'); await shot('1-edit');
     const a = await center('music'), b = await center('pet');
     mouse('mouseMove', a); mouse('mouseDown', a);
-    for (let i = 1; i <= 12; i++) { mouse('mouseMove', a.map((v, k) => Math.round(v + (b[k] - v) * i / 12))); await sleep(50); }
+    // 先挪一点开始拖，再直接跳到桌宠上：一路慢慢拖会先后碰到中间的模块，换几次取决于时机（以前偶发失败的原因）
+    mouse('mouseMove', [a[0] + 10, a[1] + 10]); await sleep(60); mouse('mouseMove', b); await sleep(80);
     assert.ok(await js("!!document.querySelector('.w.drag')"), '拖着'); await shot('2-drag');
     mouse('mouseUp', b); await until("!document.querySelector('.w.drag')", '松手');
-    assert.ok(/^tasks\/L music\/M pet\/T/.test(await order()), await order());
+    assert.ok(/^tasks\/L (music\/M pet\/T|pet\/T music\/M) hot\/T/.test(await order()), await order());   // 换完后页面重排，松手时可能又落在桌宠上：在它前后都算拖到了
     // 键盘、改大小、移除，然后取消：全部还原
-    await js("document.querySelector('[data-m=heat] .ed').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))"); assert.ok(/inbox\/S heat\/M auto\/S$/.test(await order()), await order());
+    await js("document.querySelector('[data-m=heat] .ed').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))"); assert.ok(/heat\/M auto\/S$/.test(await order()), await order());
     await click('[data-a=edSize][data-v=tasks][data-s=XL]'); await until("document.querySelectorAll('.kan section').length===3", '任务板');
     await click('[data-a=edRemove][data-v=hot]'); assert.ok(!/hot/.test(await order()));
     await press('Cancel'); await until("!document.querySelector('.ed')", '退出'); assert.equal(await order(), first); assert.equal(saved(), null);
@@ -67,8 +68,8 @@ app.whenReady().then(async () => {
     await click('[data-a=todoNew]'); await js("document.querySelector('.hm-input').value='小尺寸待办'"); await press('Add'); await until("/小尺寸待办/.test(document.querySelector('.tasks').textContent)", '添加待办');
 
     // 插件自带模块
-    await click('[data-a=edit]'); await press('Add module'); await until("document.querySelectorAll('.hm-pick').length===11", '模块库'); await shot('5-library');
-    for (const t of ['我的卡片', 'Flip', 'Weather', 'Pet', 'Music']) await js(`[...document.querySelectorAll('.hm-pick')].find(b=>b.textContent.includes('${t}')).click()`);
+    await click('[data-a=edit]'); await press('Add module'); await until("document.querySelectorAll('.hm-pick').length===12", '模块库'); await shot('5-library');
+    for (const t of ['我的卡片', 'Flip', '天气挂件', 'Pet', 'Music']) await js(`[...document.querySelectorAll('.hm-pick')].find(b=>b.textContent.includes('${t}')).click()`);
     await press('OK'); await press('Done'); await until("!document.querySelector('.ed') && document.querySelectorAll('.home .w iframe').length===3", '小窗口');
     const inner = async () => { const f = win.webContents.mainFrame.framesInSubtree.find(x => /card\.html/.test(x.url)); return f ? f.executeJavaScript("document.getElementById('t').textContent") : ''; };
     for (let i = 0; i < 60 && !/你好 测试插件 S/.test(await inner()); i++) await sleep(100);

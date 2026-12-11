@@ -37,12 +37,11 @@ function ensureBin() {
 }
 
 // czkawka_cli 的退出码：0 = 没找到，11 = 找到了内容（不是出错），其余才是真的失败
-const isFound = error => error.message.includes('执行失败（11）');
 
 /** 运行扫描并显示输出；返回是否找到了内容 */
 async function scan(args) {
   try { await sdk.run(BIN, args); return false; }
-  catch (error) { if (isFound(error)) return true; throw error; }
+  catch (error) { if (error.code === 11) return true; throw error; }
 }
 
 /** 让引擎只产出报告文件、不打印英文，读回报告里的条目 */
@@ -65,7 +64,7 @@ async function findDuplicates(dir) {
 const MAX_SHOWN = 100;
 function size(n) {
   for (const unit of ['Bytes', 'KB', 'MB', 'GB']) {
-    if (n < 1000 || unit === 'GB') return (unit === '字节' ? n : n.toFixed(1)) + ' ' + unit;
+    if (n < 1000 || unit === 'GB') return (unit === 'Bytes' ? n : n.toFixed(1)) + ' ' + unit;
     n /= 1000;
   }
 }
@@ -88,8 +87,8 @@ function show(headline, blocks) {
 function showDuplicates(dir, groups) {
   const extra = groups.reduce((n, g) => n + g.length - 1, 0);
   const bytes = groups.reduce((n, g) => n + (g.length - 1) * g[0].size, 0);
-  show(extra ? 'Found it. ' + extra + ' A duplicate file, clean up and free. ' + size(bytes) : 'No duplicates found',
-    groups.map((g, i) => 'Rule ' + (i + 1) + ' Group:' + g.length + ' Each file is the same. ' + size(g[0].size) + '\n' +
+  show(extra ? 'Found ' + extra + ' duplicate files. Space recoverable: ' + size(bytes) : 'No duplicates found',
+    groups.map((g, i) => 'Group ' + (i + 1) + ': ' + g.length + ' identical files, ' + size(g[0].size) + ' each' + '\n' +
       g.map(f => '  · ' + short(dir, f.path)).join('\n')));
   return extra;
 }
@@ -134,7 +133,7 @@ sdk.main(async () => {
       groups.map((g, i) => 'Rule ' + (i + 1) + ' Group\n' + g.map(f => at(f) + '（' + f.width + '×' + f.height + '，' + size(f.size) + '）').join('\n')));
   } else if (cmd === 'empty-dirs') {
     const list = await report('empty-folders', dir);
-    show(list.length ? 'Found it. ' + list.length + ' Cannot initialise Evolution\'s mail component.' : 'No empty folder found', list.map(at));
+    show(list.length ? 'Found ' + list.length + ' empty folders' : 'No empty folder found', list.map(at));
   } else if (cmd === 'empty-files') {
     const list = await report('empty-files', dir);
     show(list.length ? 'Found it. ' + list.length + ' An empty file' : 'No empty files found', list.map(at));
@@ -148,7 +147,7 @@ sdk.main(async () => {
     if (!total) return;
     const ok = await sdk.request('confirm', {
       title: 'Confirm clean-up duplicate files',
-      message: 'Folder' + dir + 'There\'s something in it. ' + total + ' A duplicate document. Each group retains the first one and the rest is moved to the scrap paper (recoverable). Confirming continuation?'
+      message: 'Found ' + total + ' duplicate files in “' + dir + '”. Keep the oldest file in each group and move the others to the Trash?'
     });
     if (!ok) return sdk.cancelled();
     let moved = 0;

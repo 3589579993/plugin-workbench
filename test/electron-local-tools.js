@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const { capture } = require('../lib/plugin-command');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-tools-ui-中文 '));
 app.setPath('userData', tmp);
+process.env.WB_DESK_PET = '0';                   // 这个测试要数窗口个数，不出桌面桌宠
 for (const name of ['dev-panel','port-process']) fs.cpSync(path.join(__dirname,'..','plugins',name),path.join(tmp,'workspaces',name),{recursive:true});
 fs.writeFileSync(path.join(tmp,'workspaces-initialized'),'');
 const repo = path.join(tmp,'project'); fs.mkdirSync(repo);
@@ -30,7 +31,6 @@ app.on('browser-window-created',(_event,win)=>{
     },100);
   });
 });
-process.env.WB_DESK_PET = '0';                   // 这个测试要数窗口个数，不出桌面桌宠
 require('../main');
 const wait = async check => {
   for(let n=0;n<100;n++){ if(await check()) return; await new Promise(r=>setTimeout(r,100)); }

@@ -49,16 +49,16 @@ test('找到内容（11）和没找到（0）都算成功，其他退出码才�
     assert.equal((await run(a, 2)).code, 1, a);
   }
 });
-test('扫描结果是中文、只显示相对路径', opt, async () => {
+test('扫描结果只显示相对路径', opt, async () => {
   const r = await run('dup', 11, { dup: true });
-  assert.match(r.out, /^找到 2 个重复文件，清理后可腾出 8 字节\n第 1 组：3 个文件相同，每个 4 字节\n  · b-old\n/);
-  assert.match((await run('dup', 0)).out, /^没有发现重复文件\n$/);
+  assert.match(r.out, /^Found 2 duplicate files\. Space recoverable: 8 Bytes\nGroup 1: 3 identical files, 4 Bytes each\n  · b-old\n/);
+  assert.match((await run('dup', 0)).out, /^No duplicates found\n$/);
 });
 test('清理：保留最早的一份，其余进废纸篓，引擎本身绝不删除', opt, async () => {
   const r = await run('delete-dup', 11, { dup: true });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(r.trashed.sort(), ['a-new', 'c-mid']);
-  assert.match(r.asked, /2 个重复文件.*保留最早.*废纸篓/);
+  assert.match(r.asked, /2 duplicate files.*Keep the oldest.*Trash/);
   assert.doesNotMatch(r.calls, / -D /);
 });
 test('清理：没重复不打扰；取消、文件变动、移动失败都不误删', opt, async () => {

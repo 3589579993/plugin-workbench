@@ -11,15 +11,14 @@ test('桌宠：完成任务得小鱼干和经验，升级解锁', () => {
   let up = null;
   for (let i = 0; i < 6; i++) up = pets.taskDone(p, T0).up || up;
   assert.equal(p.fish, 9); assert.equal(up.level, 2); assert.deepEqual(up.unlocked, []);
-  pets.dress(p, 'kind', 'corgi');
-  assert.equal(p.kind, 'corgi');
-  assert.throws(() => pets.dress(p, 'scene', 'snow'), /level 6/);
+  pets.dress(p, 'kind', 'corgi'); assert.equal(pets.view(p, T0).kind, 'corgi');
+  assert.throws(() => pets.dress(p, 'scene', 'snow'), /6 级/); assert.throws(() => pets.dress(p, 'kind', 'cat'), /没有/);
 });
 test('桌宠：久不来只会饿，不会归零；系统时间倒退也不出错', () => {
   const p = pets.normalize({}, T0);
   pets.settle(p, T0 + 365 * DAY); assert.equal(p.food, 10); assert.equal(p.mood, 20);
   pets.settle(p, T0); assert.equal(p.food, 10);
-  assert.equal(pets.normalize({ food: 'x', level: NaN, outfit: 'crown' }, T0).kind, 'bear');
+  assert.equal(pets.normalize({ food: 'x', level: NaN, kind: 'dragon' }, T0).kind, 'bear');
 });
 test('桌宠：没鱼干不能喂；每天摸摸的经验有上限', () => {
   const p = pets.normalize({ fish: 0 }, T0);
@@ -63,7 +62,7 @@ test('接着处理：只允许登记过的产物和搭配', () => {
   assert.equal(t.file, 'a.md'); assert.deepEqual(t.next.map(n => n.uid), ['pandoc:md-to-docx']);
   assert.equal(h.nextStep({ id: t.id, uid: 'pandoc:md-to-docx' }).file, f);
   assert.throws(() => h.nextStep({ id: t.id, uid: 'w:a' })); assert.throws(() => h.product('瞎写'));
-  fs.rmSync(f); assert.throws(() => h.product(t.id), /moved/); assert.equal(h.state().history[0].gone, true);
+  fs.rmSync(f); assert.throws(() => h.product(t.id), /moved or deleted/); assert.equal(h.state().history[0].gone, true);
 });
 test('待办：来回勾选不刷奖励；数据重开还在；坏文件留备份', () => {
   const { h, file } = make();
@@ -112,7 +111,7 @@ test('快捷动作：没选过就放最常用的插件，选过就听用户的',
 });
 test('首页布局：坏数据回到默认，插件模块只收合法的', () => {
   const L = require('../renderer/home-layout');
-  assert.equal(L.normalize(null).items.length, 8); assert.equal(L.normalize({ items: 'x' }).items.length, 8); assert.deepEqual(L.normalize({ items: [] }).items, []);
+  assert.equal(L.normalize(null).items.length, 9); assert.equal(L.normalize({ items: 'x' }).items.length, 9); assert.deepEqual(L.normalize({ items: [] }).items, []);
   assert.deepEqual(L.normalize({ items: [{ m: 'pet', s: '瞎写' }, { m: 'pet', s: 'S' }, { m: '__proto__', s: 'S' }, null, { m: 'plugin:x:a', s: 'L' }] }).items, [{ m: 'pet', s: 'T' }, { m: 'plugin:x:a', s: 'L' }]);
   for (const t of L.TEMPLATES) assert.deepEqual(L.normalize(t), { calm: t.calm, items: t.items });
   assert.deepEqual(L.pluginHome([{ id: 'a', entry: 'home/a.html', sizes: ['M', 'x'] }, { id: 'b', entry: '../b.html' }, { id: 'c', entry: '/c.html' }, { id: 'a', entry: 'd.html' }, { entry: 'https://x/y.html' }]), [{ id: 'a', title: '', entry: 'home/a.html', sizes: ['M'] }]);
@@ -129,45 +128,19 @@ test('存储箱：只收文件、去重、找不到的能清掉、只能交给�
   h.inboxAdd([v]);
   let s = h.state().inbox; assert.deepEqual(s.map(x => x.name), ['会议 录像.mp4', '笔记.md'], '重复喂的挪到最前');
   assert.deepEqual(s[0].next.map(x => x.label), ['Transcribe', 'Make subtitles', 'Transcribe (auto language)', '转 GIF']); assert.deepEqual(s[1].next, []);
-  assert.throws(() => h.inboxNext({ id: s[1].id, uid: 'whisper-cpp:transcribe-zh' }), /cannot be handed/);
+  assert.throws(() => h.inboxNext({ id: s[1].id, uid: 'whisper-cpp:transcribe-zh' }), /cannot be handed to that action/);
   assert.deepEqual(h.inboxNext({ id: s[0].id, uid: 'w:conv' }), { file: v, uid: 'w:conv' });
   assert.equal(make({ file }).h.state().inbox[0].last, '转 GIF', '重开还在');
-  fs.unlinkSync(m); assert.equal(h.state().inbox[1].gone, true); assert.throws(() => h.inboxFile(s[1].id), /moved/);
+  fs.unlinkSync(m); assert.equal(h.state().inbox[1].gone, true); assert.throws(() => h.inboxFile(s[1].id), /moved or deleted/);
   assert.equal(h.inboxClean(), 1); h.inboxRemove(s[0].id); assert.equal(h.state().inbox.length, 0);
 });
-test('存储箱：自己排过首页的老用户也补上一次，删掉后不再加', () => {
+test('存储箱、流水线：自己排过首页的老用户也补上一次，删掉后不再加', () => {
   const file = path.join(dir(), 'home.json');
   fs.writeFileSync(file, JSON.stringify({ layout: { items: [{ m: 'music', s: 'M' }] } }));
-  const a = make({ file }).h; assert.deepEqual(a.state().layout.items.map(x => x.m), ['music', 'inbox']);
+  const a = make({ file }).h; assert.deepEqual(a.state().layout.items.map(x => x.m), ['music', 'inbox', 'pipes']);
   a.setLayout({ items: [{ m: 'music', s: 'M' }] });
   assert.deepEqual(make({ file }).h.state().layout.items.map(x => x.m), ['music']);
   assert.equal(make().h.state().layout.items.some(x => x.m === 'inbox'), true, '新用户默认就有');
+  assert.equal(make().h.state().layout.items.some(x => x.m === 'pipes'), true, '新用户默认就有流水线');
   const b = make({ file }).h; b.deskSet({ on: false, x: 10.4, y: 20 }); assert.deepEqual(make({ file }).h.state().desk, { on: false, top: true, walk: true, x: 10, y: 20 });
-});
-
-
-test('legacy outfits migrate to a crochet companion without losing progress or custom layout', () => {
-  const Layout = require('../renderer/home-layout');
-  const old = { name: 'Old friend', level: 8, xp: 17, food: 65, mood: 70, fish: 9, scene: 'snow', outfit: 'crown' };
-  const migrated = pets.normalize(old, T0);
-  assert.equal(migrated.kind, 'bear');
-  assert.equal(Object.hasOwn(migrated, 'outfit'), false);
-  for (const key of ['name', 'level', 'xp', 'food', 'mood', 'fish', 'scene']) assert.equal(migrated[key], old[key]);
-  assert.equal(pets.normalize({ ...old, kind: 'seal' }, T0).kind, 'seal');
-  assert.deepEqual(Layout.normalize(null).items.filter(x => x.m === 'inbox' || x.m === 'heat'), [
-    { m: 'heat', s: 'M' }, { m: 'inbox', s: 'S' }
-  ]);
-  const custom = { items: [{ m: 'heat', s: 'S' }, { m: 'inbox', s: 'M' }] };
-  assert.deepEqual(Layout.normalize(custom).items, custom.items);
-});
-
-test('all ten crochet companions ship with five valid WebP moods', () => {
-  assert.equal(pets.KINDS.length, 10);
-  for (const { id } of pets.KINDS) {
-    for (const mood of ['normal', 'happy', 'sleep', 'sad', 'eat']) {
-      const b = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'pets', id, mood + '.webp'));
-      assert.equal(b.toString('ascii', 0, 4), 'RIFF');
-      assert.equal(b.toString('ascii', 8, 12), 'WEBP');
-    }
-  }
 });

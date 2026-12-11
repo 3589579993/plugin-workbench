@@ -214,11 +214,9 @@ my-app.exe
 ├── test\
 │   ├── resolve-run.test.js           ← 单元测试
 │   └── run-in-package.test.js        ← 集成测试（真的起进程跑）
-├── workspaces\                       ← 随项目提供的工作区包，首次启动时复制到工作区文件夹
-│   ├── AI助手\                        ← Claude / DeepSeek / Gemini / 豆包 / ChatGPT / 通义千问
+├── workspaces\                       ← 工作区包示例（可从「导入」装进软件）
 │   ├── 应用门户\                      ← 澳科大示例 + 填名称+网址生成入口
-│   ├── 霓虹看板\                      ← 自定义界面（沙箱 iframe）示例
-│   └── 路径示例\                      ← 工作目录规则 + "脚本自己弹窗选路径"示例
+│   └── 霓虹看板\                      ← 自定义界面（沙箱 iframe）示例
 └── README.md
 ```
 
@@ -294,7 +292,6 @@ Get-ChildItem -LiteralPath $path | Select-Object -First 20
 Python 版就是 `tkinter.filedialog.askdirectory()`，同理。
 
 > ⚠️ **写中文脚本的坑**：Windows PowerShell 5.1 读 `.ps1` 时，如果文件**没有 UTF-8 BOM**，里面的中文会按 ANSI 解码，脚本可能直接解析失败。用记事本"另存为"时选 **UTF-8 带 BOM**，或者干脆像上面的例子一样把中文只放在运行期输出里。
-> 现成参考：工作区 **「路径示例」** 就是这个写法（`workspaces\路径示例\pick-folder.ps1`）。
 
 ---
 
@@ -379,21 +376,39 @@ node test/run-in-package.test.js   # 集成测试：真的起进程，验证"站
 
 ---
 
-### AI 助手：没装也能帮你装到电脑上
-
-`workspaces/AI助手/` 的 6 个按钮走同一套流程：
-
-1. **本机已装桌面版** → 直接打开桌面版（通过开始菜单识别，Claude / ChatGPT / 豆包 / 通义千问等都适用）。
-2. **本机已装命令行版** → 新开命令行窗口启动。
-3. **都没装** → 弹窗让用户选：
-   - 自动下载并安装：把官方安装包下到「下载」文件夹，显示进度，然后启动安装程序（Claude 使用官方直链，约 126 MB）。
-   - 打开官方下载页：没有可靠直链的模型（ChatGPT / 豆包 / 通义千问 / Gemini / DeepSeek）用浏览器打开官方页面，按提示安装。
-   - 安装命令行版：本机有 npm 时，在新窗口执行 `npm install -g <包名>`。
-   - 先用网页版 / 取消。
-
-**不再依赖 Node.js**：启动器已从 `open-ai.js` 改为 Windows 自带的 `open-ai.ps1`。否则用户电脑上没装 Node 时，连“引导安装”的脚本都跑不起来。
-
 **安装包注意**：`package.json` 里设置了 `"asar": false`，否则打包后工作区脚本位于 `app.asar` 内，命令的工作目录不是真实目录，点击按钮会启动失败。
+
+### 让存储箱里的文件交给你的动作
+
+用户可以把文件拖给桌面桌宠，或拖到首页的「存储箱」，再从存储箱交给插件处理。想让你的动作出现在“处理”菜单里，在清单的动作上写它能收的扩展名：
+
+```json
+{ "id": "to-gif", "title": "视频转 GIF", "script": "scripts/gif.js", "accepts": ["mp4", "mov"] }
+```
+
+用户选中后，动作里的第一次 `sdk.request('file')` 会直接拿到这个文件，不再弹选择框。
+
+### 让你的动作接进流水线
+
+「流水线」把几个动作串起来，上一步做出的文件自动交给下一步（侧边栏 Pipelines，或在命令面板里直接说一句“把这个视频链接整理成 Word 笔记”）。再写上 `produces`（产出的扩展名），你的动作就能被拼进流水线，一句话组装时也会考虑它：
+
+```json
+{ "id": "summarize", "title": "逐字稿提炼要点", "script": "scripts/sum.js", "accepts": ["txt"], "produces": "md" }
+```
+
+产出的类型要是流水线认识的（音频、视频、txt、md、docx、srt、html、epub）。动作结束时在输出里打印做出的文件的完整路径（如 `已保存：/path/out.docx`），工作台据此把它交给下一步。
+
+### 插件自带首页模块
+
+在 `manifest.json` 里加 `home`，用户就能在「首页 → 自定义 → 添加模块」里看到它：
+
+```json
+"home": [{ "id": "card", "title": "我的卡片", "entry": "home/card.html", "sizes": ["S", "M", "L"] }]
+```
+
+- `sizes`：S 小(1×1)、M 中(2×1)、T 竖(1×2)、L 大(2×2)、H 加长(2×3)、W 宽(4×1)、XL 超大(4×2)，第一个是默认尺寸。
+- 页面跑在和自定义界面一样的沙箱里，通信协议也相同（`ready` / `host-init` / `run` / `output` / `theme` …）；`host-init` 多一个 `home.size`，另可发 `{type:'open'}` 打开插件页面。背景请留透明，才能露出玻璃。
+- `decor.kind` 为 `widget` 的挂件（天气、时钟）不用声明，自动可选。
 
 ### 应用门户：澳科大示例 + 用户自己新建页面
 

@@ -1,8 +1,8 @@
 {
   "id": "oneko-js",
-  "name": "oneko.js Mouse-chasing Cat",
+  "name": "oneko.js Cursor-chasing Cat",
   "icon": "🐈",
-  "description": "A pixel cat that chases the mouse, then scratches the wall or naps when it stops",
+  "description": "A pixel cat that chases your cursor, and scratches or naps when it stops",
   "version": "1.0.0",
   "permissions": [
     "exec"

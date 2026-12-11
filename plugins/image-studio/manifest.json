@@ -5,7 +5,8 @@
   "version": "1.2.0",
   "permissions": [],
   "ui": {
-    "entry": "ui/index.html"
+    "entry": "ui/index.html",
+    "allowDownloads": true
   },
   "actions": []
 }

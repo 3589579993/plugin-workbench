@@ -2,16 +2,16 @@
   "id": "bentopdf",
   "name": "BentoPDF",
   "icon": "📄",
-  "description": "在本机处理 PDF 的工具箱：拆分、合并、压缩、加水印、加密、PDF 与图片互转等，文件不上传。合并、PDF 转 Word/Excel、OCR 等工具首次使用要联网下载组件；中文 Office 文档转 PDF 暂缺中文字体",
+  "description": "A local PDF toolbox: split, merge, compress, watermark, encrypt and convert between PDF and images; files never leave this computer. Merge, PDF to Word/Excel and OCR download components on first use; Chinese fonts are not yet included for Office-to-PDF.",
   "version": "2.8.12",
   "permissions": ["exec"],
   "storeId": "bentopdf",
   "repo": "alam00000/bentopdf",
   "homepage": "https://github.com/alam00000/bentopdf",
   "actions": [
-    { "id": "pdf-to-word", "title": "PDF to Word (offline)", "platforms": ["win32"], "script": "scripts/pdf-to-word.js" },
-    { "id": "start", "title": "启动 BentoPDF 本地服务", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
-    { "id": "open-ui", "title": "内嵌打开 BentoPDF 工具箱", "icon": "🌐", "command": "http://127.0.0.1:18450", "web": "http://127.0.0.1:18450" },
-    { "id": "open-browser", "title": "在系统浏览器打开", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
+    { "id": "pdf-to-word", "automation": false, "title": "PDF to Word (offline)", "platforms": ["win32"], "script": "scripts/pdf-to-word.js" },
+    { "id": "start", "title": "Start BentoPDF local service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Open BentoPDF toolbox (embedded)", "icon": "🌐", "command": "http://127.0.0.1:18450", "web": "http://127.0.0.1:18450" },
+    { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

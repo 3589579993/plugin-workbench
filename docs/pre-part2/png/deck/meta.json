@@ -1,0 +1,92 @@
+{
+ "fig2-1-architecture-en": {
+  "k": 2.0,
+  "l": 44,
+  "t": 164
+ },
+ "fig2-1-architecture-zh": {
+  "k": 2.0,
+  "l": 44,
+  "t": 164
+ },
+ "fig2-2a-domain-core-en": {
+  "k": 2.0,
+  "l": 64,
+  "t": 204
+ },
+ "fig2-2a-domain-core-zh": {
+  "k": 2.0,
+  "l": 64,
+  "t": 204
+ },
+ "fig2-2b-domain-automation-en": {
+  "k": 2.0,
+  "l": 24,
+  "t": 184
+ },
+ "fig2-2b-domain-automation-zh": {
+  "k": 2.0,
+  "l": 24,
+  "t": 184
+ },
+ "fig2-3a-system-core-en": {
+  "k": 2.0,
+  "l": 44,
+  "t": 164
+ },
+ "fig2-3a-system-core-zh": {
+  "k": 2.0,
+  "l": 44,
+  "t": 164
+ },
+ "fig2-3b-system-ext-en": {
+  "k": 2.0,
+  "l": 64,
+  "t": 176
+ },
+ "fig2-3b-system-ext-zh": {
+  "k": 2.0,
+  "l": 64,
+  "t": 176
+ },
+ "fig2-4-seq-run-en": {
+  "k": 2.0,
+  "l": 64,
+  "t": 176
+ },
+ "fig2-4-seq-run-zh": {
+  "k": 2.0,
+  "l": 64,
+  "t": 176
+ },
+ "fig2-5-seq-broker-en": {
+  "k": 2.0,
+  "l": 93,
+  "t": 176
+ },
+ "fig2-5-seq-broker-zh": {
+  "k": 2.0,
+  "l": 93,
+  "t": 176
+ },
+ "fig2-6-activity-install-en": {
+  "k": 2.0,
+  "l": 24,
+  "t": 164
+ },
+ "fig2-6-activity-install-zh": {
+  "k": 2.0,
+  "l": 24,
+  "t": 164
+ },
+ "fig2-7-class-overview-en": {
+  "k": 2.0,
+  "l": 4,
+  "t": 0
+ },
+ "fig2-7-class-overview-zh": {
+  "k": 2.0,
+  "l": 4,
+  "t": 0
+ }
+}

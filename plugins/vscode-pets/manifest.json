@@ -2,7 +2,7 @@
   "id": "vscode-pets",
   "name": "vscode-pets Pixel Pets",
   "icon": "🦊",
-  "description": "Pixel pets such as a fox, dogs, a panda and a rubber duck that stroll along the bottom of the workbench and make friends",
+  "description": "Pixel pets such as a fox, dog, panda and rubber duck stroll along the bottom of the workbench and make friends",
   "version": "1.0.0",
   "permissions": [
     "exec"

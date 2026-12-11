@@ -2,7 +2,7 @@
   "id": "web-esheep",
   "name": "eSheep Desktop Sheep",
   "icon": "🐑",
-  "description": "The 1990s desktop sheep that walks, rolls over and stands on cards and panels",
+  "description": "The 90s desktop sheep: it walks, rolls over and stands on cards and panels",
   "version": "1.0.1",
   "permissions": [
     "exec"

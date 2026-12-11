@@ -35,7 +35,12 @@
   async function quietly(fn) { try { await fn(); } catch (e) { log(e.message, 'l-err'); showError(e.message); } }
   function showError(text) { const e = box.querySelector('.auto-error'); if (e) e.textContent = text; }
 
+  /** 流水线也能当自动任务要做的事：当成一个叫 Pipelines 的“插件”，每条流水线是它的一个动作 */
+  const PIPE_WS = '@pipeline';
+  const pipeList = () => ((window.Pipes && window.Pipes.list().items) || []);
+  const pipeGroup = () => ({ id: PIPE_WS, icon: '⛓', name: 'Pipelines', actions: pipeList() });
   function find(rule) {
+    if (rule.workspaceId === PIPE_WS) { const p = pipeList().find(x => x.id === rule.actionId); return p ? { w: pipeGroup(), a: { title: p.name } } : null; }
     const w = workspaces.find(x => x.id === rule.workspaceId);
     const a = w && w.actions.find((x, i) => actionId(w, x, i) === rule.actionId);
     return a ? { w, a } : null;
@@ -43,13 +48,21 @@
   const when = t => { const d = new Date(t), p = n => String(n).padStart(2, '0');
     const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     return day + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  /** 类型多了就说“audio/video”，不把十几个扩展名全列出来 */
+  const KINDS = { audio: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac'], video: ['mp4', 'mov', 'mkv', 'webm', 'm4v'] };
+  function extText(exts) {
+    if (exts.length <= 4) return exts.join('/');
+    const named = Object.keys(KINDS).filter(k => KINDS[k].some(e => exts.includes(e)));
+    const rest = exts.filter(e => !named.some(k => KINDS[k].includes(e)));
+    return rest.length > 2 || !named.length ? exts.slice(0, 3).join('/') + '/…' : [...named, ...rest].join('/');
+  }
   function triggerText(t) {
     if (t.type === 'daily') {
       const days = t.days.length === 7 ? 'Every day' : t.days.join() === '1,2,3,4,5' ? 'Weekdays' : WEEK.filter(d => t.days.includes(d)).map(d => DAYS[d]).join(', ');
       return days + ' ' + t.time;
     }
     if (t.type === 'interval') return 'Every ' + ((INTERVALS.find(x => x[0] === t.minutes) || [])[1] || t.minutes + ' minutes');
-    if (t.type === 'folder') return 'New ' + (t.exts.length ? t.exts.join('/') + ' ' : '') + 'files in "' + t.dir.split(/[\\/]/).pop() + '"';
+    if (t.type === 'folder') return 'New ' + (t.exts.length ? extText(t.exts) + ' ' : '') + 'files in "' + t.dir.split(/[\\/]/).pop() + '"';
     return 'When the workbench opens';
   }
   function statusText(r) {
@@ -103,7 +116,7 @@
       row.append(on, text, acts);
       return row;
     });
-    if (!rows.length) rows.push(el('div', 'auto-empty', 'No automations yet.\nFor example: scan for duplicate files every night at 9, or transcribe a recording as soon as it lands in a folder.'));
+    if (!rows.length) rows.push(el('div', 'auto-empty', 'No automations yet.\nFor example: scan for duplicate files every night at 9, or turn every new recording in a folder into meeting minutes with a pipeline.'));
     frame('Automations', [el('p', 'auto-intro', 'Run plugin actions on a schedule or when new files arrive. Automations only run while the workbench is open.'), ...rows],
       [el('span', 'auto-error'), btn('New automation', 'primary', () => edit(null))]);
   }
@@ -120,8 +133,9 @@
   };
 
   function edit(rule) {
-    const usable = w => w.actions.map((a, i) => [actionId(w, a, i), a]).filter(([id, a]) => AutoActions.canAuto(w, a) || (rule && id === rule.actionId));
-    const plugins = workspaces.filter(w => usable(w).length);
+    const usable = w => w.id === PIPE_WS ? w.actions.filter(p => p.ready || (rule && p.id === rule.actionId)).map(p => [p.id, { title: (p.icon || '⛓') + ' ' + p.name }])
+      : w.actions.map((a, i) => [actionId(w, a, i), a]).filter(([id, a]) => AutoActions.canAuto(w, a) || (rule && id === rule.actionId));
+    const plugins = [pipeGroup(), ...workspaces].filter(w => usable(w).length);
     if (!plugins.length) return showError('None of the installed plugins can run automatically. Try installing yt-dlp or Whisper from the Plugin Store');
     editing = rule || {};
     const t = (rule && rule.trigger) || { type: 'daily', time: '21:00', days: WEEK };
@@ -130,8 +144,21 @@
     const plugin = el('select', 'grow'), action = el('select', 'grow');
     plugin.setAttribute('aria-label', 'Plugin'); action.setAttribute('aria-label', 'Action');
     options(plugin, plugins.map(w => [w.id, (w.icon || '📦') + ' ' + w.name]), rule ? rule.workspaceId : (current() || {}).id);
-    const fill = () => options(action, usable(plugins.find(w => w.id === plugin.value)).map(([id, a]) => [id, a.title]), rule && rule.actionId);
-    plugin.onchange = fill; fill();
+    const pipeHint = el('p', 'auto-hint hidden');
+    const hintPipe = () => {
+      const p = plugin.value === PIPE_WS && pipeList().find(x => x.id === action.value);
+      pipeHint.classList.toggle('hidden', !p);
+      pre.classList.toggle('hidden', !!p && !p.input.includes('url'));
+      exts.placeholder = p && !p.input.includes('url') && !p.input.includes('project')
+        ? 'Leave empty to take only files this pipeline can use (' + p.input.join(', ') + ')' : 'Only these file types, e.g. mp3 m4a; leave empty for all';
+      if (!p) return;
+      const from = p.input.includes('url') ? 'url' : p.input.includes('project') ? 'project' : 'file';
+      pipeHint.textContent = p.steps.map(s => s.label).join(' → ') + '. ' + ({ file: 'Starts from a file: pick “New files in a folder”, and each new file runs through it.',
+        url: 'Starts from a link: put the link in “Prefilled input” below.', project: 'Works on your project; runs at the time you choose.' })[from];
+      if (from === 'file' && !rule && kinds.querySelector('input:checked').value !== 'folder') { kinds.querySelector('input[value=folder]').checked = true; sync(); }
+    };
+    const fill = () => { options(action, usable(plugins.find(w => w.id === plugin.value)).map(([id, a]) => [id, a.title]), rule && rule.actionId); hintPipe(); };
+    plugin.onchange = fill; action.onchange = hintPipe;
     const what = el('div', 'auto-line'); what.append(plugin, action);
 
     const kinds = el('div', 'auto-line');
@@ -178,7 +205,7 @@
       interval.classList.toggle('hidden', kind() !== 'interval');
       folder.classList.toggle('hidden', kind() !== 'folder');
     }
-    sync();
+    sync(); fill();
     const save = btn('Save', 'primary', async () => {
       showError('');
       save.disabled = true;
@@ -196,7 +223,7 @@
     const right = el('div', 'store-modal-foot-r');
     right.append(btn('Cancel', 'ghost', () => { editing = null; renderList(); }), save);
     const err = el('span', 'auto-error'); err.setAttribute('role', 'alert');
-    frame(rule ? 'Edit automation' : 'New automation', [field('What to run', what), field('When', kinds), daily, interval, folder, pre, noteLabel], [err, right]);
+    frame(rule ? 'Edit automation' : 'New automation', [field('What to run', what, pipeHint), field('When', kinds), daily, interval, folder, pre, noteLabel], [err, right]);
     plugin.focus();
   }
 
@@ -233,6 +260,7 @@
     }
   });
   $('btnAuto').onclick = open;
+  window.addEventListener('pipes-changed', () => { if (isOpen() && !editing) renderList(); });
   window.AutoTasks = { open, triggerText, create: async () => { await open(); edit(null); } };
 
   /* ── 命令面板选中的条目 ── */
@@ -245,10 +273,16 @@
   function perform(key) {
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     if (kind === 'host') {
-      ({ home: () => window.Home?.open(), automation: open, store: openStore, theme: () => $('btnTheme').click(), folder: () => $('btnOpenFolder').click() })[id]?.();
+      ({ home: () => window.Home?.open(), automation: open, pipelines: () => window.Pipes?.open(), store: openStore, theme: () => $('btnTheme').click(), folder: () => $('btnOpenFolder').click() })[id]?.();
       return;
     }
     close();
+    if (kind === 'pipe') { window.Pipes?.open({ sentence: id }); return; }
+    if (kind === 'piperun') {
+      // 先打开流水线页，进度在那里看得见；要链接或文件的会在页里接着问
+      (async () => { try { await window.Pipes.open(); await window.Pipes.run(id); } catch (e) { log(e.message, 'l-err'); } })();
+      return;
+    }
     if (kind === 'plugin') { if (workspaces.some(w => w.id === id)) selectWorkspace(id); return; }
     for (const w of workspaces) {
       const i = w.actions.findIndex((a, n) => actionId(w, a, n) === id);

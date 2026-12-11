@@ -175,3 +175,50 @@ test('installStorePlugin copies official local packages and generates valid GitH
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('store install keeps runtime files: nested node_modules and everything inside .app bundles', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-store-copy-'));
+  try {
+    const src = path.join(tmp, 'plugins', 'pandoc');
+    const put = rel => {
+      fs.mkdirSync(path.dirname(path.join(src, rel)), { recursive: true });
+      fs.writeFileSync(path.join(src, rel), '{"name":"Fixture","actions":[]}');
+    };
+    const keep = ['manifest.json', 'app/vendor_modules/send/node_modules/ms/index.js', 'app/X.app/Contents/node_modules/a.js', 'app/X.app/Contents/.DS_Store'];
+    const skip = ['node_modules/dev.js', 'app/.DS_Store', '.git/config'];
+    [...keep, ...skip].forEach(put);
+    const r = installStorePlugin({ itemId: 'pandoc', managedDir: path.join(tmp, 'ws'), localPluginsDir: path.join(tmp, 'plugins') });
+    assert.equal(r.ok, true);
+    keep.forEach(f => assert.ok(fs.existsSync(path.join(r.workspace.dir, f)), '应保留 ' + f));
+    skip.forEach(f => assert.ok(!fs.existsSync(path.join(r.workspace.dir, f)), '应跳过 ' + f));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('service scripts report a crashed engine as failure (non-zero exit code)', { skip: process.platform === 'win32' }, async () => {
+  const { spawn } = require('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-svc-fail-'));
+  try {
+    // 用一启动就报错退出的假引擎；端口换掉，避免碰到正在运行的真服务
+    const dir = path.join(tmp, 'memos');
+    fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'bin'));
+    const script = fs.readFileSync(path.join(LOCAL_PLUGINS_DIR, 'memos', 'scripts', 'server.js'), 'utf8').replace('18360', '18369');
+    fs.writeFileSync(path.join(dir, 'scripts', 'server.js'), script);
+    const cache = path.join(tmp, 'data', 'runtime', 'memos-26.11.3-' + process.platform + '-' + process.arch);
+    fs.mkdirSync(cache, { recursive: true });
+    fs.writeFileSync(path.join(cache, 'memos'), '#!/bin/sh\nexit 3\n', { mode: 0o755 });
+    const child = spawn(process.execPath, [path.join(dir, 'scripts', 'server.js'), 'start'], {
+      stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+      env: { ...process.env, WB_SDK_PATH: path.join(__dirname, '..', 'lib', 'plugin-sdk.js'), WB_DATA_DIR: path.join(tmp, 'data') }
+    });
+    let err = '';
+    child.stderr.on('data', d => { err += d; });
+    const code = await new Promise(resolve => child.on('close', resolve));
+    assert.equal(code, 1);
+    assert.match(err, /exited unexpectedly \(3\)/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { spawn } = require('node:child_process');
@@ -6,7 +7,6 @@ const sdk = require(process.env.WB_SDK_PATH);
 
 const PORT = 18370;
 const URL = `http://127.0.0.1:${PORT}`;
-const ARCHIVE = path.join(__dirname, '..', 'bin', 'vibe-kanban-030f5df30448de73.gz');
 
 function ping() {
   return new Promise((resolve) => {
@@ -20,17 +20,17 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('Opened in browser:' + URL);
+    console.log('Opened in browser: ' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Vibe Kanban service is already running:' + URL);
+    console.log('[OK] Vibe Kanban is already running: ' + URL);
     return;
   }
 
-  console.log('Launching Vibe Kanban More Agent Scheduler...');
-  const executable = await sdk.unpackMacArm64Executable(ARCHIVE);
-  const child = spawn(executable, [], {
+  console.log('Starting the Vibe Kanban multi-agent board…');
+  const bin = await sdk.runtime.tool('vibe-kanban');
+  const child = spawn(bin, [], {
     env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', BACKEND_PORT: String(PORT) },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
@@ -40,8 +40,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service failed to start: ' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exited unexpectedly (' + (signal || code) + ')')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -51,12 +51,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 45; i++) {
     if (await ping()) {
-      console.log('[OK] Vibe Kanban ready:' + URL);
-      console.log('Nintendo: Click on \"Photo Embedded Opens More Agent Viewers \" to use; dot \"    Stop\" closes the service.');
+      console.log('[OK] Vibe Kanban is ready: ' + URL);
+      console.log('Tip: click "🌐 Open multi-agent board (embedded)" to use it; click "■ Stop" to stop the service.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Service process exited early'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('Vibe Kanban start timeout, check port ' + PORT);
+  throw new Error('Vibe Kanban timed out while starting; check port ' + PORT);
 });

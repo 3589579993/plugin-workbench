@@ -21,6 +21,8 @@
   .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .s{flex:none;max-width:45%;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .run{color:var(--ok)}
+  li.plan .t{font-weight:600;white-space:normal;line-height:1.35}
+  li.plan .ic{font-size:16px}
   .head,.none{padding:6px 12px;font-size:12px;color:var(--muted);cursor:default}
   .none{padding:40px 12px;text-align:center}
   footer{flex:none;padding:8px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
@@ -28,9 +30,11 @@
 </head>
 <body>
 <input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="list" aria-label="Search plugin actions"
-       placeholder="Search plugin actions (pinyin initials work too)" autocomplete="off" spellcheck="false" autofocus>
+       placeholder="Search actions, or describe a job: “turn this video link into Word notes”" autocomplete="off" spellcheck="false" autofocus>
 <ul id="list" role="listbox" aria-label="Results"></ul>
 <footer>↑ ↓ select · Enter run · Esc close</footer>
+<script src="i18n-dict.js"></script>
+<script src="i18n.js"></script>
 <script src="palette.js"></script>
 </body>
 </html>

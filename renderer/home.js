@@ -19,6 +19,7 @@
     edit: '<path d="M4 16l.8-3.400L13.500 4l2.500 2.500-8.700 8.700z"/>', down: '<path d="m5.500 8 4.500 4.500L14.500 8"/>', list: '<path d="M4 6h12M4 10h12M4 14h8"/>', port: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c4 4 4 10 0 14-4-4-4-10 0-14z"/>',
     grid: '<rect x="3" y="3" width="6" height="6" rx="1.800"/><rect x="11" y="3" width="6" height="6" rx="1.800"/><rect x="3" y="11" width="6" height="6" rx="1.800"/><path d="M14 11.500v5M11.500 14h5"/>',
     moon: '<path d="M16.500 12A7 7 0 1 1 8 3.500a5.600 5.600 0 0 0 8.500 8.500z"/>', sun: '<circle cx="10" cy="10" r="3.600"/><path d="M10 1.800v2M10 16.200v2M1.800 10h2M16.200 10h2M4.200 4.200l1.400 1.400M14.400 14.400l1.400 1.400M15.800 4.200l-1.400 1.400M5.600 14.400l-1.400 1.400"/>',
+    flow: '<circle cx="4" cy="10" r="2"/><circle cx="16" cy="4.500" r="2"/><circle cx="16" cy="15.500" r="2"/><path d="M6 10h3c2.200 0 2.200-5.500 5-5.500M9 10c2.200 0 2.200 5.500 5 5.500"/>', play: '<path d="M6.500 4.500v11l9-5.500z"/>',
     vid: '<rect x="2.500" y="4" width="15" height="12" rx="2.500"/><path d="M8.500 7.700v4.600l4-2.300z"/>'
   };
   /** 快捷动作的短名和线条图标；没收录的用插件自己的名字和图标 */
@@ -191,9 +192,18 @@
   }
 
   /* ── 自动任务 ── */
+  // 流水线任务的 actionId 是流水线 id，不在插件动作里，要去流水线列表里找名字
+  function autoName(r) {
+    if (r.workspaceId === '@pipeline') {
+      const p = ((window.Pipes && window.Pipes.list().items) || []).find(x => x.id === r.actionId);
+      return p ? (p.icon || '⛓') + ' ' + p.name : 'Pipeline deleted';
+    }
+    const t = taskInfo(r.actionId);
+    return t.a ? t.title : 'Plugin uninstalled';
+  }
   function drawAuto() {
     const next = autos.filter(r => r.enabled && r.next).map(r => Math.max(r.next, Date.now())).sort((a, b) => a - b)[0];
-    const rows = [...autos].sort((a, b) => b.enabled - a.enabled).map(r => { const t = taskInfo(r.actionId), name = t.a ? t.title : 'Plugin uninstalled', cond = window.AutoTasks.triggerText(r.trigger);
+    const rows = [...autos].sort((a, b) => b.enabled - a.enabled).map(r => { const name = autoName(r), cond = window.AutoTasks.triggerText(r.trigger);
       return `<li><span class="ell grow" title="${esc(name)}">${esc(name)}</span><span class="sub ell">${esc(cond)}</span><button type="button" class="sw" role="switch" data-a="auto" data-v="${esc(r.id)}" data-k="a${esc(r.id)}" aria-checked="${!!r.enabled}" aria-label="${esc(cond + ' ' + name)}"></button></li>`; }).join('');
     const n = autos.filter(r => r.enabled).length;
     put('auto', head('Automations', `<span class="sub">${next ? 'Next ' + (dayKey(new Date(next)) === dayKey(new Date()) ? '' : when(next) + ' ') + clock(next) : n ? n + ' enabled' : ''}</span><button type="button" class="mini" data-a="autoNew" data-k="an" title="New automation" aria-label="New automation">${svg(IC.plus)}</button>`) +
@@ -217,16 +227,19 @@
     put('inbox', head('Inbox', (list.length ? `<span class="sub num">${list.length}</span>` : '') + `<button type="button" class="mini" data-a="inboxPick" data-k="ip" title="Add files" aria-label="Add files">${svg(IC.plus)}</button>`) +
       (rows ? `<ul class="rows line">${rows}</ul>` : `<div class="none">${small ? 'Drop files on ' + name : `Drop files on ${name} on the desktop,<br>or drop them here`}<button type="button" class="chip" data-a="inboxPick">Choose files</button></div>`));
   }
-  function inboxMenu(b, id) {
+  async function inboxMenu(b, id) {
     const x = S.inbox.find(i => i.id === id);
     if (!x) return;
+    const fit = x.gone ? null : await window.wb.pipe('forInbox', id).then(r => r.ok ? r.value : null, () => null);
+    const flows = fit ? [...fit.pipes.map(p => [(p.icon || '⛓') + ' ' + p.name, () => tryDo(async () => { if (await window.Pipes.run(p.id, fit.file)) toast('Pipeline “' + p.name + '” started'); })]),
+      ['Build a pipeline for this file…', () => window.Pipes.open({ file: fit.file })]] : [];
     const out = () => tryDo(() => call('inboxRemove', id));
     if (x.gone) return menu(b, [['Remove from inbox', out], ['Clear missing files', () => tryDo(async () => toast('Cleared ' + await call('inboxClean')))]]);
     const next = x.next.map(n => [n.label, () => tryDo(async () => { await call('inboxNext', { id, uid: n.uid }); toast('Sent to “' + n.label + '”; watch progress under Running'); })]);
-    menu(b, [...(next.length ? next : [['No plugin can handle it yet; check the store', () => openStore()]]), null,
+    menu(b, [...(next.length ? next : [['No plugin can handle it yet; check the store', () => openStore()]]), ...(flows.length ? [null, ...flows] : []), null,
       ['Open file', () => tryDo(() => call('inboxOpen', id))], ['Show in folder', () => tryDo(() => call('inboxReveal', id))], ['Remove from inbox', out]]);
   }
-  const fed = r => { if (!r) return; if (r.added.length) { act('eat'); say('Ate ' + r.added.length + ' file(s)'); } else if (r.skipped.length) act('sad'); toast(r.added.length ? 'Added to inbox: ' + (r.added.length === 1 ? r.added[0] : r.added.length + ' file(s)') + (r.skipped.length ? ' (' + r.skipped.length + ' could not be added: ' + r.skipped[0].why + ')' : '') : r.skipped[0]?.why || 'Nothing was added'); };
+  const fed = r => { if (!r) return; if (r.added.length) { act('eat'); say('Ate ' + r.added.length + ' file(s)'); } toast(r.added.length ? 'Added to inbox: ' + (r.added.length === 1 ? r.added[0] : r.added.length + ' file(s)') + (r.skipped.length ? ' (' + r.skipped.length + ' could not be added: ' + r.skipped[0].why + ')' : '') : r.skipped[0]?.why || 'Nothing was added'); };
   const inboxPick = () => tryDo(async () => fed(await call('inboxPick')));
   /* 文件直接拖到存储箱模块上 */
   const dropBox = e => [...(e.dataTransfer?.types || [])].includes('Files') && e.target.closest?.('[data-m="inbox"]');
@@ -239,6 +252,33 @@
     const paths = [...e.dataTransfer.files].map(f => window.wb.pathOf(f)).filter(Boolean);
     tryDo(async () => fed(await call('inboxAdd', paths)));
   });
+
+  /* ── 流水线 ── 常用的一键跑；正在跑的那条显示走到第几步 */
+  function drawPipes() {
+    if (!board.has('pipes') || !window.Pipes) return;
+    const D = window.Pipes.list(), size = board.sizeOf('pipes'), T = t => D.types?.[t] || t;
+    const live = D.runs.find(r => r.status === 'running'), last = !live && D.runs[0];
+    const ready = D.items.filter(p => p.ready).concat(D.items.filter(p => !p.ready));
+    const flowText = p => !p.ready ? 'Needs ' + [...new Set(p.steps.filter(s => s.missing).map(s => s.ref.split(':')[0]))].join(', ') || p.why : p.steps.length ? (p.input[0] ? T(p.input[0]) + ' → ' : '') + (p.output && p.output !== 'project' ? T(p.output) : p.steps.at(-1).label) + ' · ' + p.steps.length + ' steps' : '';
+    const dots = r => r.steps.map(s => `<i class="pd ${s.status}" title="${esc(s.label)}"></i>`).join('');
+    let right = '';
+    if (live) { const i = live.steps.findIndex(s => s.status === 'run'); right = `<span class="sub ell">${esc(live.steps[i]?.label || 'Running')} · ${i + 1}/${live.steps.length}</span>`; }
+    else if (last) right = last.status === 'ok' && last.steps.at(-1).product
+      ? `<button type="button" class="chip" data-a="pipeResult" data-v="${esc(last.steps.at(-1).product)}" data-k="pr" title="${esc(last.name)}">Open last result</button>`
+      : `<span class="sub ell${last.status === 'fail' ? ' late' : ''}">${last.status === 'fail' ? 'Last run stopped' : last.status === 'stopped' ? 'Last run stopped' : 'Last run done'}</span>`;
+    right += `<button type="button" class="mini" data-a="pipeOpen" data-k="po" title="Open pipelines" aria-label="Open pipelines">${svg(IC.plus)}</button>`;
+    const liveRow = live ? `<div class="pp-live" role="status"><span class="t ell">${esc(live.name)}</span><span class="pds">${dots(live)}</span><button type="button" class="chip" data-a="pipeOpen" data-k="pl">View</button></div>` : '';
+    const n = size === 'W' ? 4 : size === 'L' ? 6 : size === 'M' ? (live ? 1 : 2) : (live ? 1 : 2);
+    const list = ready.slice(0, n);
+    let html;
+    if (!list.length) html = '<div class="none">Chain plugins: download → transcribe → Word<button type="button" class="chip" data-a="pipeOpen">Build a pipeline</button></div>';
+    else if (size === 'W') html = `<div class="pp-cards">${list.map(p => `<button type="button" class="pp-card${p.ready ? '' : ' off'}" data-a="pipeRun" data-v="${esc(p.id)}" data-k="p${esc(p.id)}" title="${esc(p.ready ? 'Run: ' + p.steps.map(s => s.label).join(' → ') : p.why)}"${p.ready ? '' : ' disabled'}><span class="pp-ic">${esc(p.icon || '⛓')}</span><span class="grow"><span class="t ell">${esc(p.name)}</span><span class="sub ell">${esc(p.running ? 'Running…' : flowText(p))}</span></span><span class="pp-go">${svg(IC.play)}</span></button>`).join('')}</div>`;
+    else html = `<ul class="rows line">${list.map(p => row(`<span class="pp-ic">${esc(p.icon || '⛓')}</span>`, p.name, size === 'S' ? '' : esc(p.running ? 'Running…' : flowText(p)),
+      `<button type="button" class="chip" data-a="pipeRun" data-v="${esc(p.id)}" data-k="p${esc(p.id)}"${p.ready && !p.running ? '' : ' disabled'}>Run</button>`)).join('')}</ul>`;
+    put('pipes', head('Pipelines', right) + liveRow + html);
+  }
+  window.addEventListener('pipes-changed', () => { if (S) { drawPipes(); drawAuto(); } });
+  const pipeRun = b => tryDo(async () => { if (await window.Pipes.run(b.dataset.v)) toast('Pipeline started; progress shows here'); });
 
   /* ── 足迹 ── */
   function drawHeat() {
@@ -427,7 +467,6 @@
   let sayTimer = null, sayText = '', spot = 0.5;
   /** 神态和走动的规则在 pet-art.js；首页里它只在小场景里左右走走 */
   const pm = window.PetArt.mind(() => q('.cat'), {
-    idleSleep: true,
     food: () => S ? S.pet.food : 100,
     walk: dir => new Promise(done => {
       const c = q('.cat');
@@ -436,14 +475,14 @@
       if (to < 0.3 || to > 0.7) { to = spot - dir * 0.15; c.classList.toggle('left', dir > 0); }
       to = Math.max(0.3, Math.min(0.7, to));
       const ms = Math.round(Math.abs(to - spot) * 9000) + 300;
-      spot = to; c.style.transition = `left ${ms}ms linear`; c.style.left = spot * 100 + '%';
+      spot = to; c.style.transition = `left ${ms}ms linear`; c.style.setProperty('--spot', spot);
       setTimeout(() => { c.style.transition = ''; done(); }, ms);
     })
   });
   function drawPet() {
     if (!board.has('pet')) return;
     const p = S.pet, night = currentTheme() === 'dark';
-    put('pet', `<div class="scene"><svg class="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[p.scene](night)}</svg><div class="ptag">${esc(p.name)}<span class="sub">Lv.${p.level}</span></div><button type="button" class="cat" data-a="pat" data-k="cat" data-mood="${pm.mood()}" style="left:${spot * 100}%" aria-label="摸摸${esc(p.name)}（${esc(window.PetArt.nameOf(p.kind))}）"><span class="hrt">♥</span>${window.PetArt.html(p.kind)}</button><div class="say" role="status"></div></div><div class="pinfo"></div>`);
+    put('pet', `<div class="scene"><svg class="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[p.scene](night)}</svg><div class="ptag">${esc(p.name)}<span class="sub">Lv.${p.level}</span></div><button type="button" class="cat" data-a="pat" data-k="cat" data-mood="${pm.mood()}" style="--spot:${spot}" aria-label="摸摸${esc(p.name)}（${esc(window.PetArt.nameOf(p.kind))}）"><span class="hrt">♥</span>${window.PetArt.html(p.kind)}</button><div class="say" role="status"></div></div><div class="pinfo"></div>`);
     // 状态单独画，免得打断小猫的动作
     const info = `<div class="st">饱食<div class="bar"><i style="width:${p.food}%"></i></div></div><div class="st">心情<div class="bar"><i style="width:${p.mood}%"></i></div></div><div class="pbtn"><button type="button" class="chip" data-a="feed" data-k="feed" title="还有 ${p.fish} 条小鱼干，完成任务会再得">喂食 ${p.fish}</button><button type="button" class="chip" data-a="dress" data-k="dress">装扮</button></div>`;
     const n = q('.pinfo'), st = n.querySelectorAll('.bar i');
@@ -459,12 +498,12 @@
     if (love && c) { c.classList.remove('love'); void c.offsetWidth; c.classList.add('love'); }
   }
   const upText = up => '升到 ' + up.level + ' 级啦！' + (up.unlocked.length ? '解锁了' + up.unlocked.join('、') : '');
-  const PURR = ['That feels nice', 'More pets?', 'Glad you are here', 'Ready to work together'];
+  const PURR = ['喵～', '好舒服', '再摸摸', '呼噜呼噜', '今天也加油'];
   async function pat() { act('happy', 'love'); const r = await tryDo(() => call('petPat')); if (r) say(r.up ? upText(r.up) : PURR[Math.floor(Math.random() * PURR.length)]); }
   async function feed() { const r = await tryDo(() => call('petFeed')); if (!r) return; if (r.ok) act('eat'); say(r.up ? upText(r.up) : r.say); }
   function react(m) {
-    if (m.ok) { act('happy', 'love'); say(m.up ? upText(m.up) : 'Done! Fish snack +1'); }
-    else { act('sad'); say('“' + m.title.replace(/\s*[(（].*$/, '') + '” failed. Try again?'); }
+    if (m.ok) { act('happy', 'love'); say(m.up ? upText(m.up) : '完成啦，小鱼干 +1'); }
+    else { act('sad'); say('“' + m.title.replace(/\s*[(（].*$/, '') + '”没成功，要不要再试试？'); }
   }
   /** 装扮：左边实时预览（和首页同一个场景），右边选伙伴、背景，下面是桌面桌宠开关 */
   function dressUp() {
@@ -478,7 +517,7 @@
     const xp = el('div', 'hm-xp');
     xp.innerHTML = `<span>Lv.${p.level}</span><i><b style="width:${Math.min(100, p.xp / p.need * 100)}%"></b></i><small>${Math.round(p.xp)} / ${p.need} 经验${p.streak > 1 ? ' · 连续见面 ' + p.streak + ' 天' : ''}</small>`;
     const m = modal(p.name + '的小窝', [body], [xp,
-      btn('Done', 'primary', async () => { if (nick.value.trim() && nick.value.trim() !== p.name) await tryDo(() => call('petName', nick.value)); m.close(); })]);
+      btn('完成', 'primary', async () => { if (nick.value.trim() && nick.value.trim() !== p.name) await tryDo(() => call('petName', nick.value)); m.close(); })]);
     document.querySelector('.store-modal-backdrop:last-child .store-modal')?.classList.add('hm-studio');
     let cheer = 0;
     const scene = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENE[id](night())}</svg>`;
@@ -576,12 +615,13 @@
   const ACT = {
     palette: () => window.wb.openPalette(), rename: b => rename(b), tab: b => { tab = b.dataset.v; pref.set('tab', tab); drawTasks(); },
     stop: b => window.wb.stop(b.dataset.v), goto: b => selectWorkspace(b.dataset.v), again: b => again(b.dataset.v), product: b => productMenu(b, b.dataset.v),
-    check: b => tryDo(async () => { const r = await call('todoToggle', b.dataset.v); if (r.ok) { act('happy', 'love'); say(r.up ? upText(r.up) : 'One done!'); } }), drop: b => tryDo(() => call('todoRemove', b.dataset.v)),
+    check: b => tryDo(async () => { const r = await call('todoToggle', b.dataset.v); if (r.ok) { act('joy', 'love'); say(r.up ? upText(r.up) : 'One done!'); } }), drop: b => tryDo(() => call('todoRemove', b.dataset.v)),
     launch: b => launch(b.dataset.v), quickEdit, todoNew,
     edit: board.start, edAdd: board.add, edRemove: b => board.remove(b.dataset.v), edSize: b => board.size(b.dataset.v, b.dataset.s), autoNew: () => window.AutoTasks.create(),
     auto: b => tryDo(async () => { const r = await window.wb.autoToggle(b.dataset.v, b.getAttribute('aria-checked') !== 'true'); if (!r.ok) throw new Error(r.error); await loadAutos(); }),
     hotMenu, hotReload: () => loadHot(true), link: b => window.wb.openExternal(b.dataset.v),
-    inboxPick, inboxGo: b => inboxMenu(b, b.dataset.v), musicPick, musicMenu, musicSrc: b => musicSrc(b.dataset.v), play: () => useYpm() ? Y && ypmDo('ypmControl', { action: Y.playing ? 'pause' : 'play' }, { playing: !Y.playing }) : toggle(),
+    inboxPick, inboxGo: b => inboxMenu(b, b.dataset.v), pipeRun, pipeOpen: () => window.Pipes.open(),
+    pipeResult: b => tryDo(async () => { const r = await window.wb.pipe('open', b.dataset.v); if (!r.ok) throw new Error(r.error); }), musicPick, musicMenu, musicSrc: b => musicSrc(b.dataset.v), play: () => useYpm() ? Y && ypmDo('ypmControl', { action: Y.playing ? 'pause' : 'play' }, { playing: !Y.playing }) : toggle(),
     prev: () => useYpm() ? ypmDo('ypmControl', { action: 'prev' }) : audio.currentTime > 4 ? (audio.currentTime = 0) : go(at - 1, !audio.paused), skip: () => useYpm() ? ypmDo('ypmControl', { action: 'next' }) : go(at + 1, !audio.paused),
     pat, feed, dress: dressUp
   };
@@ -595,7 +635,7 @@
   host.addEventListener('change', e => { if (e.target.matches('.tm input')) { seeking = false; if (useYpm()) { const s = Math.round(e.target.value / 1000 * (Y?.duration || 0)); if (Y?.duration) ypmDo('ypmControl', { action: 'seek', value: s }, { position: s }); } else if (audio.duration > 0) audio.currentTime = e.target.value / 1000 * audio.duration; tick(); } });
 
   /* ── 数据 ── */
-  function drawAll() { drawHi(); drawTasks(); drawQuick(); drawHeat(); drawHot(); drawMusic(); drawPet(); drawAuto(); drawInbox(); }
+  function drawAll() { drawHi(); drawTasks(); drawQuick(); drawHeat(); drawHot(); drawMusic(); drawPet(); drawAuto(); drawInbox(); drawPipes(); }
   async function load() { S = await call('state'); board.update(S.layout, workspaces); drawAll(); }
   let loadTimer = null;
   const reload = () => { if (!S || !isHome() || loadTimer) return; loadTimer = setTimeout(() => { loadTimer = null; tryDo(load); }, 60); };

@@ -4,9 +4,11 @@
  * 职责：开窗口、读工作区包、**真正执行命令**、把输出流式回传给界面。
  * 安全：窗口（渲染进程）没有本机权限，只能通过下面这些 IPC 通道请求后台做事。
  */
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net, Notification, powerMonitor, globalShortcut, screen, Menu, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
+// Treat .asar files inside plugin application bundles as opaque files.
+process.noAsar = true;
 const { spawn, exec } = require('child_process');
 const { randomUUID } = require('node:crypto');
 
@@ -19,12 +21,15 @@ if (app.getPath('userData') === defaultProfile && !fs.existsSync(defaultProfile)
 }
 const { validateAction, resolveAction, scriptPath, actionId, workspaceDataKey } = require('./lib/action-spec');
 const { attachScriptBridge } = require('./lib/script-bridge');
+const { copyWorkspace, installWorkspace, portablePluginIds, restoreWorkspaceBackups } = require('./lib/workspace-install');
 const { createNotifier } = require('./lib/notify');
 const { createBackground } = require('./lib/background');
 const { refreshBundledEnglish } = require('./lib/bundled-english');
 const { resolveRun } = require('./lib/resolve-run');
 const { normalizeDecor, resolveDecorFile, injectHtml } = require('./lib/decor');
 const { createAutomation } = require('./lib/automation');
+const { createPipelines, catalog: pipeCatalog, tidy, aiNotes, productOf, typeOfFile } = require('./lib/pipeline');
+const ai = require('./lib/ai');
 const { canAuto } = require('./renderer/auto-actions');
 const { createPalette, paletteItems } = require('./lib/palette');
 const { pluginHome } = require('./renderer/home-layout');
@@ -108,19 +113,16 @@ function pdfOutputPreference() {
 
 /** 把工作区包整份复制进软件目录（跳过开发残留目录，避免复制一堆无用文件） */
 function copyPackageInto(srcDir, wsId) {
-  const root = MANAGED_DIR();
-  fs.mkdirSync(root, { recursive: true });
-  const target = path.join(root, wsId);
-  if (fs.existsSync(target)) fs.rmSync(target, { recursive: true, force: true });
-  fs.cpSync(srcDir, target, {
-    recursive: true,
-    filter: (src) => {
-      const b = path.basename(src);
-      return b !== 'node_modules' && b !== '.git' && b !== '.DS_Store'
-          && b !== '__MACOSX' && b !== '.vscode';
-    }
-  });
-  return target;
+  if (wsId !== path.basename(wsId) || wsId === '.' || wsId === '..' || wsId.startsWith('.workbench-') || /[\\/:]/.test(wsId)) {
+    throw new Error('Invalid workspace ID');
+  }
+  const target = path.join(MANAGED_DIR(), wsId);
+  return installWorkspace(target, staging => copyWorkspace(srcDir, staging, wsId), validateStagedPackage);
+}
+
+function validateStagedPackage(dir) {
+  const result = readPackage(dir);
+  if (!result.ok) throw new Error(result.error);
 }
 
 // ── 清单校验与读取 ──────────────────────────────────────────────
@@ -172,6 +174,7 @@ function scanDir(dir) {
   let names = [];
   try { names = fs.readdirSync(dir); } catch (e) { return out; }
   for (const name of names) {
+    if (name.startsWith('.workbench-')) continue;
     const sub = path.join(dir, name);
     try { if (!fs.statSync(sub).isDirectory()) continue; } catch (e) { continue; }
     const r = readPackage(sub);
@@ -234,10 +237,8 @@ function compareVersion(a, b) {
 
 /** 复制到 staging 后整体替换目标目录，避免复制一半留下损坏副本。 */
 function replacePackage(source, target, name, id) {
-  const staging = fs.mkdtempSync(path.join(path.dirname(target), '.workspace-'));
-  try {
-    const copy = path.join(staging, name);
-    fs.cpSync(source, copy, { recursive: true });
+  installWorkspace(target, copy => {
+    copyWorkspace(source, copy, id);
     if (path.basename(target) !== name) {
       const file = path.join(copy, 'manifest.json');
       const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -246,11 +247,7 @@ function replacePackage(source, target, name, id) {
         fs.writeFileSync(file, JSON.stringify(manifest, null, 2), 'utf8');
       }
     }
-    fs.rmSync(target, { recursive: true, force: true });
-    fs.renameSync(copy, target);
-  } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
-  }
+  }, validateStagedPackage);
 }
 
 /** 把默认固定的左侧栏插件安装到用户目录；本地内置包版本升级时同步已安装副本。 */
@@ -269,12 +266,15 @@ function initializeWorkspaces() {
     seeded = new Set(fs.existsSync(marker) ? DEFAULT_SIDEBAR_PLUGIN_IDS : []);
   }
 
+  restoreWorkspaceBackups(root);
   refreshBundledEnglish(__dirname, root, scanDir(root));
   const installedById = new Map(allWorkspaces().map(w => [w.id, w]));
-  for (const id of DEFAULT_SIDEBAR_PLUGIN_IDS) {
+  for (const id of new Set([...DEFAULT_SIDEBAR_PLUGIN_IDS, ...portablePluginIds])) {
+    const defaultPlugin = DEFAULT_SIDEBAR_PLUGIN_IDS.includes(id);
     const current = installedById.get(id);
     if (current) {
-      seeded.add(id);
+      if (defaultPlugin) seeded.add(id);
+      else if (current.storeId !== id || path.dirname(path.resolve(current.dir)) !== path.resolve(root)) continue;
       // 本地 plugins/<id> 存在且版本号更高时才同步覆盖，平时对副本的改动不会被重置。
       const localDir = path.join(LOCAL_PLUGINS_DIR, id);
       const localPkg = readPackage(localDir);
@@ -287,13 +287,14 @@ function initializeWorkspaces() {
       }
       continue;
     }
-    if (seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
+    if (!defaultPlugin || seeded.has(id)) continue;   // 用户卸载过，不再自动装回。
 
     const res = pluginStore.installStorePlugin({
       itemId: id,
       managedDir: root,
       localPluginsDir: LOCAL_PLUGINS_DIR,
-      preserveExisting: true
+      preserveExisting: true,
+      validate: validateStagedPackage
     });
     if (res.ok) {
       installedById.set(id, res.workspace);
@@ -389,7 +390,25 @@ const scriptEnv = ws => ({
   WB_DATA_DIR: pluginDataDir(ws)
 });
 
-const notify = createNotifier({
+/* ── UI language (English / Chinese): saved here, every window follows it ── */
+const I18N = require('./renderer/i18n.js').create(require('./renderer/i18n-dict.js'));
+const langFile = () => path.join(app.getPath('userData'), 'ui-lang.json');
+let uiLang = null;
+function getLang() {
+  if (uiLang) return uiLang;
+  try { uiLang = JSON.parse(fs.readFileSync(langFile(), 'utf8')).lang === 'zh' ? 'zh' : 'en'; } catch { uiLang = 'en'; }
+  return uiLang;
+}
+const tr = s => I18N.tr(s, getLang());
+ipcMain.handle('wb:lang', () => getLang());
+ipcMain.handle('wb:setLang', (_e, lang) => {
+  uiLang = lang === 'zh' ? 'zh' : 'en';
+  try { fs.writeFileSync(langFile(), JSON.stringify({ lang: uiLang })); } catch (err) { console.warn('[lang]', err.message); }
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('wb:lang', uiLang);
+  return uiLang;
+});
+
+const notifyRaw = createNotifier({
   Notification, dialog,
   getWindow: () => (win && !win.isDestroyed() ? win : null),
   attract: () => { if (app.dock) app.dock.bounce('critical'); else if (win && !win.isDestroyed()) win.flashFrame(true); },
@@ -399,6 +418,7 @@ const notify = createNotifier({
     win.show(); win.focus();
   }
 });
+const notify = ({ title, body } = {}) => notifyRaw({ title: tr(title || ''), body: tr(body || '') });
 
 /** 插件后台任务（如订阅到期提醒）：工作台开着就按间隔运行，只准弹通知 */
 const background = createBackground({
@@ -436,7 +456,7 @@ function runScript(ws, action, uid, opts = {}) {
   const rec = { child, pid: child.pid, ...meta, startedAt: Date.now(), stopped: false };
   runs.set(runId, rec);
   attachScriptBridge({
-    child, dialog, shell, notify, answers: opts.answers, onAsk: opts.onAsk,
+    child, dialog, shell, notify, tr, answers: opts.answers, onAsk: opts.onAsk,
     getWindow: () => (win && !win.isDestroyed() ? win : null),
     active: () => runs.has(runId) && !rec.stopped,
     publish: (name, data) => send({ ...meta, type: 'workspace-message', name, data }),
@@ -511,11 +531,15 @@ function handOver({ file, uid }) {
   if (!r.ok) throw new Error(r.error);
 }
 function setupAutomation() {
-  const label = rule => { const f = findAction(rule.workspaceId, rule.actionId); return f ? f.ws.name + ' · ' + f.action.title : ''; };
+  const label = rule => {
+    if (rule.workspaceId === PIPE_WS) { const p = pipes && pipes.list().items.find(x => x.id === rule.actionId); return p ? 'Pipeline · ' + p.name : ''; }
+    const f = findAction(rule.workspaceId, rule.actionId); return f ? f.ws.name + ' · ' + f.action.title : '';
+  };
   automation = createAutomation({
     file: path.join(app.getPath('userData'), 'automations.json'),
     notify, describe: label, changed: () => send({ type: 'automation-changed' }),
     launch(rule, { file }, done) {
+      if (rule.workspaceId === PIPE_WS) return launchPipe(rule, file, done);
       const found = findAction(rule.workspaceId, rule.actionId);
       if (!found) return { ok: false, error: 'The plugin was uninstalled, or this action no longer exists' };
       const { ws, action } = found;
@@ -536,6 +560,132 @@ function setupAutomation() {
     }
   });
 }
+/** 自动任务跑一条流水线：文件夹来的新文件、或预填的链接，当作第一步的输入 */
+const PIPE_WS = '@pipeline';
+function launchPipe(rule, file, done) {
+  if (!pipes) return { ok: false, error: 'Pipelines are not ready yet' };
+  const p = pipes.list().items.find(x => x.id === rule.actionId);
+  if (!p) return { ok: false, error: 'This pipeline was deleted' };
+  if (p.running) return { ok: false, busy: true };
+  let runId;
+  try { runId = pipes.start({ id: p.id, input: file || rule.input, quiet: true }); } catch (e) { return { ok: false, error: e.message }; }
+  whenPipeEnds(runId, r => {
+    const bad = r.steps.find(s => s.status === 'fail'), last = r.steps.at(-1).product;
+    done({ code: r.status === 'ok' ? 0 : 1, stopped: r.status === 'stopped',
+      tail: r.status === 'ok' ? (last ? 'Made ' + path.basename(last) : 'All steps done') : bad ? bad.label + ': ' + bad.note : '' });
+  });
+  return { ok: true };
+}
+// ── 插件流水线 ──────────────────────────────────────────────────
+let pipes = null;
+const resolvedWorkspaces = () => allWorkspaces().map(w => ({ ...w, actions: w.actions.map(a => resolveAction(a)) }));
+/** 跑流水线的一步：内置的“整理”直接做；插件动作照常启动，自动回答它“选文件 / 输入链接”那一问 */
+let aiStore = null;
+/** 用用户设置的 AI 问一次；没设置返回 null */
+function askAi(opts, signal) {
+  const cfg = aiStore && aiStore.config();
+  return cfg ? ai.chat(cfg, { ...opts, signal, fetch: (u, o) => net.fetch(u, o) }) : null;
+}
+async function runPipeStep(step, value, ctx) {
+  if (step.ref === 'host:tidy') return { ok: true, product: tidy(value) };
+  if (step.ref === 'host:ai-notes') {
+    // 没设置 AI 或调用失败都退回离线整理，流水线照样走完，并在这一步上注明原因
+    if (!aiStore.config()) return { ok: true, product: tidy(value), note: 'AI is not set up; tidied offline instead' };
+    const stop = new AbortController();
+    ctx.onStop(() => stop.abort());
+    try { return { ok: true, product: await aiNotes(value, o => askAi({ ...o, effort: 'medium' }, stop.signal)), note: 'Written by ' + aiStore.view().model }; }
+    catch (e) {
+      if (stop.signal.aborted) return { ok: false, stopped: true };
+      return { ok: true, product: tidy(value), note: 'AI failed (' + e.message + '); tidied offline instead' };
+    }
+  }
+  const found = findAction(step.ref.split(':')[0], step.ref);
+  if (!found) return { ok: false, error: 'This plugin was uninstalled' };
+  const { ws, action } = found;
+  if (!action.available) return { ok: false, error: action.unavailableReason };
+  return new Promise(resolve => {
+    const since = Date.now();
+    let out = '';
+    const opts = {
+      auto: true,
+      answers: typeOfFile(value) ? { file: value } : value ? { input: value } : {},
+      onAsk: p => notify({ title: 'A pipeline is waiting for you: ' + ctx.run.name, body: String(p.title || p.message || 'Go back to the workbench to respond') }),
+      onOutput: text => { out = (out + text).slice(-400000); },
+      onExit: ({ code, stopped }) => {
+        const last = (cleanLines(out).pop() || '').replace(/^\s*\[(失败|错误|error|fail(ed)?)\]\s*/i, '');
+        if (stopped) resolve({ ok: false, stopped: true });
+        else if (code !== 0) resolve({ ok: false, error: last || 'Exited with code ' + code });
+        else if (/^\s*[（(]?(已取消|cancel)/i.test(last)) resolve({ ok: false, error: 'Cancelled' });
+        else resolve({ ok: true, product: step.out === 'project' ? '' : productOf(out, since, step.out) });
+      }
+    };
+    const r = action.script ? runScript(ws, action, step.ref, opts)
+      : runAction({ workspaceId: ws.id, actionId: step.ref, command: action.command, cwd: action.cwd }, opts);
+    if (!r.ok) return resolve({ ok: false, error: r.error });
+    ctx.onStop(() => stopRun(r.runId));
+  });
+}
+function setupPipelines() {
+  aiStore = ai.createAiStore({
+    file: path.join(app.getPath('userData'), 'ai.json'),
+    crypt: {
+      available: () => safeStorage.isEncryptionAvailable(),
+      encrypt: t => safeStorage.encryptString(t).toString('base64'),
+      decrypt: b => safeStorage.decryptString(Buffer.from(b, 'base64'))
+    }
+  });
+  pipes = createPipelines({
+    file: path.join(app.getPath('userData'), 'pipelines.json'),
+    steps: () => pipeCatalog(resolvedWorkspaces(), findAction),
+    runStep: runPipeStep, notify,
+    changed: () => send({ type: 'pipe-changed' }),
+    ended: run => { const fn = pipeWaiters.get(run.id); if (fn) { pipeWaiters.delete(run.id); fn(run); } }
+  });
+}
+/** 等某次流水线运行结束（桌宠、自动任务用） */
+const pipeWaiters = new Map();
+const whenPipeEnds = (runId, fn) => pipeWaiters.set(runId, fn);
+const PICK = { audio: 'Audio', video: 'Video', text: 'Transcript', markdown: 'Markdown', docx: 'Word', srt: 'Subtitles', html: 'Web page', epub: 'E-book' };
+const PICK_EXT = { audio: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac'], video: ['mp4', 'mov', 'mkv', 'webm', 'm4v'], text: ['txt'], markdown: ['md', 'markdown'], docx: ['docx'], srt: ['srt'], html: ['html', 'htm'], epub: ['epub'] };
+/** 界面能调用的流水线操作 */
+const pipeOps = {
+  list: () => pipes.list(), save: v => pipes.save(v), remove: id => pipes.remove(id), clearRuns: () => pipes.clearRuns(),
+  start: v => pipes.start(v || {}), resume: id => pipes.resume(id), stop: id => pipes.stop(id),
+  /** 先用规则拼；拼不出来（或用户点了“让 AI 来”）且设置了 AI，再问 AI */
+  async plan(v) {
+    const source = v?.file ? typeOfFile(v.file) : v?.source || '';
+    const on = !!aiStore.config();
+    const rule = pipes.plan(v?.text, source, { ai: on });
+    if (!on || (rule.ok && !v?.useAi) || !String(v?.text || '').trim()) return { ...rule, aiOn: on };
+    try { return { ...(await pipes.planWithAi(v.text, source, o => askAi(o))), aiOn: on }; }
+    catch (e) { return rule.ok ? { ...rule, aiOn: on, note: (rule.note ? rule.note + ' ' : '') + '(AI could not help: ' + e.message + ')' } : { ok: false, why: rule.why + ' — AI could not help either: ' + e.message, aiOn: on }; }
+  },
+  aiView: () => aiStore.view(),
+  /** 先试一次再存：能连上、模型能回话才保存 */
+  async aiSave(v) {
+    const cfg = aiStore.draft(v);
+    const out = await ai.chat(cfg, { text: 'Reply with the single word: ready', maxTokens: 200, fetch: (u, o) => net.fetch(u, o) });
+    aiStore.save(cfg);
+    send({ type: 'pipe-changed' });
+    return { view: aiStore.view(), answer: out.slice(0, 60) };
+  },
+  aiClear: () => { aiStore.clear(); send({ type: 'pipe-changed' }); return aiStore.view(); },
+  async pick(types) {
+    const list = (Array.isArray(types) ? types : []).filter(t => PICK_EXT[t]);
+    const r = await dialog.showOpenDialog(win, { title: 'Choose a file to start with', properties: ['openFile'],
+      filters: list.length ? [{ name: list.map(t => PICK[t]).join(' / '), extensions: list.flatMap(t => PICK_EXT[t]) }] : [] });
+    return r.canceled ? null : r.filePaths[0] || null;
+  },
+  async open(p) { const why = await shell.openPath(pipes.product(p)); if (why) throw new Error(why); },
+  reveal: p => shell.showItemInFolder(pipes.product(p)),
+  forInbox: id => { const file = home.inboxFile(id); return { file, pipes: pipes.forFile(file) }; }
+};
+ipcMain.handle('wb:pipe', async (e, op, arg) => {
+  try {
+    if (!pipes || !Object.hasOwn(pipeOps, op)) throw new Error('Unsupported pipeline operation');
+    return { ok: true, value: await pipeOps[op](arg) };
+  } catch (err) { return { ok: false, error: err.message }; }
+});
 const attempt = fn => async (e, ...args) => {
   try { return { ok: true, value: await fn(...args) }; } catch (err) { return { ok: false, error: err.message }; }
 };
@@ -546,6 +696,20 @@ ipcMain.handle('wb:home', attempt((op, arg) => {
 ipcMain.handle('wb:autoList', attempt(() => automation.list()));
 ipcMain.handle('wb:autoSave', attempt(rule => {
   const old = automation.list().find(r => r.id === rule?.id);
+  if (rule?.workspaceId === PIPE_WS) {
+    const p = pipes && pipes.list().items.find(x => x.id === rule.actionId);
+    if (!p) throw new Error('Choose a pipeline');
+    if (!p.ready) throw new Error(p.why || 'This pipeline cannot run yet');
+    const t = rule.trigger || {};
+    const files = p.input.filter(x => PICK_EXT[x]);
+    if (t.type === 'folder') {
+      if (!files.length) throw new Error('This pipeline does not start from a file, so it cannot watch a folder');
+      // 没写文件类型就只收这条流水线能吃的，免得把别的文件也丢进去
+      if (!String(t.exts || '').trim() && !(Array.isArray(t.exts) && t.exts.length)) rule = { ...rule, trigger: { ...t, exts: files.flatMap(x => PICK_EXT[x]) } };
+    } else if (p.input.includes('url') && !/https?:\/\//i.test(rule.input || '')) throw new Error('This pipeline starts from a link; put the link in “Prefilled input”');
+    else if (files.length) throw new Error('This pipeline starts from a file; use “New files in a folder”');
+    return automation.save(rule);
+  }
   // 以前设好的照样能改时间；新选的动作必须适合自动运行
   if (!old || old.actionId !== rule.actionId) {
     const hit = findAction(rule?.workspaceId, rule?.actionId);
@@ -571,13 +735,21 @@ function showMainWindow() {
 const palette = createPalette({
   BrowserWindow, ipcMain, globalShortcut, screen,
   recentFile: () => path.join(app.getPath('userData'), 'palette-recent.json'),
-  items: () => paletteItems(allWorkspaces(), [...runs.values()].map(r => r.actionId)),
+  items: () => [...paletteItems(allWorkspaces(), [...runs.values()].map(r => r.actionId)), ...pipeItems()],
+  plan: text => pipes ? { ...pipes.plan(text, '', { ai: !!aiStore?.config() }), aiOn: !!aiStore?.config() } : null,
   choose(key) {
     pendingCommand = key;
     showMainWindow();
     send({ type: 'command' });
   }
 });
+/** 已存的流水线也能在命令面板里搜到，回车直接跑；内置模板加上中文关键词 */
+const PIPE_WORDS = { 'tpl-lecture': '网课 课程 视频 笔记 word', 'tpl-meeting': '会议 纪要 录音 笔记', 'tpl-subs': '字幕 外语 视频', 'tpl-ship': '提交 测试 推送 代码 git' };
+function pipeItems() {
+  if (!pipes) return [];
+  return pipes.list().items.filter(p => p.ready).map(p => ({ key: 'piperun:' + p.id, icon: p.icon || '⛓', title: p.name, sub: 'Pipeline',
+    words: [p.desc, p.steps.map(s => s.label).join(' '), PIPE_WORDS[p.template] || '', 'pipeline run 流水线 运行'].join(' '), running: p.running }));
+}
 // ── 桌面桌宠 ──────────────────────────────────────────────────
 let deskPet = null;
 function openHome() {
@@ -593,10 +765,28 @@ function setupDeskPet() {
     set: on => app.setLoginItemSettings({ openAtLogin: on, args: ['--pet-only'] })
   } : null;
   deskPet = createDeskPet({
-    BrowserWindow, ipcMain, screen, Menu, login,
+    BrowserWindow, ipcMain, screen, Menu, login, tr,
     get: () => home.desk(), set: v => home.deskSet(v), view: () => home.petLook(),
     open: openHome, palette: () => palette.open(), shortcut: () => palette.shortcut(),
-    feed: paths => home.inboxAdd(paths),
+    /** 只喂了一个文件时，顺便告诉桌宠有哪些流水线能处理它 */
+    feed: paths => {
+      const r = home.inboxAdd(paths);
+      const file = r.added.length === 1 ? paths.find(p => path.basename(p) === r.added[0]) || '' : '';
+      return { ...r, file, offer: file && pipes ? pipes.forFile(file).slice(0, 3) : [] };
+    },
+    pipe: {
+      start(id, file) {
+        const runId = pipes.start({ id, input: file });
+        const run = pipes.run(runId);
+        whenPipeEnds(runId, r => {
+          const bad = r.steps.findIndex(s => s.status === 'fail');
+          deskPet.pipeDone({ ok: r.status === 'ok', stopped: r.status === 'stopped', name: r.name, product: r.status === 'ok' ? r.steps.at(-1).product : '', step: bad + 1 });
+        });
+        return run.name;
+      },
+      async open(p) { const why = await shell.openPath(pipes.product(p)); return why || ''; },
+      page() { pendingCommand = 'host:pipelines'; showMainWindow(); if (process.platform === 'darwin') app.focus({ steal: true }); send({ type: 'command' }); }
+    },
     quit: () => app.quit()
   });
 }
@@ -1026,12 +1216,12 @@ ipcMain.handle('wb:storeInstall', (e, itemId) => {
   const res = pluginStore.installStorePlugin({
     itemId,
     managedDir: MANAGED_DIR(),
-    localPluginsDir: LOCAL_PLUGINS_DIR
+    localPluginsDir: LOCAL_PLUGINS_DIR,
+    validate: validateStagedPackage
   });
   if (!res.ok) return res;
   const check = readPackage(res.workspace.dir);
   if (!check.ok) {
-    try { fs.rmSync(res.workspace.dir, { recursive: true, force: true }); } catch (_) {}
     return { ok: false, error: 'Could not read the installed plugin: ' + check.error };
   }
   return { ...res, manifest: check.manifest };
@@ -1145,6 +1335,7 @@ app.whenReady().then(() => {
   // WB_DESK_PET=0：不出桌宠（数窗口个数的测试用）
   if (process.env.WB_DESK_PET !== '0') setTimeout(() => deskPet.sync(), petOnly ? 0 : 1500).unref();
   setupAutomation();
+  setupPipelines();
   palette.register();
   setTimeout(automation.start, 3000).unref();
   setInterval(automation.tick, 5000).unref();

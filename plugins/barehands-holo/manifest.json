@@ -1,9 +1,9 @@
 {
   "id": "barehands-holo",
-  "name": "Barehands Iron Man's All-Assort Interface",
+  "name": "Barehands Holographic Hand UI",
   "icon": "🦾",
-  "description": "Tribute to the Iron Man's lab browser holographically floating interface, supporting camera air-scrambled 3D sphere and suspended glass note cards",
-  "version": "1.0.2",
+  "description": "Run the local hand-tracking stage. Requires a supported camera and camera permission.",
+  "version": "1.0.3",
   "permissions": [
     "exec"
   ],
@@ -20,7 +20,7 @@
   "actions": [
     {
       "id": "start",
-      "title": "Start Barehands Iron Man's All-Assort Interface, local service.",
+      "title": "Start Barehands local service",
       "icon": "▶",
       "mode": "service",
       "script": "scripts/server.js",
@@ -30,7 +30,7 @@
     },
     {
       "id": "open-ui",
-      "title": "Embedded open the Barehands Iron Man all-round.",
+      "title": "Open Barehands (embedded)",
       "icon": "🌐",
       "command": "http://127.0.0.1:18405/stage.html",
       "web": "http://127.0.0.1:18405/stage.html"

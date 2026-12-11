@@ -35,18 +35,23 @@ app.whenReady().then(async () => {
     const win = BrowserWindow.getAllWindows()[0], errors = [];
     win.webContents.setBackgroundThrottling(false);
     win.webContents.on('console-message', e => { if (e.level === 'error') errors.push(e.message); });
-    const js = c => win.webContents.executeJavaScript(c);
-    const until = async (c, what) => { for (let i = 0; i < 150; i++) { try { if (await js(c)) return; } catch (_) {} await sleep(80); } throw Error('等待超时：' + what + '｜' + await js("document.querySelector('.hm-toast')?.textContent")); };
+    const js = require('./lib/page-js').pageJs(win.webContents);
+    const until = async (c, what) => { for (let i = 0; i < 150; i++) { try { if (await js.raw(c)) return; } catch (_) {} await sleep(80); } throw Error('等待超时：' + what + '｜' + await js("document.querySelector('.hm-toast')?.textContent")); };
     const click = s => js(`document.querySelector(${JSON.stringify(s)}).click()`);
     const txt = (s, t) => until(`document.querySelector(${JSON.stringify(s)})?.textContent.includes(${JSON.stringify(t)})`, s + ' 出现 ' + t);
     const shot = async n => { if (!shots) return; await sleep(500); fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, n + '.png'), (await win.webContents.capturePage()).toPNG()); };
     const saved = () => JSON.parse(fs.readFileSync(path.join(tmp, 'home.json'), 'utf8'));
 
     await until("document.documentElement.dataset.view==='home' && document.querySelectorAll('.qa button').length", '默认打开首页');
-    assert.equal(await js("document.querySelectorAll('.home .w').length"), 8);
+    assert.equal(await js("document.querySelectorAll('.home .w').length"), 9);
     assert.equal(await js("getComputedStyle(document.querySelector('.main')).display"), 'none');
     assert.equal(await js("[...document.querySelectorAll('.home .in')].filter(x=>x.scrollHeight>x.clientHeight+1).map(x=>x.className).join()"), '', '模块内容没有溢出');
-    await txt('.say', 'fish snacks'); await shot('1-first');
+    await txt('.say', 'dried fish'); await shot('1-first');
+    // 宠物样式表要加载：猫是方的、整只在场景里（之前缺 pet-art.css，五张图竖着叠，只露出一截）
+    assert.equal(await js("(()=>{const c=document.querySelector('.cat').getBoundingClientRect(),s=document.querySelector('[data-m=pet] .scene').getBoundingClientRect();return Math.abs(c.width-c.height)<2&&c.height<=s.height+1})()"), true, '首页宠物完整显示');
+    // 语言按钮：一键切中文再切回来
+    await click('#btnLang'); await txt('.side-foot', '中文'); await txt('[data-m=pet]', '饱食');
+    await click('#btnLang'); await txt('.side-foot', 'English'); await txt('[data-m=pet]', 'Food');
 
     // 热榜：转义、换平台、屏蔽词
     if (!realNet) {
@@ -73,7 +78,7 @@ app.whenReady().then(async () => {
     await click('[data-a=product]'); await txt('.hm-menu', 'Transcribe'); await shot('2-product');
     await js("[...document.querySelectorAll('.hm-menu button')].find(b=>b.textContent==='Transcribe').click()");
     await txt('.tasks', '我的 录音.mp3.txt');
-    await js("window.wb.run({workspaceId:'demo',actionId:'demo:bad',command:'exit 3'})"); await txt('.tasks', '会失败 (failed)'); await txt('.say', 'failed');
+    await js("window.wb.run({workspaceId:'demo',actionId:'demo:bad',command:'exit 3'})"); await txt('.tasks', '会失败 (failed)'); await txt('.say', "didn't work");
     await js("window.wb.run({workspaceId:'demo',actionId:'demo:slow'})"); await click('[data-a=tab][data-v=run]'); await txt('.tasks .rows', '慢动作');
     await click('[data-a=stop]'); await txt('.tasks', 'Nothing is running');
     assert.equal(Object.values(saved().days).reduce((a, b) => a + b), 3, '足迹 = 1 条待办 + 2 个任务'); await txt('.heat', 'Finished 3 task(s)');
@@ -83,10 +88,13 @@ app.whenReady().then(async () => {
     await click('[data-a=feed]'); await sleep(200);
     const fed = saved().pet; assert.ok(fed.fish === before.fish - 1 && fed.food > before.food, '喂食');
     await click('[data-a=pat]'); await txt('.say', ''); await click('[data-a=dress]');
-    await until("document.querySelectorAll('.hm-grid button').length===10 && document.querySelectorAll('.hm-scenes button:disabled').length===2", '没到等级的锁着');
-    await click('.hm-tile[title="袜套柯基"]');
-    await until("document.querySelector('.hm-prev img').getAttribute('src') === 'pets/corgi/normal.webp'", '预览伙伴');
-    assert.equal(saved().pet.kind, 'corgi');
+    await until("document.querySelectorAll('.hm-scn:disabled').length===2 && document.querySelectorAll('.hm-tile').length===10 && document.querySelector('.hm-prev .pv img')", '十个伙伴随便换，背景按等级解锁');
+    assert.equal(await js("(m=>m.scrollWidth<=m.clientWidth+1)(document.querySelector('.hm-studio .store-modal-body'))"), true, '装扮窗口不横向溢出'); await shot('2b-dress');
+    await js("[...document.querySelectorAll('.hm-tile')].find(b=>b.textContent.includes('Sock Corgi')).click()"); await until("document.querySelector('.cat .m-normal')?.src.includes('/corgi/') && document.querySelector('.hm-prev .m-normal').src.includes('/corgi/') && document.querySelector('.hm-tile[aria-pressed=true]').textContent.includes('Corgi')", '换成柯基，预览跟着变');
+    const night = "document.querySelector('.hm-prev svg').innerHTML.includes('#2E3B48') && document.querySelector('.hm-scn svg').innerHTML.includes('#2E3B48')";
+    assert.equal(await js(night), false);
+    await click('#btnTheme'); await until(night, '切到深色，预览和缩略图跟着换'); await shot('2c-dress-dark');
+    await click('#btnTheme'); await until(`!(${night})`, '切回浅色');
     await js("document.querySelector('.hm-input').value='豆豆'; [...document.querySelectorAll('.store-modal .btn')].find(b=>b.textContent==='Done').click()"); await txt('.ptag', '豆豆');
 
     // 音乐：能播、能拖、切页面不断
@@ -99,7 +107,7 @@ app.whenReady().then(async () => {
     await click('#btnHome'); await until("parseInt(document.querySelector('.tm .now').textContent.slice(2))>=32", '离开期间没停'); await click('[data-a=play]');
 
     // 自动任务、快捷动作、改名
-    await js("window.wb.autoSave({enabled:true,workspaceId:'demo',actionId:'demo:make',trigger:{type:'daily',time:'21:00',days:[0,1,2,3,4,5,6]}})"); await txt('.auto', 'Every day');
+    await js("window.wb.autoSave({enabled:true,workspaceId:'demo',actionId:'demo:make',trigger:{type:'daily',time:'21:00',days:[0,1,2,3,4,5,6]}})"); await txt('.auto', 'Every day 21:00');
     await click('.auto .sw'); await until("document.querySelector('.auto .sw').getAttribute('aria-checked')==='false'", '关掉自动任务');
     await click('[data-a=quickEdit]'); await until("document.querySelectorAll('.hm-pick').length===4", '可选动作');
     await js("[...document.querySelectorAll('.hm-pick')].find(b=>b.textContent.includes('慢动作')).click()");

@@ -2,16 +2,16 @@
   "id": "memos",
   "name": "Memos",
   "icon": "📝",
-  "description": "An extremely simple, high-altitude debris notebook and knowledge card library, supporting Markdown, tags, pictures and full-text searches, data drop local SQLite, built-in Go single file engine open",
-  "version": "26.11.3",
+  "description": "Local Markdown notes and SQLite storage. Downloads the matching official executable on first launch.",
+  "version": "26.11.4",
   "permissions": ["exec"],
   "storeId": "memos",
   "repo": "usememos/memos",
   "homepage": "https://github.com/usememos/memos",
   "actions": [
-    { "id": "start", "title": "Start Memos Noteserver", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "Embedded Opens Memos Note", "icon": "🌐", "command": "http://127.0.0.1:18360", "web": "http://127.0.0.1:18360" },
+    { "id": "start", "title": "Start Memos notes service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Open Memos notes (embedded)", "icon": "🌐", "command": "http://127.0.0.1:18360", "web": "http://127.0.0.1:18360" },
     { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
-    { "id": "open-data", "title": "Open Note Data Directory", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
+    { "id": "open-data", "title": "Open notes data folder", "icon": "📂", "script": "scripts/server.js", "args": ["open-data"] }
   ]
 }

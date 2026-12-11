@@ -2,7 +2,7 @@
   "id": "pet-pet",
   "name": "pet-pet Hamster",
   "icon": "🐹",
-  "description": "A little hamster that hops onto buttons and cards; pet it, pick it up, fling it, and it celebrates finished tasks",
+  "description": "A hamster that hops onto buttons and cards; pet it, pick it up or toss it, and it throws confetti when a task succeeds",
   "version": "0.1.0",
   "permissions": [
     "exec"

@@ -48,7 +48,7 @@ sdk.main(async () => {
       for (const a of addresses || []) {
         if (a.family !== 'IPv4' || a.internal) continue;
         found = true;
-        console.log(`${name}\t${a.address}\t局域网访问：http://${a.address}: Port number`);
+        console.log(`${name}\t${a.address}\tLAN access: http://${a.address}:<port>`);
       }
     }
     if (!found) console.log('There is currently no available local area network IPv4 address');

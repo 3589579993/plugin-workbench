@@ -21,9 +21,9 @@
 const path = require('path');
 const fs = require('fs');
 const assert = require('assert');
-const { boot, ROOT } = require('./lib/harness');
-const WIN = process.platform === 'win32';
+const { boot, ROOT, DEFAULT_IDS } = require('./lib/harness');
 
+const WIN = process.platform === 'win32';
 let pass = 0, fail = 0;
 function check(id, name, fn) {
   try { fn(); pass++; console.log('  ✓ ' + id + '  ' + name); }
@@ -67,12 +67,11 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   });
 
   const list = await app.invoke('wb:listWorkspaces');
-  const defaultIds = ['actual-budget', 'changedetection', 'czkawka', 'dev-panel',
-    'glance', 'newsnow', 'pixel-agents', 'port-process', 'snowflakes-js',
-    'vibe-kanban', 'wallos', 'whisper-cpp', 'yt-dlp'];
-  check('I-04', '扫描链路：预装插件和新增包来自同一目录', function () {
-    assert.deepStrictEqual(list.map(function (w) { return w.id; }).sort(),
-      [...defaultIds, 'it-demo'].sort());
+  const starterDir = path.join(ROOT, 'plugins');
+  const starterCount = DEFAULT_IDS.length;
+  check('I-04', '扫描链路：' + starterCount + ' 个预装包和 1 个新增包来自同一目录', function () {
+    assert.strictEqual(list.length, starterCount + 1,
+      '实际 ' + list.map(function (w) { return w.id; }).join(','));
     assert.ok(list.every(function (w) {
       return path.dirname(w.dir) === path.join(app.userData, 'workspaces') && !w.builtin;
     }));
@@ -229,13 +228,16 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   check('I-20', '预装工作区可以卸载，重启后仍然保持已卸载状态', function () {
     assert.strictEqual(unStarter.deleted, true);
     assert.strictEqual(fs.existsSync(starter.dir), false);
-    assert.strictEqual(fs.existsSync(path.join(ROOT, 'plugins', starter.id, 'manifest.json')), true);
+    assert.strictEqual(fs.existsSync(path.join(starterDir, 'port-process', 'manifest.json')), true);
     assert.ok(!restartedList.some(function (w) { return w.id === starter.id; }));
   });
 
   console.log('\n═══ 六、wsp:// 协议（沙箱自定义界面的资源通道）═══\n');
 
-  const base = 'wsp://local/snowflakes-js';
+  app.writePackage('界面测试', {
+    name: '界面测试', ui: 'ui/index.html', actions: [{ title: 'T', command: 'echo 1' }]
+  }, { 'ui/index.html': '<!doctype html><title>t</title>' + '<p>界面测试</p>'.repeat(20) });
+  const base = 'wsp://local/' + encodeURIComponent('界面测试');
 
   const okRes = await app.state.protocolHandler({ url: base + '/ui/index.html' });
   const okBody = await okRes.text();

@@ -22,7 +22,7 @@
 const path = require('path');
 const fs = require('fs');
 const assert = require('assert');
-const { boot } = require('./lib/harness');
+const { boot, DEFAULT_IDS } = require('./lib/harness');
 
 let pass = 0, fail = 0, caseNo = 0;
 function check(id, name, fn) {
@@ -118,10 +118,9 @@ const BV_MANIFEST = [
 
   const app = boot();
   const userCopy = app.writePackage('user-dev-panel', {
-    id: 'dev-panel', name: '自定义开发者面板', version: '99.0.0',
-    actions: [{ title: 'T', command: 'echo 1' }]
+    id: 'dev-panel', name: '自定义开发者面板', actions: [{ title: 'T', command: 'echo 1' }]
   });
-  const reservedDir = app.writePackage('snowflakes-js', {
+  const reservedDir = app.writePackage('port-process', {
     id: 'user-folder-collision', name: '用户工作区', actions: [{ title: 'T', command: 'echo 1' }]
   });
   await app.ready();
@@ -178,7 +177,7 @@ const BV_MANIFEST = [
   });
 
   check('BV11', '随项目提供的工作区从用户目录装载', function () {
-    const starterIds = ['port-process', 'snowflakes-js'];
+    const starterIds = DEFAULT_IDS;
     const starterWorkspaces = list.filter(function (w) { return starterIds.includes(w.id); });
     assert.strictEqual(starterWorkspaces.length, starterIds.length);
     assert.ok(starterWorkspaces.every(function (w) {
@@ -192,8 +191,8 @@ const BV_MANIFEST = [
     assert.strictEqual(matches[0].name, '自定义开发者面板');
     assert.strictEqual(byId['user-folder-collision'].dir, reservedDir);
     assert.strictEqual(byId['user-folder-collision'].name, '用户工作区');
-    assert.notStrictEqual(byId['snowflakes-js'].dir, reservedDir);
-    assert.ok(fs.existsSync(path.join(byId['snowflakes-js'].dir, 'ui', 'index.html')));
+    assert.notStrictEqual(byId['port-process'].dir, reservedDir);
+    assert.ok(fs.existsSync(path.join(byId['port-process'].dir, 'manifest.json')));
   });
 
   console.log('\n═══ 二、边界值分析：manifest 字段边界 ═══\n');
@@ -233,7 +232,7 @@ const BV_MANIFEST = [
   });
 
   const r4 = await app.invoke('wb:run', { workspaceId: wsId, actionId: 'a', command: 'echo 1', cwd: 'not-exist-dir' });
-  check('BV16', 'cwd 指向不存在的目录 → 拒绝并给出中文目录提示', function () {
+  check('BV16', 'cwd 指向不存在的目录 → 拒绝并给出目录提示', function () {
     assert.strictEqual(r4.ok, false);
     assert.ok(/Working directory does not exist/.test(r4.error), '实际错误：' + r4.error);
     assert.strictEqual(app.state.children.length, 1, '不应再 spawn');

@@ -1,18 +1,18 @@
 {
   "id": "pandoc",
-  "name": "Pandoc almighty document conversion",
+  "name": "Pandoc Document Converter",
   "icon": "🔄",
-  "description": "Apocalyptic and engineering world-wide document formats (Markdown    Word.docx / HTML / EPUB / LaTeX), built-in Pandoc 3.14 engine opener",
-  "version": "3.14",
+  "description": "Convert Markdown, Word, HTML and EPUB using the matching official Pandoc executable.",
+  "version": "3.14.1",
   "permissions": ["exec"],
   "storeId": "pandoc",
   "repo": "jgm/pandoc",
   "homepage": "https://github.com/jgm/pandoc",
   "actions": [
-    { "id": "md-to-docx", "title": "Markdown Turn Word (.docx)", "icon": "📝", "script": "scripts/actions.js", "args": ["md-to-docx"], "platforms": ["darwin"] },
-    { "id": "docx-to-md", "title": "Word (.docx) to Markdown", "icon": "📄", "script": "scripts/actions.js", "args": ["docx-to-md"], "platforms": ["darwin"] },
-    { "id": "md-to-html", "title": "Markdown to stand-alone web page (.html)", "icon": "🌐", "script": "scripts/actions.js", "args": ["md-to-html"], "platforms": ["darwin"] },
-    { "id": "md-to-epub", "title": "Markdown E-book (.epub)", "icon": "📚", "script": "scripts/actions.js", "args": ["md-to-epub"], "platforms": ["darwin"] },
-    { "id": "open-out", "title": "Open the conversion output directory", "icon": "📂", "script": "scripts/actions.js", "args": ["open-out"] }
+    { "id": "md-to-docx", "title": "Markdown to Word (.docx)", "icon": "📝", "script": "scripts/actions.js", "args": ["md-to-docx"] },
+    { "id": "docx-to-md", "title": "Word (.docx) to Markdown", "icon": "📄", "script": "scripts/actions.js", "args": ["docx-to-md"] },
+    { "id": "md-to-html", "title": "Markdown to standalone web page (.html)", "icon": "🌐", "script": "scripts/actions.js", "args": ["md-to-html"] },
+    { "id": "md-to-epub", "title": "Markdown to e-book (.epub)", "icon": "📚", "script": "scripts/actions.js", "args": ["md-to-epub"] },
+    { "id": "open-out", "title": "Open conversion output folder", "icon": "📂", "script": "scripts/actions.js", "args": ["open-out"] }
   ]
 }

@@ -177,17 +177,18 @@
   .ws-item .x:hover{color:var(--err);background:var(--err-bg)}
   .side-foot{flex:none;padding:14px 4px 2px;font-size:11.5px;color:var(--muted);
     line-height:1.7;border-top:1px solid var(--line)}
-  .side-foot .side-head{font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;
-    margin-bottom:7px;font-weight:600}
-  .side-foot .side-path{font-family:var(--mono);font-size:10.5px;color:var(--text);
-    word-break:break-all;line-height:1.5;cursor:pointer;padding:8px 10px;border-radius:10px;
-    background:var(--path-bg);border:1px solid var(--line);transition:.15s}
-  .side-foot .side-path:hover{border-color:var(--dim);background:var(--soft)}
-  .side-foot .side-hint{margin-top:8px;font-size:10.5px;color:var(--dim);line-height:1.6}
 
   /* Bottom left corner: Light / Dark key Toggle (capule switch) */
-  .side-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .side-theme{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .side-theme + .side-theme{margin-top:12px}
+  /* Language: a two-part pill, the current language is filled */
+  .lang-switch{flex:none;display:inline-flex;height:28px;width:52px;padding:2px;border-radius:999px;
+    border:1px solid var(--line);background:var(--soft);cursor:pointer;font:600 11px/1 var(--sans, inherit)}
+  .lang-switch:hover{border-color:var(--dim)}
+  .lang-switch span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:999px;
+    color:var(--muted);transition:background-color .2s,color .2s}
+  :root:not([data-lang="zh"]) .lang-switch [data-l="en"],
+  :root[data-lang="zh"] .lang-switch [data-l="zh"]{background:var(--text);color:var(--canvas)}
   .side-theme-label{display:flex;flex-direction:column;gap:1px;min-width:0}
   .side-theme-label b{font-size:12px;font-weight:500;color:var(--text);line-height:1.4}
   .side-theme-label span{font-size:10px;color:var(--dim);letter-spacing:.04em}
@@ -229,9 +230,6 @@
   :root[data-nav="horizontal"] .ws-item .x:hover{opacity:1}
   :root[data-nav="horizontal"] .side-foot{display:flex;align-items:center;flex:none;
     margin:0;padding:0;border-top:0}
-  :root[data-nav="horizontal"] .side-foot .side-head,
-  :root[data-nav="horizontal"] .side-foot .side-path,
-  :root[data-nav="horizontal"] .side-foot .side-hint{display:none}
   .side-folder-btn{display:none}
   :root[data-nav="horizontal"] .side-folder-btn{display:inline-flex;flex:none;width:30px;height:30px;
     align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);
@@ -240,6 +238,7 @@
   :root[data-nav="horizontal"] .side-theme{margin:0;padding:0 0 0 10px;border-top:0;
     border-left:1px solid var(--line);gap:8px}
   :root[data-nav="horizontal"] .side-theme-label span{display:none}
+  :root[data-nav="horizontal"] .side-theme + .side-theme{margin:0}
 
   /* Keep refresh and window controls visible at narrow widths. */
   @media (max-width:1180px){ .brand-subtitle{display:none} }
@@ -554,6 +553,8 @@
 </style>
 <link rel="stylesheet" href="decor.css">
 <link rel="stylesheet" href="automation.css">
+<link rel="stylesheet" href="pipelines.css">
+<link rel="stylesheet" href="pet-art.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
@@ -620,6 +621,11 @@
         <span class="sb-label">Automations</span>
         <span class="sb-badge" id="autoCount">—</span>
       </button>
+      <button class="store-side-btn" id="btnPipes" type="button" title="Chain plugins: what one step makes, the next takes">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.2" cy="8" r="1.7"/><circle cx="12.8" cy="3.8" r="1.7"/><circle cx="12.8" cy="12.2" r="1.7"/><path d="M4.900 8h2.600M7.500 8c1.800 0 1.800-4.200 3.600-4.200M7.500 8c1.800 0 1.800 4.200 3.600 4.200"/></svg>
+        <span class="sb-label">Pipelines</span>
+        <span class="sb-badge" id="pipeCount">—</span>
+      </button>
       <button class="store-side-btn splugin-nav" id="btnSplugin" type="button" aria-pressed="false">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 2.1 9.5 6.5 13.9 8 9.5 9.5 8 13.9 6.5 9.5 2.1 8 6.5 6.5 8 2.1Z"/>
@@ -630,12 +636,6 @@
       <div class="side-drop-hint hidden" id="sideDropHint">Drop here to install</div>
       <ul id="wsList" style="list-style:none"></ul>
       <div class="side-foot">
-        <div class="side-head">Workspace folder</div>
-        <div class="side-path" id="wsDirPath" title="">Loading…</div>
-        <div class="side-hint">
-          After adding or removing packages, click Refresh.<br>
-          <span style="color:var(--muted)">Click the path to open the folder</span>
-        </div>
         <button class="side-folder-btn" id="btnOpenFolder" type="button" title="Open workspace folder">📁</button>
         <div class="side-theme">
           <div class="side-theme-label">
@@ -653,6 +653,16 @@
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
               </svg>
             </span>
+          </button>
+        </div>
+        <div class="side-theme side-lang">
+          <div class="side-theme-label">
+            <b id="langLabel" class="notranslate">English</b>
+            <span>Language</span>
+          </div>
+          <button class="lang-switch" id="btnLang" type="button"
+                  aria-label="Switch between Chinese and English" title="Switch between Chinese and English">
+            <span class="notranslate" data-l="en">EN</span><span class="notranslate" data-l="zh">中</span>
           </button>
         </div>
       </div>
@@ -785,6 +795,8 @@
   <div class="store-modal" id="storeModalBox"></div>
 </div>
 
+<script src="i18n-dict.js"></script>
+<script src="i18n.js"></script>
 <script src="splugin.js"></script>
 <script src="simple-panel.js"></script>
 <script src="decor.js"></script>
@@ -1269,7 +1281,8 @@ function renderCustomUI(w){
   host.dataset.ws = w.id;
   host.innerHTML = '';
   const f = document.createElement('iframe');
-  f.setAttribute('sandbox', 'allow-scripts');   // Key: Not allow-same-origan (no host data available)
+  const allowDownloads = w.ui.allowDownloads === true && !w.ui.isolated;
+  f.setAttribute('sandbox', allowDownloads ? 'allow-scripts allow-downloads' : 'allow-scripts');
   f.setAttribute('title', 'Workspace interface: ' + (w.name || ''));
   if (w.ui.isolated) f.dataset.isolated = 'true';
   f.src = url;
@@ -1407,21 +1420,15 @@ window.wb.onEvent(msg => {
 });
 
 /* - - Workspace folder (Install position, with Minds directory for Minecraft) - */
-async function loadWsDir(){
+// 侧栏不再显示路径；命令面板的 Open workspace folder 和横向导航的 📁 按钮都走这里
+async function openWsFolder(){
   const r = await window.wb.workspaceDir();
   const p = (r && r.dir) || '';
-  const el = $('wsDirPath');
-  el.textContent = p || 'Unavailable';
-  el.title = p;
-  return p;
+  if (!p) return log('The workspace folder is unavailable', 'l-err');
+  const o = await window.wb.openPath(p);
+  if (o && o.ok === false) log('Could not open the folder: ' + o.error, 'l-err');
 }
-$('wsDirPath').onclick = async () => {
-  const p = await loadWsDir();
-  if (!p) return;
-  const r = await window.wb.openPath(p);
-  if (r && r.ok === false) log('Could not open the folder: ' + r.error, 'l-err');
-};
-$('btnOpenFolder').onclick = () => $('wsDirPath').click();
+$('btnOpenFolder').onclick = openWsFolder;
 
 /* Plugin Store search, filtering, details, and installation */
 const PLATFORM_LABELS = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
@@ -2171,6 +2178,15 @@ themeToggle.onclick = () => {
   decor.themeChanged();
 };
 
+/* ─ UI language: one click switches every window between English and Chinese ─ */
+function syncLangToggle() {
+  const zh = window.I18N && I18N.lang === 'zh';
+  $('langLabel').textContent = zh ? '中文' : 'English';
+  $('btnLang').setAttribute('aria-pressed', String(zh));
+}
+if (window.I18N) { syncLangToggle(); I18N.onChange(syncLangToggle); }
+$('btnLang').onclick = () => { if (window.I18N) I18N.set(I18N.lang === 'zh' ? 'en' : 'zh'); };
+
 /* ─ Plugin navigation: Left Sidebar / Top Top - */
 const NAV_STORAGE_KEY = 'ui.nav';
 function currentNav(){ return root.dataset.nav === 'horizontal' ? 'horizontal' : 'vertical'; }
@@ -2314,10 +2330,10 @@ log('Actions run commands on this computer. Output appears here as it arrives.',
     log('Could not load workspaces: ' + ((err && err.message) || err), 'l-err');
   }
 })();
-loadWsDir();
 </script>
 <script src="auto-actions.js"></script>
 <script src="automation.js"></script>
+<script src="pipelines.js"></script>
 <script src="pet-art.js"></script>
 <script src="home-layout.js"></script>
 <script src="home-edit.js"></script>

@@ -135,7 +135,7 @@ sdk.main(async () => {
   try {
     if (lang === 'auto') lang = detectLanguage(conv.wav);
     const args = ['-np', '-m', MODEL, '-f', conv.wav, '-l', lang, formatFlag, '-of', outPrefix];
-    if (lang === 'zh') args.push('--prompt', 'The following are the sentences in Mandarin containing the punctuations.');
+    if (lang === 'zh') args.push('--prompt', '以下是简体中文普通话的录音转写。');   // 中文提示词：让小模型写简体、带标点
     console.log('Start transliterating offline...');
     console.log('────────────────────────────────────────────────────');
     await sdk.run(BIN, args);

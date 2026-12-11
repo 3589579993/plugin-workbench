@@ -1,8 +1,8 @@
 {
   "id": "nes-css",
-  "name": "NES.css Retro Console Skin",
+  "name": "NES.css 8-bit Skin",
   "icon": "🎮",
-  "description": "Turns the workbench into an 8-bit console look: pixel fonts, pixel borders and colorful buttons",
+  "description": "Turns the workbench into an 8-bit console look: pixel type, pixel borders and colorful buttons",
   "version": "2.3.0",
   "permissions": [
     "exec"

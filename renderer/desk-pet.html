@@ -11,6 +11,13 @@
   .say{position:absolute;left:50%;top:4px;transform:translateX(-50%) translateY(4px);width:max-content;max-width:140px;padding:4px 10px;border-radius:12px;
     background:rgba(255,253,249,.96);color:#2B2622;box-shadow:0 2px 8px rgba(60,50,30,.18);text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
   .say.on{opacity:1;transform:translateX(-50%)}
+  .say.ask{max-width:144px;width:144px;box-sizing:border-box;padding:6px 7px 7px;pointer-events:auto;display:flex;flex-direction:column;gap:4px}
+  .say.ask>div{padding:0 2px 1px}
+  .say button{font:inherit;font-size:11.5px;color:#2B2622;background:#F3EDE3;border:0;border-radius:8px;padding:4px 7px;cursor:pointer;
+    text-align:left;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .say .file{font-size:11px;color:#7A7067;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .say button:hover{background:#E9DFCF}.say button:focus-visible{outline:2px solid #C77B6C}
+  .say button:last-child{background:none;color:#7A7067;text-align:center}
   .cat{position:absolute;left:50%;bottom:4px;width:124px;margin-left:-62px;padding:0;border:0;background:none;cursor:grab;
     filter:drop-shadow(0 4px 5px rgba(50,40,25,.25))}
   .cat:active{cursor:grabbing}.cat:focus-visible{outline:2px solid #C77B6C;outline-offset:2px;border-radius:12px}
@@ -24,6 +31,8 @@
 <body>
 <div class="say" role="status"></div>
 <button class="cat" type="button" aria-label="桌宠：点一下打开工作台，把文件拖到身上就放进存储箱，右键有更多"></button>
+<script src="i18n-dict.js"></script>
+<script src="i18n.js"></script>
 <script src="pet-art.js"></script>
 <script src="desk-pet.js"></script>
 </body>

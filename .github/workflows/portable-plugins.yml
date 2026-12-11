@@ -1,0 +1,35 @@
+name: Portable plugins
+
+on:
+  push:
+    branches: ['codex/portable-plugin-runtimes']
+  pull_request:
+    paths:
+      - '.github/workflows/portable-plugins.yml'
+      - 'lib/plugin-runtime*'
+      - 'lib/workspace-install.js'
+      - 'lib/plugin-store.js'
+      - 'main.js'
+      - 'plugins/**'
+      - 'test/portable-plugins*.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-install:
+    name: Clean runtime install on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node --test test/portable-plugins.test.js test/plugin-store.test.js
+      - run: node test/portable-plugins-smoke.js

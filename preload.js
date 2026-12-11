@@ -12,6 +12,10 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('wb', {
+  /** UI language: 'en' | 'zh' */
+  lang: () => ipcRenderer.invoke('wb:lang'),
+  setLang: lang => ipcRenderer.invoke('wb:setLang', lang),
+  onLang: cb => { ipcRenderer.on('wb:lang', (_e, lang) => cb(lang)); },
   /** 拿到所有工作区（内置 + 已导入） */
   listWorkspaces: () => ipcRenderer.invoke('wb:listWorkspaces'),
 
@@ -64,6 +68,8 @@ contextBridge.exposeInMainWorld('wb', {
 
   /** Home page: read and change home data (ops are listed in main.js homeOps) */
   home: (op, arg) => ipcRenderer.invoke('wb:home', op, arg),
+  /** Pipelines: chain plugin actions (ops are listed in main.js pipeOps) */
+  pipe: (op, arg) => ipcRenderer.invoke('wb:pipe', op, arg),
 
   /** Files dropped into the window → local paths (for the inbox) */
   pathOf: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },

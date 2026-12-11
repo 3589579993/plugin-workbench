@@ -29,6 +29,9 @@ const { EventEmitter } = require('events');
 const ROOT = path.join(__dirname, '..', '..');          // plugin-workbench/
 const MAIN = path.join(ROOT, 'main.js');
 
+// Stubbed Electron runs cover the main window. The desktop pet has its own Electron test.
+process.env.WB_DESK_PET = '0';
+
 function boot(opts) {
   const options = opts || {};
   const userData = options.userData || fs.mkdtempSync(path.join(os.tmpdir(), 'wb-'));

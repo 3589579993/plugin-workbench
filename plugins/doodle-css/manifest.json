@@ -2,7 +2,7 @@
   "id": "doodle-css",
   "name": "DoodleCSS Hand-drawn Skin",
   "icon": "✏️",
-  "description": "A workbench that looks pencil-drawn on paper: sketchy borders and handwritten text",
+  "description": "Makes the workbench look pencil-drawn on paper: sketchy borders and handwritten type",
   "version": "1.0.0",
   "permissions": [
     "exec"
