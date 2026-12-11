@@ -15,20 +15,6 @@
       "ui/index.html": "5243fb2a5fd3717acb75fddd2c5a58bc005fd7ae3caaa31c1788b590a2408b43"
     }
   },
-  "barehands-holo": {
-    "source": "plugins/barehands-holo",
-    "files": {
-      "manifest.json": "cda2a2e81f63efbfff52b2a7e0dd3c0de729383a0e96e480060f85c51476696e",
-      "scripts/server.js": "2decd18001274ac14db56935a3f32c14014a412a499df76b4629b478fd8f0616"
-    }
-  },
-  "bilinote": {
-    "source": "plugins/bilinote",
-    "files": {
-      "manifest.json": "15edbb17cda98a3b27710c7f24e6a5437c3aab28cb62c11bce343e11bb097d1c",
-      "scripts/server.js": "a36e71a54533cbb895132e3a8a1b8caa520c56b61c3cc5902688926b0f86fde0"
-    }
-  },
   "canvas-confetti": {
     "source": "plugins/canvas-confetti",
     "files": {
@@ -37,25 +23,11 @@
       "ui/index.html": "a023bb381c87d52aeea37ee803fcd9851493311934cc88b3ef49d856ffae8db2"
     }
   },
-  "changedetection": {
-    "source": "plugins/changedetection",
-    "files": {
-      "manifest.json": "529f6d7122df2d84679dd0a2fbef80a206b9dcab65555be850ed815fda569185",
-      "scripts/server.js": "1c9e87fb711de09566742cdd68a211eeaec1ac7cfe26de096b696545157f5793"
-    }
-  },
   "city-roads": {
     "source": "plugins/city-roads",
     "files": {
       "manifest.json": "f70399babad370a8856cd33648c2c43693295e0c86be4d35a60ab146e4b4c533",
       "scripts/server.js": "f652b55b720510ab48e003ac17c3045751b6c474f5a7dfb764cf143abfc945f3"
-    }
-  },
-  "cowagent": {
-    "source": "plugins/cowagent",
-    "files": {
-      "manifest.json": "a1cf1fb89a56d51b4d3392b2841bbd7b1661503fbe538d54f7e462ddc732d0ca",
-      "scripts/server.js": "e90293228a2e2fc5a859caa2fa815497c59da7c33f0371d2397650acf806c635"
     }
   },
   "czkawka": {
@@ -117,13 +89,6 @@
       "scripts/server.js": "bd576cc67f86a1ad83a52c85bbc5171bcf5a4ebcd5e038ca7cdc078a8d1ee25f"
     }
   },
-  "glance": {
-    "source": "plugins/glance",
-    "files": {
-      "manifest.json": "ed55c3ba619023011b92576ec2fe51b9ca93fd4df8b16992216d26f529eb6883",
-      "scripts/server.js": "0bd23ea84124760965e71e0b2495f464c4bd171e18dbcf98e3eab4addb5ac00c"
-    }
-  },
   "image-studio": {
     "source": "plugins/image-studio",
     "files": {
@@ -159,13 +124,6 @@
       "scripts/server.js": "912f6ea04a333a2804d73e589f6ca387685ff6bb1468110ae866714602f21d5e"
     }
   },
-  "memos": {
-    "source": "plugins/memos",
-    "files": {
-      "manifest.json": "2553e47a1e7c21aa5f44cd12b002004fba442d594a7f720f1a64734648f4301a",
-      "scripts/server.js": "221e2a7db6a3fef71d4bd601f5f791402107c803985d0a31cb1c7c22e6324526"
-    }
-  },
   "moments-agent": {
     "source": "plugins/moments-agent",
     "files": {
@@ -188,20 +146,6 @@
     "files": {
       "manifest.json": "f672d22abd8f9063bb7d804e74def575547b5132d9092a0b4807a887e0f4fb55",
       "scripts/server.js": "f4c669f63279d65ca86030f64176085ca9771a7fa0ea83fe2f3e2aaa4d3935db"
-    }
-  },
-  "pandoc": {
-    "source": "plugins/pandoc",
-    "files": {
-      "manifest.json": "10ec3935d73bb9f37994d7d39bb55e914d108ab5d5a3a3a7b135d397acbb26c7",
-      "scripts/actions.js": "a61cf28946e31be7b34cbad5247c11296420c636239a3cc5347ace8423225466"
-    }
-  },
-  "paradev-superset": {
-    "source": "plugins/paradev-superset",
-    "files": {
-      "manifest.json": "68f2f90e826fa205cc353fed16fbca5d81615957d3b70dd154c4eb2b52659a5c",
-      "scripts/actions.js": "8156c1c2d7083f43ec88431088a5b0d60ac4e434db256c0bad8186f429235109"
     }
   },
   "pixel-agents": {
@@ -257,18 +201,12 @@
       "ui/index.html": "bdb5c69c56aeef7bfff89bb64f6fe8ea4700fa994f92ea4feaf6814c72c5ddf0"
     }
   },
-  "vibe-kanban": {
-    "source": "plugins/vibe-kanban",
-    "files": {
-      "manifest.json": "30f2e8a6b0231e9e9df89c319e2ea22149f54044b78ff7cf6f4a442680e7380d",
-      "scripts/server.js": "74373d60bcbf7d2380f3dc24107815dd9fe54fa153b9f15df29438870529038b"
-    }
-  },
   "wallos": {
     "source": "plugins/wallos",
     "files": {
       "manifest.json": "d4fa77711179a0a6d153cf980a72415c5899f35ad037f37bda440de225c83afe",
-      "scripts/server.js": "8b2f6961bd9b9d0af9c7ea3af909d0542c2bafbd6ef5eb65645bba214e774bfa"
+      "scripts/server.js": "8b2f6961bd9b9d0af9c7ea3af909d0542c2bafbd6ef5eb65645bba214e774bfa",
+      "scripts/reminder.js": "ec9b89470c27a74eaa916172e77dbbc23ba3b04013d5661a502f962994fc1bf8"
     }
   },
   "whisper-cpp": {
@@ -292,39 +230,196 @@
       "scripts/actions.js": "96ca2827e16d28108e8f3abab5ca2d33103b36693e5ec4e6b967714267db4167"
     }
   },
-  "yt-dlp": {
-    "source": "plugins/yt-dlp",
-    "files": {
-      "manifest.json": "a2a6c5df6563c1114e4df2e4e5d2343efae5598b7216dd1530c9c3e7d2c7ed85",
-      "scripts/actions.js": "3fe3b8d396a9e4390331213e1081539599bdcaf5886a0923a03fc95965c32735"
-    }
-  },
   "ai-assistant": {
-    "source": "workspaces/AI\u52a9\u624b",
+    "source": "workspaces/AI助手",
     "files": {
       "manifest.json": "8272ba5117560e8ec52f30ffadd72f49e0aed3770613682a29a918387f4a83e6",
       "open-ai.ps1": "a302d56e1f03127c74c8ec0d78fb21ce43b7e8f3f4020b9bd1cb060f3caf3b5e"
     }
   },
   "custom-portal": {
-    "source": "workspaces/\u5e94\u7528\u95e8\u6237",
+    "source": "workspaces/应用门户",
     "files": {
       "manifest.json": "d15c6e2a82558fe0a5927c73f7a560ea7d8fef945b605865d9f1c685e08b380b",
       "ui/index.html": "626478221ff8dafe893b7638c0c8f4e8848581c299bffb7d6923a29783bd99c3"
     }
   },
-  "\u8def\u5f84\u793a\u4f8b": {
-    "source": "workspaces/\u8def\u5f84\u793a\u4f8b",
+  "路径示例": {
+    "source": "workspaces/路径示例",
     "files": {
       "manifest.json": "5650ab9b9ed2acb13af5a3d73d568926808fde7b88e12971277f3c5ade1ef4ca",
       "pick-folder.ps1": "443226108c40b98301e760b11138f6eeaff984ca451cbee6183d7b37f0467341"
     }
   },
-  "\u9713\u8679\u770b\u677f": {
-    "source": "workspaces/\u9713\u8679\u770b\u677f",
+  "霓虹看板": {
+    "source": "workspaces/霓虹看板",
     "files": {
       "manifest.json": "4b0d2d078fd22dc5d457666205964b10dde2729e9b8abb5e0375f2ed0b1cca3e",
       "ui/index.html": "f85a6e67b20da8917b57f93d2f9270a76aeced14e7467e5902b526c5d4bc25e8"
+    }
+  },
+  "aora-bot": {
+    "source": "plugins/aora-bot",
+    "files": {
+      "manifest.json": "89d167577a1cc5d36abf7b18d73d5e3cde846ab4f72d051542d1cfc6a59f49e4",
+      "ui/index.html": "77977831706decfde5dced83520d96bda0ce53b2c2712682c6afb7b4fd67e855",
+      "scripts/homepage.js": "8da7eaec97d31d7e89daf5ea3fb44b09ebc7afd596d5972fd09cd2921a353e44"
+    }
+  },
+  "barehands-holo": {
+    "source": "plugins/barehands-holo",
+    "files": {
+      "manifest.json": "ffbf7dbab4517bbe975a9ee2d7d16f182ae559047dff3deed74fe9b4bbe6c890",
+      "app/stage.html": "f6ceeceb9acc856921eb01e83d31faedfdf2fb25c6747a2f78886dcca0ce724c"
+    }
+  },
+  "bentopdf": {
+    "source": "plugins/bentopdf",
+    "files": {
+      "manifest.json": "4d410fa0d0749cde270034cde548e04668b4b99b1796a96c215a1bd863f6f56e",
+      "scripts/server.js": "1cb443268ae9c3cbe6d3e9daaf7c69d491b210af746dcf201a4d0e6875aacc06"
+    }
+  },
+  "bilinote": {
+    "source": "plugins/bilinote",
+    "files": {
+      "manifest.json": "f879b8146bb0cac0447b48773046c8da8056415435a0a164e46e14852d9ab67a",
+      "scripts/server.js": "d6310788a4305ef25921b69cff631fa8148cde4d9e388f0edaf1d416ff7d4de4"
+    }
+  },
+  "changedetection": {
+    "source": "plugins/changedetection",
+    "files": {
+      "manifest.json": "c568b8088d7de5889c368c8a3e7b159bfc0e814b6fb47aef70838286146a1bd4",
+      "scripts/server.js": "d63e4b6db57fe9532dab1b1149a9f45cdd0fc71b5d656b1113629645e7188679"
+    }
+  },
+  "cowagent": {
+    "source": "plugins/cowagent",
+    "files": {
+      "manifest.json": "f1e31910d5fc91c8f48740d218c2d331f8b9a163cf46092e32afd663144400a8",
+      "scripts/server.js": "8cfdf21804a615decbba8ca23af9342eba5183dbde2ab64fd65b41ccb8741d98"
+    }
+  },
+  "doodle-css": {
+    "source": "plugins/doodle-css",
+    "files": {
+      "manifest.json": "b249fdc1c825d577e5aed0b97057c0552926f54b39a015aab1b73b669b01ad46",
+      "ui/index.html": "b5d575885dfa60f7697a5f409585681842c6436240e75b076ab87e32bbe8bd74",
+      "scripts/homepage.js": "7e0c0e1cea01f5594ba7bda82fba12a136c33ff52ceaf474a6eb84e9d65b01a8"
+    }
+  },
+  "dsh-pet": {
+    "source": "plugins/dsh-pet",
+    "files": {
+      "manifest.json": "0aa5496bcc037bd3de398709f82a5da3df9f6886102cb5929f2d6c743816b80b",
+      "ui/index.html": "aa4748c0a7d434832f34c29cacaea89e4d7e238f45988686dc161f9f7fff14c6",
+      "scripts/homepage.js": "910e6e2b38157e177964538bf94b9e7a085c13b2340ff862748c5f6041afc24e"
+    }
+  },
+  "glance": {
+    "source": "plugins/glance",
+    "files": {
+      "manifest.json": "8401885a8a9f6973e5c2b82d1238052bcfef804270146bea90e0341a90125a1c",
+      "scripts/server.js": "c1ce2b3e124bbf09efbd6f98ed7e607c90589a15919b7d726c42a4b19879f8c7"
+    }
+  },
+  "memos": {
+    "source": "plugins/memos",
+    "files": {
+      "manifest.json": "f581a840b5e3375b68620c49d329a425bd3e682a638a723d991e4b04757a517a",
+      "scripts/server.js": "486d896dbf68e505df908622ab5feacf07dadb211a89fb67afa9c3ecdc6a1983"
+    }
+  },
+  "meteocons": {
+    "source": "plugins/meteocons",
+    "files": {
+      "manifest.json": "d4c47cccd1500115a736602f735b3b6fa77a7a4c7310779b630dcf9fecaa114f",
+      "app/index.html": "f68832fb542772cbd8a29153892ce272bbfceab7235744e226074b395cfbcbb7",
+      "ui/index.html": "11b0d6add582ceee08638da65a9588a965b55894bfa5183134bb9e79e01f8e15",
+      "scripts/homepage.js": "3f796b84df59e81fc47aa252f0dd928fb5569be4e76c77f456ac7bec5adaea07"
+    }
+  },
+  "nes-css": {
+    "source": "plugins/nes-css",
+    "files": {
+      "manifest.json": "f900d48ebe36b2f9e4ba8b52fec3e6a0a6e9f8b1032b670aa8a855f1c3dae889",
+      "ui/index.html": "6f69bf367953a4b88d0a07d9e59baa9417c190867477c47d09612de8fa295b46",
+      "scripts/homepage.js": "766953df13b8dfd1af95428f9739c6b5336653725a959c0f066d8a3a82a2246c"
+    }
+  },
+  "oneko-js": {
+    "source": "plugins/oneko-js",
+    "files": {
+      "manifest.json": "11475e6f496ff10e0953609eddaeda4de8c7d1c657486c53b740190aa77165e2",
+      "ui/index.html": "7179c16631b877308f0a143e88d1abbe517d60e9f0601841ffd2740ed50b0439",
+      "scripts/homepage.js": "3d67d1d9d0ee9a581dd5953cf026d2d338ff269bff9bd4ee35180a0ca4bc20d1"
+    }
+  },
+  "pandoc": {
+    "source": "plugins/pandoc",
+    "files": {
+      "manifest.json": "49caa61e0f11b1fba7de5e6f6b01ee4a5e28991e65361eb7e339ebb0048e2031",
+      "scripts/actions.js": "79b510ef24878d106cdf3849fcb8833503eb22e377b020f8511704984c6cca7d"
+    }
+  },
+  "paradev-superset": {
+    "source": "plugins/paradev-superset",
+    "files": {
+      "manifest.json": "6612c9abc185562a0bcbade4fd221658793984673c3e87498ead82405f5899ad"
+    }
+  },
+  "pet-pet": {
+    "source": "plugins/pet-pet",
+    "files": {
+      "manifest.json": "32e243b2667f5355e99f1cc0a395c026cea5a11e04e57a781f51aaf87f7787b1",
+      "ui/index.html": "48afd5e8dfc8435d2871cca24b2e84d93bd0f8253c8e9db2f48f5aaf54309ab8",
+      "scripts/homepage.js": "fe32b542f015cdad2e7a52e0e12b8f03b2e269727a08eb3576f282b65ebecabb"
+    }
+  },
+  "system-css": {
+    "source": "plugins/system-css",
+    "files": {
+      "manifest.json": "63f69ff71d3f4cc11793302b54352c284384062b95cf5c4093491d7401de8860",
+      "ui/index.html": "108e380b487b17d202593e2e25caaf2d46827b9f709fde51915e31824a1f2e07",
+      "scripts/homepage.js": "06eb4819597edcc33b1a8946ec23c176775a4d041675df2078c8f41a63d24d3f"
+    }
+  },
+  "vert": {
+    "source": "plugins/vert",
+    "files": {
+      "manifest.json": "01e436843324df17b4eb2ea8eae7559eebeed1839f7d7a7b29319aa7e008ef1b",
+      "scripts/server.js": "7e868a5b588573e38ba75596035bce658a576cf74813da8e33083432475ca45c"
+    }
+  },
+  "vibe-kanban": {
+    "source": "plugins/vibe-kanban",
+    "files": {
+      "manifest.json": "77ad5590ff6ac81f10436e12c0a46a3a26cd013cfdc6d8906603778adbb4e24b",
+      "scripts/server.js": "8bd44e04531fdd6d990d9bbffd04cac55eaddc22fe5aa6dde39c0f21820e9ba0"
+    }
+  },
+  "vscode-pets": {
+    "source": "plugins/vscode-pets",
+    "files": {
+      "manifest.json": "7530b2411f70dd7b9a6976f82d385ef9cc8bdb408d419e1d47826039cc024b54",
+      "ui/index.html": "1723c204d813819570fddb2f4e670f661cb8898e6c78b7b7648bd2d76f90cc6a",
+      "scripts/homepage.js": "bdcffa125e0efa789b511cf743f7a08623bc266e0afbafd21daa01110f4c17a3"
+    }
+  },
+  "web-esheep": {
+    "source": "plugins/web-esheep",
+    "files": {
+      "manifest.json": "d42d93f4f2c3de981f5dece0d962d5797fccf9ccb2e619191e264cb2cc3b3f63",
+      "ui/index.html": "4048dbae5c670ecb5e26894c03fb8d712d82dc916666fc5e062a6c78ad31d182",
+      "scripts/homepage.js": "0295a911fba8d8dd0c536f714639c419bca2e7bd3648233f3f8b7c08ab875318"
+    }
+  },
+  "yt-dlp": {
+    "source": "plugins/yt-dlp",
+    "files": {
+      "manifest.json": "345a06d8d5fbc7a6f571d4ef039a82a5238759517686c70b3609fc3c08457b71",
+      "scripts/actions.js": "e647bf0d92ac43e4df859ace3e2ea5c88519525cfa8db525c2e406dced90e89e"
     }
   }
 }

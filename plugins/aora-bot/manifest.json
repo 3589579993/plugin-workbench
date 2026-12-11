@@ -2,7 +2,7 @@
   "id": "aora-bot",
   "name": "Aora Bot Expressive Buddy",
   "icon": "🫧",
-  "description": "A little buddy drawn in code whose eyes follow the mouse and whose face changes with task status",
+  "description": "A buddy drawn in code whose eyes follow your cursor and whose face changes with your tasks",
   "version": "0.3.0",
   "permissions": [
     "exec"

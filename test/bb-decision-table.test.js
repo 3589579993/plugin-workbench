@@ -29,14 +29,14 @@ function check(id, name, fn) {
 /* ═══════════════════════════════════════════════════════════════════
    因果图 1：动作执行决策（wb:run）
 
-      C1 命令非空 ─────────────┬──► E1 「does not specify a command」
+      C1 命令非空 ─────────────┬──► E1 「缺少命令」
                                │
-      C2 去空格后非空 ─────────┼──► E2 「does not declare a command」
+      C2 去空格后非空 ─────────┼──► E2 「没有声明命令」
                                │
       C3 声明了 cwd  ──┐       │
                        ├─AND──►│
       C4 cwd 存在 ─────┘       │
-          （C3 为假时 C4 无关）├──► E3 「Working directory does not exist」
+          （C3 为假时 C4 无关）├──► E3 「工作目录不存在」
                                │
                                ├──► E4 以「工作区包目录」启动
                                └──► E5 以「声明目录」启动
@@ -49,15 +49,15 @@ function check(id, name, fn) {
 
 /* 决策表 1：5 条规则 */
 const DT_RUN = [
-  { rule: 'R1', C1: 'N', C2: '-', C3: '-', C4: '-', act: 'A1 拒绝：does not specify a command',
+  { rule: 'R1', C1: 'N', C2: '-', C3: '-', C4: '-', act: 'A1 拒绝：缺少命令',
     spec: { command: undefined } },
-  { rule: 'R2', C1: 'Y', C2: 'N', C3: '-', C4: '-', act: 'A2 拒绝：does not declare a command',
+  { rule: 'R2', C1: 'Y', C2: 'N', C3: '-', C4: '-', act: 'A2 拒绝：没有声明命令',
     spec: { command: '   ' } },
   { rule: 'R3', C1: 'Y', C2: 'Y', C3: 'N', C4: '-', act: 'A4 以工作区包目录启动',
     spec: { command: 'echo 1' } },
   { rule: 'R4', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'Y', act: 'A3 以声明目录启动',
     spec: { command: 'echo 1', cwd: 'ABS_OK' } },
-  { rule: 'R5', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'N', act: 'A5 拒绝：Working directory does not exist',
+  { rule: 'R5', C1: 'Y', C2: 'Y', C3: 'Y', C4: 'N', act: 'A5 拒绝：工作目录不存在',
     spec: { command: 'echo 1', cwd: 'no-such-dir-xyz' } }
 ];
 
@@ -182,7 +182,7 @@ const DT_INSTALL = [
   const s1 = await app.invoke('wb:installPackage', badDir);
   check('S1', 'E1 清单非法 → 返回错误且不安装', function () {
     assert.strictEqual(s1.ok, false);
-    assert.ok(/action|actions/i.test(s1.error), '实际：' + s1.error);
+    assert.ok(/actions?/i.test(s1.error), '实际：' + s1.error);
     assert.strictEqual(fs.existsSync(path.join(app.userData, 'workspaces', 'bad-src')), false);
   });
 

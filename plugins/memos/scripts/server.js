@@ -7,7 +7,6 @@ const sdk = require(process.env.WB_SDK_PATH);
 
 const PORT = 18360;
 const URL = `http://127.0.0.1:${PORT}`;
-const ARCHIVE = path.join(__dirname, '..', 'bin', 'memos-c81212b4aabb4217.gz');
 
 function dataDir() {
   const dir = path.join(process.env.WB_DATA_DIR || path.join(__dirname, '..', 'data'), 'memos-data');
@@ -27,25 +26,25 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('Opened in browser:' + URL);
+    console.log('Opened in browser: ' + URL);
     return;
   }
   if (cmd === 'open-data') {
     const d = dataDir();
     await sdk.request('openPath', { path: d });
-    console.log('Opened Memos data directory:' + d);
+    console.log('Opened Memos data folder: ' + d);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Memos service is already running:' + URL);
+    console.log('[OK] Memos is already running: ' + URL);
     return;
   }
-  const executable = await sdk.unpackMacArm64Executable(ARCHIVE);
 
   const d = dataDir();
-  console.log('Starting Memos Debris Note Services (inline Go engine + SQLite)...');
-  console.log('Data storage directory:' + d);
-  const child = spawn(executable, ['--addr', '127.0.0.1', '--port', String(PORT), '--data', d], {
+  console.log('Starting the Memos notes service (bundled Go engine + SQLite)…');
+  console.log('Data folder: ' + d);
+  const bin = await sdk.runtime.tool('memos');
+  const child = spawn(bin, ['--addr', '127.0.0.1', '--port', String(PORT), '--data', d], {
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   });
@@ -54,8 +53,8 @@ sdk.main(async () => {
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service failed to start: ' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exited unexpectedly (' + (signal || code) + ')')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -65,12 +64,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 40; i++) {
     if (await ping()) {
-      console.log('[OK] Memos notes ready:' + URL);
-      console.log('Hint: Click on the \"Photo Embedded Opens Memos Notes \" to use; dot \"    Stop \" off service.');
+      console.log('[OK] Memos is ready: ' + URL);
+      console.log('Tip: click "🌐 Open Memos notes (embedded)" to use it; click "■ Stop" to stop the service.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Service process exited early'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('Memos start timeout, check port ' + PORT);
+  throw new Error('Memos timed out while starting; check port ' + PORT);
 });

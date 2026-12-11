@@ -37,14 +37,14 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('已在浏览器打开：' + URL);
+    console.log('Opened in browser: ' + URL);
     return;
   }
   if (await ping()) {
-    console.log('[OK] VERT 本地转换服务已在运行：' + URL);
+    console.log('[OK] VERT is already running: ' + URL);
     return;
   }
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('未找到 VERT 构建产物：' + DIST);
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('VERT build not found: ' + DIST);
 
   const server = http.createServer((req, res) => {
     let full = null;
@@ -61,8 +61,8 @@ sdk.main(async () => {
   });
 
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(PORT, '127.0.0.1', resolve); });
-  console.log('[OK] VERT 本地万能格式转换器已就绪：' + URL);
-  console.log('提示：点击「🌐 内嵌打开 VERT 转换器」拖入文件即可在本机转换（中文：Settings → Language → 简体中文）；点「■ 停止」关闭。');
+  console.log('[OK] VERT converter is ready: ' + URL);
+  console.log('Tip: click "🌐 Open VERT converter (embedded)" and drop files in to convert them on this computer; click "■ Stop" to stop.');
 
   const quit = () => { server.close(); process.exit(0); };
   process.on('SIGTERM', quit); process.on('SIGINT', quit); process.on('disconnect', quit);

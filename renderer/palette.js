@@ -49,7 +49,7 @@
   /* ── 界面 ── */
   try { if (localStorage.getItem('ui.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* 用浅色 */ }
   const q = document.getElementById('q'), list = document.getElementById('list');
-  let items = [], recent = [], shown = [], at = 0;
+  let items = [], recent = [], shown = [], at = 0, planned = null, planFor = '', planTimer = null;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 
   function mark() {
@@ -61,16 +61,20 @@
   function render() {
     const query = q.value.trim();
     shown = search(items, query, recent);
+    if (planned && planFor === query) shown.unshift(planned);
     at = 0;
     list.textContent = '';
     if (!shown.length) list.appendChild(el('li', 'none', items.length ? 'No matches, try another word' : ''));
     const used = query ? 0 : shown.filter(x => recent.includes(x.key)).length;
     shown.forEach((x, i) => {
+      if (x === planned) list.appendChild(el('li', 'head', 'Build a pipeline'));
+      else if (x === shown[1] && shown[0] === planned) list.appendChild(el('li', 'head', 'Actions'));
       if (used && i === 0) list.appendChild(el('li', 'head', 'Recent'));
       if (used && i === used) list.appendChild(el('li', 'head', 'All'));
       const li = el('li', '', '');
       li.id = 'o' + i;
       li.setAttribute('role', 'option');
+      if (x.plan) li.className = 'plan';
       li.append(el('span', 'ic', x.icon), el('span', 't', x.title), el('span', x.running ? 's run' : 's', x.running ? 'Running · view' : x.sub));
       li.onmousemove = () => { if (at !== i) { at = i; mark(); } };
       li.onclick = () => global.palette.choose(x.key);
@@ -79,7 +83,23 @@
     list.scrollTop = 0;
     mark();
   }
-  q.oninput = render;
+  /** 像一句话（够长、带空格或中文）就去问主进程能不能拼成流水线，能就放在第一行 */
+  function askPlan() {
+    const query = q.value.trim();
+    clearTimeout(planTimer);
+    if (planned && planFor !== query) { planned = null; }
+    if (query.length < 4 || !(/\s/.test(query) || /[\u4e00-\u9fff]/.test(query))) return;
+    planTimer = setTimeout(async () => {
+      const r = await global.palette.plan(query).catch(() => null);
+      if (q.value.trim() !== query) return;
+      const key = 'pipe:' + query.replace(/\n/g, ' ');
+      planned = r && r.ok ? { key, icon: '⛓', title: r.steps.map(s => s.label).join(' → '), sub: r.name, plan: true }
+        : r && r.aiOn && query.length >= 6 ? { key, icon: '✦', title: 'Ask AI to build a pipeline for this', sub: 'AI', plan: true } : null;
+      planFor = query;
+      render();
+    }, 160);
+  }
+  q.oninput = () => { render(); askPlan(); };
   global.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return;      // 正在用输入法选字
     if (e.key === 'Escape') global.palette.close();

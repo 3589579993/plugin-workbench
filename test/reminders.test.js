@@ -11,12 +11,12 @@ test('提前一次、当天一次、不重复，错过的日子会补', () => {
   let sent = {};
   const on = d => { const t = r.pick(items, sent, d); sent = r.remember(sent, t, d); return t.length ? r.message(t).body : ''; };
   assert.equal(on('2026-12-16'), '');
-  assert.equal(on('2026-12-18'), '视频会员：2 天后扣费 ¥25.00');   // 17 号没开机，18 号补
+  assert.equal(on('2026-12-18'), '视频会员 is charged in 2 days (¥25.00)');   // 17 号没开机，18 号补
   assert.equal(on('2026-12-19'), '');
-  assert.equal(on('2026-12-20'), '视频会员：今天扣费 ¥25.00');
+  assert.equal(on('2026-12-20'), '视频会员 is charged today (¥25.00)');
   assert.equal(on('2026-12-20'), '');
   items[0].date = '2027-01-20';                                    // 下一期重新提醒
-  assert.equal(on('2027-01-19'), '视频会员：明天扣费 ¥25.00');
+  assert.equal(on('2027-01-19'), '视频会员 is charged tomorrow (¥25.00)');
   assert.equal(on('2027-01-21'), '');                              // 过期的不再提醒
 });
 

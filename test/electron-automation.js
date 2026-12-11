@@ -29,7 +29,7 @@ app.whenReady().then(async () => {
     win.webContents.on('console-message', e => { if (e.level === 'error') errors.push(e.message); });
     const until = async (fn, what) => { for (let i = 0; i < 200; i++) { try { const v = await fn(); if (v) return v; } catch (_) {} await sleep(100); } throw Error('等待超时：' + what); };
     const shot = async (w, n) => { if (!shots) return; await sleep(400); fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, n + '.png'), (await w.webContents.capturePage()).toPNG()); };
-    const pal = () => BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Command palette');
+    const pal = () => BrowserWindow.getAllWindows().find(w => w.getTitle() === '命令面板');
     const openPal = async () => { await js('window.wb.openPalette()'); const p = await until(pal, '面板'); p.removeAllListeners('blur'); await until(() => run(p, "document.querySelectorAll('[role=option]').length>3"), '面板条目'); return p; };
     const type = (p, t) => run(p, `q.value=${JSON.stringify(t)};q.dispatchEvent(new Event('input'))`);
     const key = (p, k) => run(p, `window.dispatchEvent(new KeyboardEvent('keydown',{key:'${k}',cancelable:true}));1`).catch(() => {});
@@ -47,27 +47,27 @@ app.whenReady().then(async () => {
     win.focus(); win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] });
     p = await until(pal, '快捷键打开'); await js('window.wb.openPalette()'); await until(() => !pal(), '再按收起');
 
-    p = await openPal(); await type(p, 'Automations'); await key(p, 'Enter');
+    p = await openPal(); await type(p, '自动任务'); await key(p, 'Enter');
     await until(() => js("!!document.querySelector('.auto-empty')?.offsetParent"), '自动任务窗口'); await shot(win, '3-auto-empty');
     const click = t => js(`[...document.querySelectorAll('.auto-modal button')].find(b=>b.textContent==='${t}').click()`);
     const pick = (label, v) => js(`(()=>{const s=document.querySelector('.auto-modal select[aria-label=${label}]');s.value='${v}';s.onchange&&s.onchange()})()`);
     const kind = v => js(`document.querySelector('input[name=autoKind][value=${v}]').click()`);
-    await click('New automation'); await shot(win, '4-auto-form');
-    await pick('Plugin', 'demo'); await pick('Action', 'demo:take'); await kind('folder');
-    await click('Save'); await until(() => js("/folder/.test(document.querySelector('.auto-error').textContent)"), '缺文件夹提示');
-    await click('Choose folder'); await until(() => js(`document.querySelector('.auto-path').textContent===${JSON.stringify(inbox)}`), '选文件夹');
-    await js("document.querySelector('input[aria-label=\"File types\"]').value='mp3'"); await shot(win, '5-auto-folder');
-    await click('Save'); await until(() => js("document.querySelectorAll('.auto-row').length===1"), '保存');
+    await click('新建自动任务'); await shot(win, '4-auto-form');
+    await pick('插件', 'demo'); await pick('动作', 'demo:take'); await kind('folder');
+    await click('保存'); await until(() => js("/文件夹/.test(document.querySelector('.auto-error').textContent)"), '缺文件夹提示');
+    await click('选择文件夹'); await until(() => js(`document.querySelector('.auto-path').textContent===${JSON.stringify(inbox)}`), '选文件夹');
+    await js("document.querySelector('input[aria-label=文件类型]').value='mp3'"); await shot(win, '5-auto-folder');
+    await click('保存'); await until(() => js("document.querySelectorAll('.auto-row').length===1"), '保存');
     fs.writeFileSync(path.join(inbox, '课堂.mp3'), 'x'); fs.writeFileSync(path.join(inbox, 'no.txt'), 'x');
     const got = path.join(tmp, 'plugin-data', 'demo', 'got.txt');
     await until(() => fs.readFileSync(got, 'utf8') === path.join(inbox, '课堂.mp3') + '\n', '新文件触发');
-    await until(() => js("/succeeded.*课堂/.test(document.querySelector('.auto-sub').textContent)"), '结果显示');
+    await until(() => js("/上次成功.*课堂/.test(document.querySelector('.auto-sub').textContent)"), '结果显示');
 
-    await click('New automation'); await pick('Plugin', 'demo'); await pick('Action', 'demo:slow'); await click('Save');
+    await click('新建自动任务'); await pick('插件', 'demo'); await pick('动作', 'demo:slow'); await click('保存');
     await until(() => js("document.querySelectorAll('.auto-row').length===2"), '第二条'); await shot(win, '6-auto-list');
-    await click('Run now'); await until(() => js("runOf['demo:slow']"), '卡片显示运行中');
-    await js("window.wb.stop(runOf['demo:slow'])"); await until(() => js("/stopped/.test(document.querySelectorAll('.auto-sub')[1].textContent)&&!runOf['demo:slow']"), '停止');
-    await click('Delete'); await click('Confirm delete'); await until(() => js("document.querySelectorAll('.auto-row').length===1"), '删除');
+    await click('试运行'); await until(() => js("runOf['demo:slow']"), '卡片显示运行中');
+    await js("window.wb.stop(runOf['demo:slow'])"); await until(() => js("/已停止/.test(document.querySelectorAll('.auto-sub')[1].textContent)&&!runOf['demo:slow']"), '停止');
+    await click('删除'); await click('确认删除'); await until(() => js("document.querySelectorAll('.auto-row').length===1"), '删除');
     assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, 'automations.json'))).length, 1);
     await js("document.getElementById('btnTheme').click()"); await shot(win, '7-dark');
     p = await openPal(); await shot(p, '8-palette-dark'); await key(p, 'Escape');
@@ -77,7 +77,7 @@ app.whenReady().then(async () => {
       await until(() => !pal(), '面板关闭'); fs.rmSync(path.join(tmp, 'palette-recent.json'), { force: true });
       p = await openPal(); win.close(); await sleep(500);
       await type(p, '说你好'); await key(p, 'Enter');
-      const w2 = await until(() => BrowserWindow.getAllWindows().find(w => w !== win && w.getTitle() === 'Plugin Workbench'), '重新开窗');
+      const w2 = await until(() => BrowserWindow.getAllWindows().find(w => w !== win && w.getTitle() === '可插件化工作台'), '重新开窗');
       await until(() => run(w2, "!!document.querySelector('.sp-row[data-uid=\"demo:echo\"][data-state=done]')"), '重开后执行');
     }
     assert.deepEqual(errors, []);

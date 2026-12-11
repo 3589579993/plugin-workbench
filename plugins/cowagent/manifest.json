@@ -1,18 +1,18 @@
 {
   "id": "cowagent",
-  "name": "CowAgent Micro-Consistence Assistant",
+  "name": "CowAgent WeChat Assistant",
   "icon": "💬",
-  "description": "AI Agent, a person who supports tele-calling of cell phones, has built-in source and dependencies and needs Apple Silicon macos and Python 3.13",
-  "version": "1.6.0",
+  "description": "Run the CowAgent web console in a managed Python environment and configure a model provider as needed.",
+  "version": "1.6.1",
   "permissions": ["exec"],
   "storeId": "cowagent",
   "repo": "zhayujie/CowAgent",
   "homepage": "https://github.com/zhayujie/CowAgent",
   "actions": [
-    { "id": "start", "title": "Start the CowAgent service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "Inline Open CowAgent Console", "icon": "🌐", "command": "http://127.0.0.1:9899", "web": "http://127.0.0.1:9899" },
+    { "id": "start", "title": "Start CowAgent service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Open CowAgent console (embedded)", "icon": "🌐", "command": "http://127.0.0.1:9899", "web": "http://127.0.0.1:9899" },
     { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] },
-    { "id": "open-config", "title": "Open Profile (config.json)", "icon": "📝", "script": "scripts/server.js", "args": ["open-config"] },
-    { "id": "check-env", "title": "Check Python and Configuration Status", "icon": "🩺", "script": "scripts/server.js", "args": ["check-env"] }
+    { "id": "open-config", "title": "Open config file (config.json)", "icon": "📝", "script": "scripts/server.js", "args": ["open-config"] },
+    { "id": "check-env", "title": "Check bundled Python and config", "icon": "🩺", "script": "scripts/server.js", "args": ["check-env"] }
   ]
 }

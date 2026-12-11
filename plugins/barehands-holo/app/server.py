@@ -67,7 +67,8 @@ def load_config():
            # saying goodbye; see the note in /orb.
            "state_timeout_s": 600}
     try:
-        cfg.update(json.loads((HERE / "barehands.json").read_text()))
+        config_file = Path(os.environ.get("BAREHANDS_CONFIG") or (HERE / "barehands.json"))
+        cfg.update(json.loads(config_file.read_text(encoding="utf-8-sig")))
     except Exception:
         pass
     if not cfg.get("orbs"):
@@ -221,6 +222,14 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path == "/__workbench_barehands_ready":
+            body = b"barehands-workbench"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == "/config":
             # the page builds its ring name + orb bloom from this
             self._json({"name": CONFIG.get("name", "Assistant"),
@@ -387,7 +396,9 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     (HERE / "state").mkdir(exist_ok=True)   # the ring's runtime files land here
     port = int(os.environ.get("BAREHANDS_PORT", CONFIG.get("port", 8794)))
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    port = server.server_address[1]
     print(f"barehands up: http://127.0.0.1:{port}/stage.html", flush=True)
     print("  tracker (camera): open that URL in Chrome", flush=True)
     print("  render (overlay): same URL + ?role=render", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    server.serve_forever()

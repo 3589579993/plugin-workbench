@@ -16,6 +16,5 @@
 
 ## 导入步骤
 
-1. 解压 `image-studio.zip`，确保 `image-studio` 文件夹根目录直接包含 `manifest.json`。
-2. 复制 `image-studio` 文件夹到工作台左栏底部的「工作区文件夹」路径，点击右上角「刷新」。
-3. 在左侧栏点击「全能图片工坊」即可使用。
+1. 点击工作台左侧栏底部的文件夹按钮，打开工作区目录。把仓库中的 `plugins/image-studio` 文件夹复制进去，然后点击右上角「Refresh」。
+2. 在左侧栏打开「Image Studio」，导入图片后即可编辑和导出。

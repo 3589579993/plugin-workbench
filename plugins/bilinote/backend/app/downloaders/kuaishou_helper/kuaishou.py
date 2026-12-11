@@ -54,6 +54,7 @@ class KuaiShou:
 
     def get_temp_cookies(self):
         is_exist = cfm.get('kuaishou')
+        print(is_exist)
         if is_exist:
             return is_exist
         res = requests.get(url=KUAISHOU_URL, headers=self.header, allow_redirects=True)

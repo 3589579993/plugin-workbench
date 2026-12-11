@@ -1,17 +1,17 @@
 {
   "id": "bilinote",
-  "name": "BiliNote Video Transfer Note",
+  "name": "BiliNote Video to Notes",
   "icon": "📓",
-  "description": "Markdown graphics notes that paste station B/shatter/ YouTube video links, AI automatically extracts audio videos and generates time stampes and key frame screenshots, have built-in backends and dependencies and require Apple Silicon macos and Python 3.13",
-  "version": "1.0.0",
+  "description": "Turn videos into illustrated notes. Downloads Python dependencies and FFmpeg on first launch.",
+  "version": "1.0.1",
   "permissions": ["exec"],
   "storeId": "bilinote",
   "repo": "JefferyHcool/BiliNote",
   "homepage": "https://github.com/JefferyHcool/BiliNote",
   "actions": [
-    { "id": "start", "title": "Start BiliNote backend service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"], "platforms": ["darwin"] },
-    { "id": "open-ui", "title": "Embedded OpenBiliNote", "icon": "🌐", "command": "http://127.0.0.1:18420", "web": "http://127.0.0.1:18420" },
-    { "id": "open-config", "title": "Open Configuration and Note Data Directory", "icon": "📂", "script": "scripts/server.js", "args": ["open-config"] },
+    { "id": "start", "title": "Start BiliNote backend service", "icon": "▶", "mode": "service", "script": "scripts/server.js", "args": ["start"] },
+    { "id": "open-ui", "title": "Open BiliNote (embedded)", "icon": "🌐", "command": "http://127.0.0.1:18420", "web": "http://127.0.0.1:18420" },
+    { "id": "open-config", "title": "Open config and notes folder", "icon": "📂", "script": "scripts/server.js", "args": ["open-config"] },
     { "id": "open-browser", "title": "Open in System Browser", "icon": "🧭", "script": "scripts/server.js", "args": ["open-browser"] }
   ]
 }

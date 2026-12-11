@@ -1,0 +1,20 @@
+{
+  "name": "workbench-promo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Workbench 产品宣传片（Remotion）",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render WorkbenchPromo out/workbench-promo.mp4",
+    "audio": "node scripts/make-audio.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/transitions": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}

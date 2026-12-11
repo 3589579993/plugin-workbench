@@ -44,7 +44,7 @@
     function poke() { last = Date.now(); awakeTill = last + WAKE; }
     function tick() {
       const m = paint();
-      if (!walking && opts.walk && (!opts.canWalk || opts.canWalk()) && m === 'normal' && Date.now() > nextWalk && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!walking && opts.walk && m === 'normal' && Date.now() > nextWalk && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         walking = true;
         const dir = Math.random() < 0.5 ? -1 : 1, e = E();
         if (!e) { walking = false; return; }

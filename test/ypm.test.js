@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 test('没开 YesPlayMusic：不报错，只说没连上', async () => {
   const y = createYpm({ port: 1 });
   assert.deepEqual(await y.state(), { on: false, auth: false });
-  await assert.rejects(y.control({ action: 'play' }), /Cannot reach/);
+  await assert.rejects(y.control({ action: 'play' }), /Cannot reach YesPlayMusic/);
 });
 test('显示歌曲、封面只传一次、控制、点播', async t => {
   const f = await fakeYpm(); t.after(f.close);

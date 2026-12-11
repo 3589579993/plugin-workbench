@@ -105,7 +105,7 @@
       .map(l => l.replace(/^\s*(\[OK\]|\[\u8b66\u544a\]|✓|▸)\s*/, '').replace(/\t/g, '   '));
   }
 
-  const FAILURE = /^\s*\[(?:FAIL|ERROR|\u5931\u8d25)\]\s*/i;
+  const FAILURE = /^\s*\[(?:FAIL(?:URE)?|ERROR|\u5931\u8d25)\]\s*/i;
   const READY = /\[OK\]|\u5f15\u64ce\u5df2\u7ecf\u5728\u8fd0\u884c|\u5df2\u5c31\u7eea|\u5df2\u542f\u52a8|https?:\/\/(localhost|127\.0\.0\.1)|listening on|service is ready|already running|service started/i;
   const CANCELLED = /^\s*[\uff08(]?(?:Cancelled|Canceled|\u5df2\u53d6\u6d88)/i;
 

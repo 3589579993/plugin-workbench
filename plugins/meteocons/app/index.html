@@ -39,7 +39,7 @@ async function load() {
     data = await r.json();
     localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data }));
     draw();
-  } catch { if (!data) { $('a').textContent = place.name; $('b').textContent = 'Could not load, will retry later'; } }
+  } catch { if (!data) { $('a').textContent = place.name; $('b').textContent = 'Could not load; will retry later'; } }
   setTimeout(load, data ? 1800000 : 60000);
 }
 try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && Date.now() - c.at < 10800000) { data = c.data; draw(); } } catch { /* 没有缓存 */ }

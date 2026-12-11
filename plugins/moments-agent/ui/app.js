@@ -124,7 +124,7 @@ async function runStep(name) {
 function logLine(text, cls) {
   if (!text) return;
   const div = document.createElement('div');
-  if (!cls) cls = /^\[OK\]|^结论/.test(text) ? 'ok' : /^\[警告\]/.test(text) ? 'warn' : /^\[失败\]/.test(text) ? 'err' : /^==/.test(text) ? 'h' : '';
+  if (!cls) cls = /^\[OK\]|^结论/.test(text) ? 'ok' : /^\[警告\]/.test(text) ? 'warn' : /^\[(?:失败|ERROR)\]/.test(text) ? 'err' : /^==/.test(text) ? 'h' : '';
   if (cls) div.className = cls;
   div.textContent = text;
   $('log').appendChild(div);
@@ -522,7 +522,7 @@ function viewPrefs() {
     <textarea id="memSummary" data-live="1" rows="3" maxlength="300" placeholder="还没有偏好。用几次后会自动生成">${esc(M.summary)}</textarea>
     <div class="row" style="margin-top:6px"><button data-act="memSummary">Save Changes</button>${M.summaryOverride != null ? '<button class="link" data-act="memSummaryAuto">Restore Auto Generating</button>' : '<span class="muted small">It\'s automatically generated.</span>'}</div>
     <h3>What you remember.</h3>
-    ${M.items.length ? `<table>${M.items.map(x => `<tr><td class="muted small" style="width:100px">${esc(x.kind)}</td><td>${esc(x.text)}</td><td style="width:110px;text-align:right">${x.editable ? `<button class="link small" data-act="memEdit" data-key="${x.key}"'"and modified</button>` : ''}<button class="link small" data-act="memDelete" data-key="${x.key}"'> Delete</button></td></tr>`).join('')}</table>` : '<p class="muted">No memory yet.</p>'}
+    ${M.items.length ? `<table>${M.items.map(x => `<tr><td class="muted small" style="width:100px">${esc(x.kind)}</td><td>${esc(x.text)}</td><td style="width:110px;text-align:right">${x.editable ? `<button class="link small" data-act="memEdit" data-key="${x.key}">Edit</button>` : ''}<button class="link small" data-act="memDelete" data-key="${x.key}">Delete</button></td></tr>`).join('')}</table>` : '<p class="muted">No memory yet.</p>'}
     <h3>Palette Preset</h3>${listUser(app.st.presets.filter(p => !p.builtin), 'delPreset')}
     <h3>Document style card</h3>${listUser(app.st.styles.filter(s => !s.builtin), 'delStyle')}
     <h3>Pick the weights</h3><p class="small">${app.st.criteria.map(c => `${c.name} ${Math.round((M.weights[c.key] || c.weight) * 100)}%`).join(' · ')}</p>
@@ -533,7 +533,7 @@ function viewPrefs() {
     <div class="row"><h2 class="grow">Draft</h2><button data-act="loadDrafts">${drafts ? 'Refresh' : 'View Drafts'}</button></div>
     <p class="muted">Drafts are kept by default for 30 days. The window is confirmed and shows how much space can be released before clearing.</p>
     ${drafts ? `<table><tr><th>Draft</th><th>Progress</th><th>Photo</th><th>Size</th><th></th></tr>${drafts.map(x => `<tr><td>${esc(x.id)}${x.id === app.st.draft.id ? ' <span class="muted small">(current)</span>' : ''}${x.expired ? ' <span class="small" style="color:var(--warn)">More than 30 days</span>' : ''}</td><td>${esc((STEP_LIST.find(s => s[0] === x.step) || [0, x.broken ? 'Damage' : ''])[1])}${x.exported ? ' ✓' : ''}</td><td>${x.photos || 0}</td><td>${kb(x.bytes)}</td>
-      <td style="text-align:right">${x.id !== app.st.draft.id && !x.broken ? `<button class="link small" data-act="openDraft" data-id="${x.id}Go on.</button>` : ''}<button class="link small" data-act="delDraft" data-id="${x.id}"'> Delete</button></td></tr>`).join('')}</table>
+      <td style="text-align:right">${x.id !== app.st.draft.id && !x.broken ? `<button class="link small" data-act="openDraft" data-id="${x.id}">Continue</button>` : ''}<button class="link small" data-act="delDraft" data-id="${x.id}">Delete</button></td></tr>`).join('')}</table>
       <div class="row" style="margin-top:8px"><button data-act="cleanDrafts" ${drafts.some(x => x.expired) ? '' : 'disabled'}> Clear drafts over 30 days</button></div>` : ''}
   </div>`;
 }
@@ -553,7 +553,7 @@ function viewAi() {
       <span>Interface Type</span><select id="aiProvider">${Object.entries(A.providers).map(([k, p]) => `<option value="${k}" ${f.provider === k ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
       <span>Interface Address</span><input type="text" id="aiBase" data-live="1" value="${esc(f.baseUrl)}">
       <span>API key</span><input type="password" id="aiKey" data-live="1" placeholder="${A.configured ? 'Saved (no display), empty without change' : 'Paste API key'}" autocomplete="off">
-      <span>Model Name</span><input type="text" id="aiModel" data-live="1" value="${esc(f.model)}"placeholdr = "must be a model to look at the map."
+      <span>Model Name</span><input type="text" id="aiModel" data-live="1" value="${esc(f.model)}" placeholder="Use a model that accepts images">
     </div>
     <p class="muted small" style="margin-top:6px">${f.provider === 'anthropic' ? 'Claude uses Claude-opus-5-5 by default.' : f.provider === 'ark' ? 'Volcanic Ark Console — API Key Management creates key; model name model ID (which needs to support photo understanding) that is open in the Console, and can also fill in the reasoned access point ID (ep-start).' : 'OpenAI compatibility interface: e.g. General Questions https://dashscope.aliyuncs.com/compatible-mode/v1 +qwen-vl-max, think spectrum https://open.bigmodel.cn/api/paas/v4 + glm-4v-plus。'}</p>
     <div class="row" style="margin-top:12px"><button class="primary" data-act="aiTest" ${isRunning('ai-settings') ? 'disabled' : ''}> Test Connect and Save</button>${A.configured ? '<button data-act="aiClear">Clear Configuration</button>' : ''}</div>

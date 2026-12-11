@@ -1,8 +1,8 @@
 {
   "id": "meteocons",
-  "name": "Meteocons Weather Widget",
+  "name": "Meteocons Animated Weather Widget",
   "icon": "🌤️",
-  "description": "A weather widget with animated icons for today, tomorrow and the day after, for a city you choose",
+  "description": "A weather widget with animated icons for today and the next two days, for a city you choose",
   "version": "1.0.0",
   "permissions": [
     "exec"
@@ -17,7 +17,7 @@
     "kind": "widget",
     "root": "app",
     "entry": "index.html",
-    "hint": "The weather shows Beijing by default; change the city on the plugin page"
+    "hint": "Weather shows Beijing by default; change the city on the plugin page"
   },
   "actions": [
     {

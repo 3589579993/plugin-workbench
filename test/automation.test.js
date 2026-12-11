@@ -102,8 +102,8 @@ test('文件夹消失又回来，不把旧文件当新文件', t => {
 test('启动触发、结果通知、运行中删除', async t => {
   const e = setup(t); e.make().save(base({ type: 'start' }));
   const a = e.make(); a.start(); await e.end(0, 2);
-  assert.match(e.notes[0].title, /failed/); assert.equal(a.list()[0].lastStatus, 'fail');
-  const id = a.list()[0].id; a.runNow(id); assert.throws(() => a.runNow(id), /already running/);
+  assert.match(e.notes[0].title, /Automation failed/); assert.equal(a.list()[0].lastStatus, 'fail');
+  const id = a.list()[0].id; a.runNow(id); assert.throws(() => a.runNow(id), /already running/i);
   a.remove(id); await e.end(1); assert.equal(a.list().length, 0);
 });
 test('规则文件损坏时先留底', t => {

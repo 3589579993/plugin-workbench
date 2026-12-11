@@ -2,7 +2,7 @@
   "id": "dsh-pet",
   "name": "dsh-pet Blue-haired Maid",
   "icon": "🐳",
-  "description": "A chibi maid who yawns, pets her cat and dances; drag or fling her, and she gets busy or celebrates with your tasks",
+  "description": "A chibi maid who yawns, pets a cat and dances; drag or toss her, and she gets busy or celebrates with your tasks",
   "version": "0.4.13",
   "permissions": [
     "exec"

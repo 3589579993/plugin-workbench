@@ -2,7 +2,7 @@
   "id": "system-css",
   "name": "system.css Classic Mac Skin",
   "icon": "🖥️",
-  "description": "The black-and-white Mac look of the 1980s: striped title bars, rounded buttons and the Chicago pixel font",
+  "description": "The 1980s black-and-white Mac look: striped title bars, rounded buttons and Chicago pixel type",
   "version": "1.0.0",
   "permissions": [
     "exec"

@@ -7,7 +7,6 @@ const sdk = require(process.env.WB_SDK_PATH);
 
 const PORT = 18350;
 const URL = `http://127.0.0.1:${PORT}`;
-const BIN = path.join(__dirname, '..', 'bin', process.platform === 'win32' ? 'glance.exe' : 'glance');
 
 const DEFAULT_CONFIG = `server:
   host: 127.0.0.1
@@ -20,7 +19,7 @@ theme:
   negative-color: 347 70 65
 
 pages:
-  - name: 每日看板
+  - name: Daily
     columns:
       - size: small
         widgets:
@@ -33,7 +32,7 @@ pages:
             units: metric
           - type: bookmarks
             groups:
-              - title: 常用开发
+              - title: Dev tools
                 links:
                   - title: GitHub
                     url: https://github.com
@@ -41,9 +40,28 @@ pages:
                     url: https://developer.mozilla.org
                   - title: V2EX
                     url: https://www.v2ex.com
-      - size: full widgets: - type: handler-news limit: 15 collapse-affer: 8 - type: rs Title: science and technology information: 10 collapse-affer: 5 feeds: - url: https://www.ruanyifeng.com/blog/atom.xml
-                Tile:   Nun I's web log - url: https://sspai.com/feed
-                tile: minorities: - type: releases title: updates: -glanceapp/glance - useemmos/memos -yt-dlp/yt-dlp
+      - size: full
+        widgets:
+          - type: hacker-news
+            limit: 15
+            collapse-after: 8
+          - type: rss
+            title: Tech news
+            limit: 10
+            collapse-after: 5
+            feeds:
+              - url: https://www.ruanyifeng.com/blog/atom.xml
+                title: Ruan Yifeng's Weblog
+              - url: https://sspai.com/feed
+                title: SSPAI
+      - size: small
+        widgets:
+          - type: releases
+            title: Open-source releases
+            repositories:
+              - glanceapp/glance
+              - usememos/memos
+              - yt-dlp/yt-dlp
 `;
 
 function ping() {
@@ -66,36 +84,32 @@ sdk.main(async () => {
   const cmd = process.argv[2] || 'start';
   if (cmd === 'open-browser') {
     await sdk.request('openUrl', { url: URL });
-    console.log('Opened in browser:' + URL);
+    console.log('Opened in browser: ' + URL);
     return;
   }
   if (cmd === 'open-config') {
     const { dir, cfg } = ensureConfig();
     await sdk.request('openPath', { path: dir });
-    console.log('Open profile directory (modify glance.yml custom-defined module):' + cfg);
+    console.log('Opened config folder (edit glance.yml to customize widgets): ' + cfg);
     return;
   }
   if (await ping()) {
-    console.log('[OK] Glance service is already running:' + URL);
+    console.log('[OK] Glance is already running: ' + URL);
     return;
   }
-  if (process.platform !== 'darwin' || process.arch !== 'arm64') {
-    throw new Error('Apple Silicon macos for built-in Glance engine');
-  }
-  if (!fs.existsSync(BIN)) throw new Error('No built-in glass engine found:' + BIN);
-  try { fs.chmodSync(BIN, 0o755); } catch (_) {}
 
   const { cfg } = ensureConfig();
-  console.log('Launching Glance Personal Aggregation Watchboard...');
-  console.log('Profile:' + cfg);
-  const child = spawn(BIN, ['--config', cfg], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  console.log('Starting the Glance dashboard…');
+  console.log('Config file: ' + cfg);
+  const bin = await sdk.runtime.tool('glance');
+  const child = spawn(bin, ['--config', cfg], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   child.stdout.on('data', d => process.stdout.write(d));
   child.stderr.on('data', d => process.stderr.write(d));
 
   // 引擎自己退出（崩溃、参数错误等）要算失败，不能显示成“成功”
   const exited = new Promise((resolve, reject) => {
-    child.on('error', err => reject(new Error('Service startup failed:' + err.message)));
-    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exits abnormally (' + (signal || code) + '）')));
+    child.on('error', err => reject(new Error('Service failed to start: ' + err.message)));
+    child.on('exit', (code, signal) => code === 0 ? resolve() : reject(new Error('Service process exited unexpectedly (' + (signal || code) + ')')));
   });
   exited.catch(() => {});
   const quit = () => { try { child.kill('SIGTERM'); } catch (_) {} process.exit(process.exitCode || 0); };
@@ -105,12 +119,12 @@ sdk.main(async () => {
 
   for (let i = 0; i < 35; i++) {
     if (await ping()) {
-      console.log('[OK] Glance Aggregation Watchboard ready:' + URL);
-      console.log('Nintendo: Click \"Photo-Embedded Opens the Aggregator \" to use; point \"    Stop\" closes the service.');
+      console.log('[OK] Glance dashboard is ready: ' + URL);
+      console.log('Tip: click "🌐 Open dashboard (embedded)" to use it; click "■ Stop" to stop the service.');
       await exited;
       return;
     }
-    await Promise.race([exited.then(() => { throw new Error('Early exit of service process'); }), new Promise(r => setTimeout(r, 300))]);
+    await Promise.race([exited.then(() => { throw new Error('Service process exited early'); }), new Promise(r => setTimeout(r, 300))]);
   }
-  throw new Error('Glance start timeout, check port ' + PORT);
+  throw new Error('Glance timed out while starting; check port ' + PORT);
 });
